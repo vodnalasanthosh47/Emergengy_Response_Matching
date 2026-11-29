@@ -1,0 +1,8 @@
+# Build output
+/storage-coordinator-service
+/coordinator
+*.test
+*.out
+
+# Local Coordinator state
+state.json

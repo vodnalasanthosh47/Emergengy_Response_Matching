@@ -1,0 +1,7 @@
+*_test.go
+README.md
+Dockerfile
+.dockerignore
+.gitignore
+tests/
+state.json
