@@ -1,0 +1,66 @@
+server:
+  port: ${PORT:8083}
+  shutdown: graceful # finish in-flight requests on SIGTERM
+
+spring:
+  application:
+    name: request-service
+  lifecycle:
+    timeout-per-shutdown-phase: 10s
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    publisher-confirm-type: simple # every publish waits for the broker's confirm
+    connection-timeout: 5s
+
+app:
+  coordinator:
+    url: ${COORDINATOR_URL:http://localhost:8080}
+    internal-token: ${INTERNAL_TOKEN:dev-token}
+    timeout: ${COORDINATOR_TIMEOUT:5s}
+  jwt:
+    secret: ${JWT_SECRET:dev-secret-change-me-dev-secret-change-me}
+    token-cache-ttl: ${TOKEN_CACHE_TTL:60s}
+  storage:
+    cas-retries: ${CAS_RETRIES:5}
+    retry-backoff: ${RETRY_BACKOFF:100ms}
+    query-limit: ${QUERY_LIMIT:200}
+  messaging:
+    publish-attempts: ${PUBLISH_ATTEMPTS:3}
+    confirm-timeout: ${PUBLISH_CONFIRM_TIMEOUT:2s}
+    declare-exchanges: ${DECLARE_EXCHANGES:false}
+  otp:
+    length: ${OTP_LENGTH:6}
+    max-failures: ${OTP_MAX_FAILURES:5}
+    lock: ${OTP_LOCK:15m}
+  maintenance:
+    enabled: ${MAINTENANCE_ENABLED:true}
+    interval: ${MAINTENANCE_INTERVAL:60s}
+    sweep-age: ${SWEEP_AGE:10m}         # above the longest matching retry delay (5 min)
+    settle-age: ${SETTLE_AGE:1m}
+    accept-timeout: ${ACCEPT_TIMEOUT:10m}
+    pickup-timeout: ${PICKUP_TIMEOUT:2h}
+    delivery-overdue: ${DELIVERY_OVERDUE:6h}
+    checkin-timeout: ${CHECKIN_TIMEOUT:12h}
+
+# Kubernetes probes: /actuator/health/liveness and /actuator/health/readiness.
+# RabbitMQ is left out of readiness on purpose: during a broker outage the service keeps serving
+# (requests are saved; publishes are retried later by the maintenance loop).
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  health:
+    rabbit:
+      enabled: false
+
+logging:
+  pattern:
+    level: "%5p [%X{requestId:-}]" # every log line carries the request's X-Request-Id
