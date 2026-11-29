@@ -1,0 +1,6 @@
+# Build output
+/storage-node
+*.exe
+*.test
+*.out
+coverage.html
