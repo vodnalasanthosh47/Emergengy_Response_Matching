@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 880" width="1520" height="880" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <marker id="q" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b5651d"/>
+    </marker>
+    <style>
+      .box { fill: #ffffff; stroke: #333; stroke-width: 2; }
+      .svc { fill: #e8f1fb; stroke: #2f5d8a; stroke-width: 2; }
+      .mq  { fill: #fdf3e7; stroke: #b5651d; stroke-width: 2; }
+      .mqi { fill: #ffffff; stroke: #b5651d; stroke-width: 1.2; }
+      .db  { fill: #eaf6ec; stroke: #2e7d32; stroke-width: 2; }
+      .t   { font-size: 16px; font-weight: bold; fill: #222; text-anchor: middle; }
+      .s   { font-size: 12px; fill: #444; text-anchor: middle; }
+      .m   { font-size: 12.5px; fill: #333; }
+      .l   { font-size: 11.5px; fill: #333; }
+      .lq  { font-size: 11.5px; fill: #b5651d; }
+      .http { stroke: #333; stroke-width: 1.6; fill: none; marker-end: url(#a); }
+      .amqp { stroke: #b5651d; stroke-width: 1.6; fill: none; stroke-dasharray: 6 4; marker-end: url(#q); }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1520" height="880" fill="#ffffff"/>
+  <text x="20" y="30" font-size="20" font-weight="bold" fill="#222">Emergency Resource Matching: Architecture</text>
+
+  <!-- Legend -->
+  <line x1="20" y1="850" x2="60" y2="850" class="http"/>
+  <text x="68" y="854" class="l">HTTP / SSE / WebSocket</text>
+  <line x1="240" y1="850" x2="280" y2="850" class="amqp"/>
+  <text x="288" y="854" class="lq">AMQP (RabbitMQ)</text>
+
+  <!-- Clients & Ingress -->
+  <rect x="20" y="400" width="120" height="60" rx="30" class="box"/>
+  <text x="80" y="435" class="t">Clients</text>
+  <rect x="190" y="390" width="150" height="80" rx="10" class="box"/>
+  <text x="265" y="425" class="t">NGINX</text>
+  <text x="265" y="445" class="s">Ingress</text>
+  <line x1="140" y1="430" x2="188" y2="430" class="http"/>
+
+  <!-- Business services -->
+  <rect x="420" y="110" width="200" height="80" rx="10" class="svc"/>
+  <text x="520" y="145" class="t">Notification</text>
+  <text x="520" y="165" class="s">SSE · WebSocket · push</text>
+  <rect x="420" y="390" width="200" height="80" rx="10" class="svc"/>
+  <text x="520" y="425" class="t">Request Service</text>
+  <text x="520" y="445" class="s">lifecycle · OTP · maintenance</text>
+  <rect x="420" y="640" width="200" height="80" rx="10" class="svc"/>
+  <text x="520" y="675" class="t">Resource Service</text>
+  <text x="520" y="695" class="s">accounts · inventory</text>
+
+  <line x1="340" y1="410" x2="418" y2="175" class="http"/>
+  <text x="330" y="285" class="l">/events, /tracking</text>
+  <line x1="340" y1="430" x2="418" y2="430" class="http"/>
+  <text x="352" y="422" class="l">/requests</text>
+  <line x1="340" y1="450" x2="418" y2="665" class="http"/>
+  <text x="300" y="580" class="l">/auth, /me, /resources</text>
+
+  <!-- RabbitMQ -->
+  <rect x="700" y="50" width="330" height="550" rx="12" class="mq"/>
+  <text x="865" y="78" class="t">RabbitMQ</text>
+  <rect x="720" y="95"  width="290" height="38" rx="6" class="mqi"/><text x="732" y="119" class="m">requests.exchange (direct)</text>
+  <rect x="720" y="150" width="290" height="38" rx="6" class="mqi"/><text x="732" y="174" class="m">matching.requests</text>
+  <rect x="720" y="205" width="290" height="38" rx="6" class="mqi"/><text x="732" y="229" class="m">matching.retry.30s / 2m / 5m (TTL → DLX)</text>
+  <rect x="720" y="260" width="290" height="38" rx="6" class="mqi"/><text x="732" y="284" class="m">matching.dead (parked after 5 errors)</text>
+  <rect x="720" y="340" width="290" height="38" rx="6" class="mqi"/><text x="732" y="364" class="m">notification.exchange (topic)</text>
+  <rect x="720" y="395" width="290" height="38" rx="6" class="mqi"/><text x="732" y="419" class="m">notification.unrouted → notification.push</text>
+  <rect x="720" y="475" width="290" height="38" rx="6" class="mqi"/><text x="732" y="499" class="m">live_tracking.exchange (topic)</text>
+  <rect x="720" y="530" width="290" height="38" rx="6" class="mqi"/><text x="732" y="554" class="m">notif.{pod}, track.{pod} (per pod)</text>
+  <line x1="865" y1="133" x2="865" y2="148" class="amqp"/>
+  <line x1="865" y1="378" x2="865" y2="393" class="amqp"/>
+
+  <!-- AMQP flows -->
+  <line x1="620" y1="405" x2="718" y2="118" class="amqp"/>
+  <text x="648" y="300" class="lq" text-anchor="end">request.created</text>
+  <line x1="620" y1="445" x2="718" y2="365" class="amqp"/>
+  <text x="640" y="395" class="lq">notify</text>
+  <line x1="700" y1="140" x2="622" y2="140" class="amqp"/>
+  <line x1="622" y1="160" x2="700" y2="160" class="amqp"/>
+  <text x="624" y="132" class="lq">consume · tracking</text>
+
+  <!-- Matching -->
+  <rect x="740" y="690" width="230" height="80" rx="10" class="svc"/>
+  <text x="855" y="725" class="t">Matching Service</text>
+  <text x="855" y="745" class="s">saga · retry · KEDA-scaled</text>
+  <line x1="900" y1="600" x2="900" y2="688" class="amqp"/>
+  <text x="908" y="650" class="lq">consume matching.requests</text>
+  <line x1="800" y1="690" x2="800" y2="602" class="amqp"/>
+  <text x="706" y="650" class="lq">retry / dead / notify</text>
+
+  <!-- Data path to Coordinator -->
+  <polyline points="620,170 660,170 660,625 1108,625" class="http"/>
+  <line x1="620" y1="455" x2="660" y2="455" stroke="#333" stroke-width="1.6"/>
+  <line x1="620" y1="680" x2="660" y2="680" stroke="#333" stroke-width="1.6"/>
+  <line x1="660" y1="625" x2="660" y2="680" stroke="#333" stroke-width="1.6"/>
+  <polyline points="970,730 1190,730 1190,652" class="http"/>
+  <text x="1040" y="617" class="l">/internal/data, /internal/query</text>
+
+  <!-- Coordinator -->
+  <rect x="1110" y="570" width="170" height="80" rx="10" class="box"/>
+  <text x="1195" y="602" class="t">Coordinator</text>
+  <text x="1195" y="622" class="s">routing · replication</text>
+  <text x="1195" y="638" class="s">failover · terms · sync</text>
+
+  <!-- Shards -->
+  <rect x="1340" y="400" width="160" height="70" rx="10" class="db"/>
+  <text x="1420" y="430" class="t">Shard 0</text><text x="1420" y="450" class="s">primary + replica</text>
+  <rect x="1340" y="575" width="160" height="70" rx="10" class="db"/>
+  <text x="1420" y="605" class="t">Shard 1</text><text x="1420" y="625" class="s">primary + replica</text>
+  <rect x="1340" y="750" width="160" height="70" rx="10" class="db"/>
+  <text x="1420" y="780" class="t">Shard 2</text><text x="1420" y="800" class="s">primary + replica</text>
+  <line x1="1280" y1="590" x2="1338" y2="440" class="http" marker-start="url(#a)"/>
+  <line x1="1280" y1="610" x2="1338" y2="610" class="http" marker-start="url(#a)"/>
+  <line x1="1280" y1="630" x2="1338" y2="780" class="http" marker-start="url(#a)"/>
+  <text x="1215" y="520" class="l">data + register/heartbeat</text>
+  <text x="1150" y="690" class="l">crc32(routing token) mod 3</text>
+</svg>

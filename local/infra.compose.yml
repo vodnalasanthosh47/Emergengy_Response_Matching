@@ -1,0 +1,41 @@
+# Only the third-party pieces run in containers for a local test run; every service of ours runs
+# on the host (see run-all.sh). Ports are published on localhost only.
+name: relieflink-local
+
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    # The shared exchanges, queues and bindings are loaded at boot (deploy/rabbitmq), so they
+    # exist before any service starts, however the services are started.
+    volumes:
+      - ../deploy/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json:ro
+      - ../deploy/rabbitmq/rabbitmq.conf:/etc/rabbitmq/conf.d/20-definitions.conf:ro
+    ports:
+      - "127.0.0.1:5672:5672"     # AMQP
+      - "127.0.0.1:15672:15672"   # management UI (guest / guest)
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      retries: 20
+
+  mongo:
+    image: mongo:7.0
+    # One mongod for all six storage nodes: each node uses its own database (MONGO_DB).
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 })"]
+      interval: 5s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    # Catches the password-reset emails; read them at http://localhost:8025
+    ports:
+      - "127.0.0.1:1025:1025"     # SMTP
+      - "127.0.0.1:8025:8025"     # web UI
+
+volumes:
+  mongo-data:
