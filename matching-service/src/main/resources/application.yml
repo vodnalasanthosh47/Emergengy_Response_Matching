@@ -1,0 +1,61 @@
+server:
+  port: ${PORT:8084} # health probes only
+  shutdown: graceful
+
+spring:
+  application:
+    name: matching-service
+  lifecycle:
+    timeout-per-shutdown-phase: 20s # let in-flight messages finish; unacked ones are redelivered anyway
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    publisher-confirm-type: simple # every publish waits for the broker's confirm
+    connection-timeout: 5s
+    listener:
+      simple:
+        acknowledge-mode: manual       # ack only after the message is handled or handed on
+        prefetch: ${PREFETCH:10}
+        concurrency: ${CONSUMERS:4}
+        missing-queues-fatal: false    # queue not there yet (broker definitions loading): keep retrying
+        default-requeue-rejected: false
+
+app:
+  coordinator:
+    url: ${COORDINATOR_URL:http://localhost:8080}
+    internal-token: ${INTERNAL_TOKEN:dev-token}
+    timeout: ${COORDINATOR_TIMEOUT:5s}
+  storage:
+    cas-retries: ${CAS_RETRIES:5}
+    retry-backoff: ${RETRY_BACKOFF:100ms}
+    query-limit: ${QUERY_LIMIT:200}
+  messaging:
+    confirm-timeout: ${PUBLISH_CONFIRM_TIMEOUT:2s}
+    max-message-errors: ${MAX_MESSAGE_ERRORS:5}
+    declare-topology: ${DECLARE_TOPOLOGY:false}
+  matching:
+    match-window: ${MATCH_WINDOW:2h}
+    location-stale: ${LOCATION_STALE:15m}
+    max-allocations: ${MAX_ALLOCATIONS:3}
+    otp-length: ${OTP_LENGTH:6}
+
+# Kubernetes probes: /actuator/health/liveness and /actuator/health/readiness.
+# Readiness includes RabbitMQ: a worker with no broker has nothing to do.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,rabbit
+
+logging:
+  pattern:
+    level: "%5p [%X{requestId:-}]" # every log line carries the message's correlation ID
