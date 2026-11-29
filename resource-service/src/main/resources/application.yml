@@ -1,0 +1,60 @@
+server:
+  port: ${PORT:8082}
+  shutdown: graceful # finish in-flight requests on SIGTERM
+
+spring:
+  application:
+    name: resource-service
+  lifecycle:
+    timeout-per-shutdown-phase: 10s
+  mail: # SMTP server for password-reset emails (Mailpit on localhost:1025 for local runs)
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${MAIL_SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${MAIL_STARTTLS:false}
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
+
+app:
+  coordinator:
+    url: ${COORDINATOR_URL:http://localhost:8080}
+    internal-token: ${INTERNAL_TOKEN:dev-token}
+    timeout: ${COORDINATOR_TIMEOUT:5s}
+  jwt:
+    secret: ${JWT_SECRET:dev-secret-change-me-dev-secret-change-me}
+    token-ttl: ${TOKEN_TTL:24h}
+    token-cache-ttl: ${TOKEN_CACHE_TTL:60s} # how long a tokenVersion is trusted before re-reading it
+  storage:
+    cas-retries: ${CAS_RETRIES:5}
+    retry-backoff: ${RETRY_BACKOFF:100ms} # doubles on each retry after a 503
+    query-limit: ${QUERY_LIMIT:200}
+  auth:
+    email-claim-stale: ${EMAIL_CLAIM_STALE:5m}
+  password-reset:
+    code-ttl: ${RESET_CODE_TTL:10m}
+    max-attempts: ${RESET_MAX_ATTEMPTS:5}
+    resend-after: ${RESET_RESEND_AFTER:60s}
+    token-ttl: ${RESET_TOKEN_TTL:10m}
+    mail-from: ${MAIL_FROM:ReliefLink <no-reply@relieflink.local>}
+
+# Kubernetes probes: /actuator/health/liveness and /actuator/health/readiness
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  health:
+    mail:
+      enabled: false # an SMTP outage only affects password resets, not the whole service
+
+logging:
+  pattern:
+    level: "%5p [%X{requestId:-}]" # every log line carries the request's X-Request-Id
