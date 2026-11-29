@@ -1,0 +1,66 @@
+server:
+  port: ${PORT:8085}
+  shutdown: graceful
+
+spring:
+  application:
+    name: notification-service
+  lifecycle:
+    timeout-per-shutdown-phase: 10s
+  mvc:
+    async:
+      request-timeout: -1 # SSE streams set their own timeout (app.streams.stream-timeout)
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    publisher-confirm-type: simple # push fallback publishes wait for the broker's confirm
+    connection-timeout: 5s
+    listener:
+      simple:
+        acknowledge-mode: manual
+        prefetch: 50
+        missing-queues-fatal: false # notification.push may not exist yet (definitions loading)
+
+app:
+  pod-id: ${HOSTNAME:}
+  coordinator:
+    url: ${COORDINATOR_URL:http://localhost:8080}
+    internal-token: ${INTERNAL_TOKEN:dev-token}
+    timeout: ${COORDINATOR_TIMEOUT:5s}
+  jwt:
+    secret: ${JWT_SECRET:dev-secret-change-me-dev-secret-change-me}
+    token-cache-ttl: ${TOKEN_CACHE_TTL:60s}
+    ticket-ttl: ${STREAM_TICKET_TTL:30s}
+  storage:
+    cas-retries: ${CAS_RETRIES:5}
+    retry-backoff: ${RETRY_BACKOFF:100ms}
+    query-limit: ${QUERY_LIMIT:200}
+  messaging:
+    confirm-timeout: ${PUBLISH_CONFIRM_TIMEOUT:2s}
+    declare-topology: ${DECLARE_TOPOLOGY:false}
+  streams:
+    keep-alive: ${KEEP_ALIVE:15s}
+    stream-timeout: ${STREAM_TIMEOUT:55m} # below the ingress's 3600 s read timeout
+    snapshot-interval: ${SNAPSHOT_INTERVAL:60s}
+    allowed-origins: ${WS_ALLOWED_ORIGINS:*} # tickets authenticate, not cookies, so any origin is safe
+
+# Kubernetes probes. RabbitMQ is left out of readiness: during a broker outage open streams stay
+# up (keep-alives only) and tickets are still issued; bindings are restored on reconnect.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  health:
+    rabbit:
+      enabled: false
+
+logging:
+  pattern:
+    level: "%5p [%X{requestId:-}]"
