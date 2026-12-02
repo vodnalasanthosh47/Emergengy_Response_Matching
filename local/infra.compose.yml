@@ -37,5 +37,84 @@ services:
       - "127.0.0.1:1025:1025"     # SMTP
       - "127.0.0.1:8025:8025"     # web UI
 
+  # ---------- monitoring (MONITORING=1 local/run-all.sh, or: --profile monitoring) ----------
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    profiles: [monitoring]
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=7d"]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ../deploy/monitoring/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    extra_hosts: ["host.docker.internal:host-gateway"] # our services run on the host
+    ports:
+      - "127.0.0.1:9090:9090"
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    profiles: [monitoring]
+    volumes:
+      - ./monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    ports:
+      - "127.0.0.1:9093:9093"
+
+  loki:
+    image: grafana/loki:3.5.3
+    profiles: [monitoring]
+    command: ["-config.file=/etc/loki/local-config.yaml"]
+    volumes:
+      - loki-data:/loki
+    ports:
+      - "127.0.0.1:3100:3100"
+
+  alloy:
+    image: grafana/alloy:v1.10.0
+    profiles: [monitoring]
+    command: ["run", "--storage.path=/var/lib/alloy/data", "/etc/alloy/config.alloy"]
+    volumes:
+      - ./monitoring/alloy.alloy:/etc/alloy/config.alloy:ro
+      - ./logs:/logs:ro # the services' log files (run-all.sh)
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    profiles: [monitoring]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"      # local only: open dashboards without logging in
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_ADMIN_PASSWORD: admin      # local only
+    volumes:
+      - ./monitoring/grafana/datasources.yml:/etc/grafana/provisioning/datasources/relieflink.yml:ro
+      - ./monitoring/grafana/dashboards.yml:/etc/grafana/provisioning/dashboards/relieflink.yml:ro
+      - ../deploy/monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "127.0.0.1:3000:3000"
+
+  mongodb-exporter:
+    image: percona/mongodb_exporter:0.44.0
+    profiles: [monitoring]
+    command: ["--mongodb.uri=mongodb://mongo:27017", "--collect-all", "--compatible-mode"]
+
+  # ---------- security scanning (--profile secops; see secops/README.md) ----------
+
+  sonarqube:
+    image: sonarqube:25.1.0.102122-community
+    profiles: [secops]
+    environment:
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true" # no vm.max_map_count tuning needed on a laptop
+    volumes:
+      - sonarqube-data:/opt/sonarqube/data
+      - sonarqube-extensions:/opt/sonarqube/extensions
+    ports:
+      - "127.0.0.1:9000:9000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:9000/api/system/status | grep -q '\"status\":\"UP\"'"]
+      interval: 10s
+      retries: 30
+
 volumes:
   mongo-data:
+  prometheus-data:
+  loki-data:
+  sonarqube-data:
+  sonarqube-extensions:

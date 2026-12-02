@@ -21,5 +21,7 @@ func ShardFor(key string, shardCount int) (int, error) {
 }
 
 func shardOfToken(token string, shardCount int) int {
-	return int(crc32.ChecksumIEEE([]byte(token)) % uint32(shardCount))
+	// int holds any uint32 on the 64-bit platforms we build for, so this is the same crc32 mod n
+	// without converting shardCount to a narrower type.
+	return int(crc32.ChecksumIEEE([]byte(token))) % shardCount
 }

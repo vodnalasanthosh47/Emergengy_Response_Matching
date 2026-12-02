@@ -3,7 +3,8 @@
 #   containers: RabbitMQ, MongoDB, Mailpit (infra.compose.yml)
 #   host:       Coordinator, 6 storage nodes (3 shards × 2), Resource, Request, Matching and
 #               Notification services, and the client dev server.
-# Logs go to local/logs/<name>.log; stop everything with ./stop-all.sh.
+# Logs go to local/logs/<name>.log (JSON lines); stop everything with ./stop-all.sh.
+# MONITORING=1 also starts Prometheus, Alertmanager, Loki, Alloy and Grafana (local/monitoring).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -15,6 +16,11 @@ mkdir -p "$LOGS" "$RUN/bin"
 COORD_PORT=8091   # 8080 is often taken (Jenkins); every service is pointed here instead
 export COORDINATOR_URL="http://localhost:$COORD_PORT"
 export INTERNAL_TOKEN="local-dev-token"
+# JSON logs everywhere, so Loki can search them by field (requestId, level, ...)
+export LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs   # Spring services
+export LOG_FORMAT=json                         # Coordinator and storage nodes
+PROFILES=()
+[[ -n "${MONITORING:-}" ]] && PROFILES=(--profile monitoring)
 
 step() { printf '\n== %s\n' "$*"; }
 
@@ -38,8 +44,8 @@ wait_http() {
   echo "   $1 did not come up; see local/logs/$1.log" >&2; exit 1
 }
 
-step "Containers (RabbitMQ, MongoDB, Mailpit)"
-docker compose -f "$HERE/infra.compose.yml" up -d --wait
+step "Containers (RabbitMQ, MongoDB, Mailpit${MONITORING:+, monitoring})"
+docker compose -f "$HERE/infra.compose.yml" "${PROFILES[@]}" up -d --wait
 
 step "Building"
 (cd "$ROOT/storage-coordinator-service" && go build -o "$RUN/bin/coordinator" .)
@@ -86,3 +92,9 @@ All up.
   Cluster:      curl -s -H "X-Internal-Token: $INTERNAL_TOKEN" localhost:$COORD_PORT/internal/cluster
 Stop with: local/stop-all.sh   (add --wipe to also delete the data)
 MSG
+if [[ -n "${MONITORING:-}" ]]; then
+  cat <<MSG
+  Grafana:      http://localhost:3000   (dashboards in the ReliefLink folder; admin / admin to edit)
+  Prometheus:   http://localhost:9090   (alerts: /alerts; alert emails land in Mailpit)
+MSG
+fi

@@ -1,0 +1,93 @@
+# Alert rules for ReliefLink, shared by the local stack and Kubernetes (load them into the
+# kube-prometheus-stack with a PrometheusRule, or mount this file as is).
+groups:
+  - name: storage
+    rules:
+      - alert: ShardWithoutPrimary
+        expr: relieflink_shard_has_primary == 0
+        for: 30s
+        labels: { severity: critical }
+        annotations:
+          summary: "Shard {{ $labels.shard }} has no primary: its writes fail with 503"
+          description: "An election is open. If it stays blocked, see the Coordinator README (force-elect accepts possible data loss)."
+      - alert: ElectionBlocked
+        expr: relieflink_shard_election_blocked == 1
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "Shard {{ $labels.shard }}: every live node is behind the last acknowledged write"
+      - alert: StorageNodeDown
+        expr: relieflink_storage_nodes{state="DOWN"} > 0
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          summary: "Shard {{ $labels.shard }} is running without a replica ({{ $value }} node down)"
+      - alert: CoordinatorDown
+        expr: up{service="coordinator"} == 0
+        for: 30s
+        labels: { severity: critical }
+        annotations:
+          summary: "The Coordinator is not answering: every service loses storage"
+
+  - name: services
+    rules:
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.service }} ({{ $labels.instance }}) is not answering scrapes"
+      - alert: HighErrorRate
+        expr: |
+          sum by (application) (rate(http_server_requests_seconds_count{status=~"5.."}[5m]))
+            / sum by (application) (rate(http_server_requests_seconds_count[5m])) > 0.05
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.application }}: {{ $value | humanizePercentage }} of requests fail with 5xx"
+      - alert: SlowResponses
+        expr: |
+          histogram_quantile(0.95, sum by (application, le) (rate(http_server_requests_seconds_bucket[5m]))) > 1
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.application }}: 95% of requests take up to {{ $value | humanizeDuration }}"
+
+  - name: matching
+    rules:
+      - alert: DeadLetteredRequests
+        expr: rabbitmq_detailed_queue_messages{queue="matching.dead"} > 0
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $value }} request(s) failed matching repeatedly and were parked in matching.dead"
+      - alert: MatchingBacklog
+        expr: rabbitmq_detailed_queue_messages_ready{queue="matching.requests"} > 50
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $value }} requests waiting for the Matching Service: add replicas?"
+      - alert: RequestsGoingUnfulfilled
+        expr: sum by (type) (increase(relieflink_match_attempts_total{outcome="unfulfilled"}[1h])) > 0
+        labels: { severity: info }
+        annotations:
+          summary: "{{ $value }} {{ $labels.type }} request(s) found no help within the match window in the last hour"
+
+  - name: security
+    rules:
+      - alert: LoginFailureBurst
+        expr: sum(rate(http_server_requests_seconds_count{uri="/auth/login",status="401"}[5m])) > 1
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          summary: "More than 1 failed login per second: password guessing?"
+      - alert: PasswordResetBurst
+        expr: sum(rate(http_server_requests_seconds_count{uri="/auth/password/forgot"}[5m])) > 0.5
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          summary: "Unusually many password-reset emails requested"
+      - alert: CodeGuessing
+        expr: sum(increase(relieflink_otp_rejected_total{reason="locked"}[10m])) > 3
+        labels: { severity: warning }
+        annotations:
+          summary: "Pickup or delivery codes locked after repeated wrong guesses {{ $value }} times in 10 minutes"

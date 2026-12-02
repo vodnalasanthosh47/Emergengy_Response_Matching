@@ -32,7 +32,7 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
-                        .requestMatchers("/actuator/health/**", "/actuator/health").permitAll()
+                        .requestMatchers("/actuator/health/**", "/actuator/health", "/actuator/prometheus").permitAll()
                         .requestMatchers(HttpMethod.POST, "/requests", "/requests/*/cancel", "/requests/*/retry").hasRole(AuthUser.USER)
                         .requestMatchers(HttpMethod.GET, "/requests").hasRole(AuthUser.USER)
                         .requestMatchers(HttpMethod.POST, "/requests/*/respond", "/requests/*/start", "/requests/*/deliver")

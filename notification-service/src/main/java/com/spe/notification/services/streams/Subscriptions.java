@@ -65,6 +65,11 @@ public class Subscriptions<K> {
         return out;
     }
 
+    /** How many streams are open here (for the relieflink_streams_open gauge). */
+    public synchronized int openCount() {
+        return streams.values().stream().mapToInt(Set::size).sum();
+    }
+
     public synchronized Set<K> keys() {
         return Set.copyOf(streams.keySet());
     }

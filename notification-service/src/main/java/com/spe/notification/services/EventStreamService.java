@@ -47,6 +47,11 @@ public class EventStreamService {
         this.timeout = props.streams().streamTimeout();
     }
 
+    /** Open event streams on this replica. */
+    public int openStreams() {
+        return people.openCount();
+    }
+
     /** N2: GET /events. */
     public SseEmitter open(AuthUser user) {
         SseEmitter stream = Streams.open(people, user.role() + "." + user.id(), timeout);

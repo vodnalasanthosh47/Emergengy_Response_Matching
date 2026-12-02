@@ -47,7 +47,13 @@ management:
   endpoints:
     web:
       exposure:
-        include: health
+        include: health,prometheus # /actuator/prometheus stays inside the cluster: the ingress never routes /actuator
+  metrics:
+    tags:
+      application: ${spring.application.name} # every metric says which service it came from
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true # latency buckets, so Grafana can show p95 across replicas
   endpoint:
     health:
       probes:

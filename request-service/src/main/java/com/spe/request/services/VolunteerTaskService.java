@@ -24,15 +24,17 @@ public class VolunteerTaskService {
     private final OtpService otps;
     private final EventService events;
     private final Clock clock;
+    private final RequestMetrics metrics;
 
     public VolunteerTaskService(RequestStore requests, RequeueService requeue, SettlementService settlement,
-                                OtpService otps, EventService events, Clock clock) {
+                                OtpService otps, EventService events, Clock clock, RequestMetrics metrics) {
         this.requests = requests;
         this.requeue = requeue;
         this.settlement = settlement;
         this.otps = otps;
         this.events = events;
         this.clock = clock;
+        this.metrics = metrics;
     }
 
     /**
@@ -126,6 +128,7 @@ public class VolunteerTaskService {
         });
         settlement.finishRelease(id);
         if (u.changed()) {
+            metrics.finished(req, "COMPLETED");
             events.notify(AuthUser.USER, req.getUserId(), "COMPLETED", id);
         }
         return new StatusResponse(RequestStatus.COMPLETED);

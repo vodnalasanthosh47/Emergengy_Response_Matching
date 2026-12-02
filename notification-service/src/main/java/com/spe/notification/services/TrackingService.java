@@ -33,6 +33,11 @@ public class TrackingService {
         this.timeout = props.streams().streamTimeout();
     }
 
+    /** Open tracking streams on this replica. */
+    public int openStreams() {
+        return viewers.openCount();
+    }
+
     /** GET /tracking/{requestId}/stream: ownership was checked for the ticket, and is checked again here. */
     public SseEmitter open(AuthUser user, String requestId) {
         access.requireOwner(user, requestId);

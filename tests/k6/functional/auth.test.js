@@ -1,12 +1,12 @@
 // Accounts and authentication (FR01): register, log in, and what a token lets you do.
 //
-//   k6 run tests/k6/auth.test.js
+//   k6 run tests/k6/functional/auth.test.js
 //
 // Every account is new (unique email), so the test can run any number of times.
 
 import http from 'k6/http';
 import { check, group } from 'k6';
-import { FUNCTIONAL_OPTIONS, JSON_HEADERS, PASSWORD, RESOURCE_URL, authHeaders, jwtClaims, unique } from './lib/config.js';
+import { FUNCTIONAL_OPTIONS, JSON_HEADERS, PASSWORD, RESOURCE_URL, authHeaders, jwtClaims, unique } from '../lib/config.js';
 
 export const options = FUNCTIONAL_OPTIONS;
 

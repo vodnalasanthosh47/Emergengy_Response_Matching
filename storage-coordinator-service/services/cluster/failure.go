@@ -49,7 +49,7 @@ func (c *Cluster) markDown(n *models.Node) {
 			c.openElection(n.ShardID)
 		}
 	}
-	c.persist()
+	_ = c.persist() // a failure is logged; the next write persists again before it is acknowledged
 }
 
 // promote makes p the shard's primary and raises the term. Caller holds mu and persists.

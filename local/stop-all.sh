@@ -16,9 +16,9 @@ for pidfile in "$RUN"/*.pid; do
 done
 
 if [[ "${1:-}" == "--wipe" ]]; then
-  docker compose -f "$HERE/infra.compose.yml" down -v
+  docker compose -f "$HERE/infra.compose.yml" --profile monitoring down -v
   rm -f "$RUN/coordinator-state.json"
   echo "data wiped"
 else
-  docker compose -f "$HERE/infra.compose.yml" stop
+  docker compose -f "$HERE/infra.compose.yml" --profile monitoring stop
 fi

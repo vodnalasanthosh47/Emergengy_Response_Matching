@@ -29,15 +29,17 @@ public class NoMatchService {
     private final ReservationService reservations;
     private final MessagePublisher publisher;
     private final EventService events;
+    private final MatchMetrics metrics;
     private final Clock clock;
     private final Duration matchWindow;
 
     public NoMatchService(StorageRepository storage, ReservationService reservations, MessagePublisher publisher,
-                          EventService events, Clock clock, AppProperties props) {
+                          EventService events, MatchMetrics metrics, Clock clock, AppProperties props) {
         this.storage = storage;
         this.reservations = reservations;
         this.publisher = publisher;
         this.events = events;
+        this.metrics = metrics;
         this.clock = clock;
         this.matchWindow = props.matching().matchWindow();
     }
@@ -77,9 +79,11 @@ public class NoMatchService {
 
         EmergencyRequest r = done.doc().value();
         if (r.getStatus() == RequestStatus.UNFULFILLED) {
+            metrics.unfulfilled(r);
             events.notify(EventService.USER, r.getUserId(), "UNFULFILLED", Map.of("request_id", requestId));
             return;
         }
+        metrics.noMatch(r);
         scheduleRetry(r);
     }
 

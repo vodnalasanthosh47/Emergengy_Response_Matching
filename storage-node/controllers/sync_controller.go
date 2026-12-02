@@ -47,8 +47,8 @@ func (c *SyncController) Stream(w http.ResponseWriter, r *http.Request) {
 	// ending the response normally would look like a complete stream. The Coordinator sees the
 	// broken connection as a failed sync and retries.
 	if err != nil {
-		log.Printf("sync stream since %v stopped after %d lines: %v", since, lines, err)
-		panic(http.ErrAbortHandler) // net/http aborts the response without logging a stack trace
+		log.Printf("sync stream stopped after %d lines: %v", lines, err) // since is caller input: not logged
+		panic(http.ErrAbortHandler)                                      // net/http aborts the response without logging a stack trace
 	}
 }
 

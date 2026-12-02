@@ -57,7 +57,7 @@ or drop a pin on the map. The backend only stores the point (lat, lng, geohash);
 every point by name, looked up with the Photon geocoder (OpenStreetMap data, free, no key) and
 cached per session. Search waits for a pause in typing and needs 3 characters, to keep to the
 public server's fair use. To use another Photon server (e.g. self-hosted), set
-`VITE_GEOCODER_URL` at build time and add it to `connect-src` in `nginx.conf`.
+`VITE_GEOCODER_URL` at build time and add it to `connect-src` in `security-headers.conf`.
 
 A fixed resource is placed at the organisation's registered address unless they choose another;
 a mobile resource (a truck) asks where it is now.

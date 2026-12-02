@@ -31,12 +31,15 @@ public class RequestCreationService {
     private final OtpService otps;
     private final EventService events;
     private final Clock clock;
+    private final RequestMetrics metrics;
 
-    public RequestCreationService(StorageRepository storage, OtpService otps, EventService events, Clock clock) {
+    public RequestCreationService(StorageRepository storage, OtpService otps, EventService events, Clock clock,
+                                  RequestMetrics metrics) {
         this.storage = storage;
         this.otps = otps;
         this.events = events;
         this.clock = clock;
+        this.metrics = metrics;
     }
 
     /**
@@ -69,6 +72,7 @@ public class RequestCreationService {
         r.setDeliveryOtp(otps.generate());
 
         storage.create(id, r);
+        metrics.created(r);
         boolean published = events.publishRequestCreated(r);
         return new Created(new CreatedResponse(id, r.getDeliveryOtp()), published);
     }

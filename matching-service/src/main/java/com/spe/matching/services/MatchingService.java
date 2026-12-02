@@ -41,16 +41,19 @@ public class MatchingService {
     private final ReservationService reservations;
     private final NoMatchService noMatch;
     private final MatchNotifier notifier;
+    private final MatchMetrics metrics;
     private final Clock clock;
     private final int otpLength;
 
     public MatchingService(StorageRepository storage, MatchPlanner planner, ReservationService reservations,
-                           NoMatchService noMatch, MatchNotifier notifier, Clock clock, AppProperties props) {
+                           NoMatchService noMatch, MatchNotifier notifier, MatchMetrics metrics, Clock clock,
+                           AppProperties props) {
         this.storage = storage;
         this.planner = planner;
         this.reservations = reservations;
         this.noMatch = noMatch;
         this.notifier = notifier;
+        this.metrics = metrics;
         this.clock = clock;
         this.otpLength = props.matching().otpLength();
     }
@@ -97,6 +100,7 @@ public class MatchingService {
         });
         if (matched.changed()) {
             log.info("request {} matched", requestId);
+            metrics.matched(matched.doc().value());
             notifyMatched(matched.doc().value());
         }
     }

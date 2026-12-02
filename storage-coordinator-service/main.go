@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
@@ -17,12 +18,14 @@ import (
 	"storage-coordinator-service/repository"
 	"storage-coordinator-service/services/cluster"
 	"storage-coordinator-service/services/data"
+	"storage-coordinator-service/services/metrics"
 	"storage-coordinator-service/services/router"
 )
 
 const shutdownTimeout = 10 * time.Second
 
 func main() {
+	setupLogging()
 	cfg := config.Load()
 	// root lives until SIGINT/SIGTERM.
 	root, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -51,10 +54,13 @@ func main() {
 		Query: controllers.NewQueryController(data.NewQueryService(state, nodes, cfg.ShardCount)),
 	})
 
+	metrics.RegisterCluster(state)
+
 	// Failure detector + election ticker; stops when root is cancelled.
 	go state.Run(root)
 
-	serve(root, &http.Server{Addr: ":" + cfg.Port, Handler: handler})
+	// ReadHeaderTimeout: a client that sends headers slowly (Slowloris) cannot hold connections open.
+	serve(root, &http.Server{Addr: ":" + cfg.Port, Handler: withMetrics(handler), ReadHeaderTimeout: 10 * time.Second})
 }
 
 // pushTerm tells a new primary its shard's term. Best-effort: if it fails, the next write
@@ -80,5 +86,22 @@ func serve(root context.Context, srv *http.Server) {
 	defer cancel()
 	if err := srv.Shutdown(ctx); err != nil {
 		log.Printf("shutdown: %v", err)
+	}
+}
+
+// withMetrics adds GET /metrics (for Prometheus; never routed through the ingress) and counts and
+// times every other request.
+func withMetrics(handler http.Handler) http.Handler {
+	mux := http.NewServeMux()
+	mux.Handle("GET /metrics", metrics.Handler())
+	mux.Handle("/", metrics.Instrument(handler))
+	return mux
+}
+
+// setupLogging switches every log line to JSON when LOG_FORMAT=json (in containers, so Loki can
+// search the fields). slog.SetDefault also sends the log package's output through it.
+func setupLogging() {
+	if os.Getenv("LOG_FORMAT") == "json" {
+		slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
 	}
 }

@@ -11,9 +11,13 @@ import com.spe.notification.models.records.RequestOwner;
 import com.spe.notification.models.records.Volunteer;
 import com.spe.notification.repository.StorageRepository;
 import com.spe.notification.services.domain.Times;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.Gauge;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Clock;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.springframework.stereotype.Service;
 
 /**
@@ -47,21 +51,36 @@ public class GpsService {
     private final BrokerStatus broker;
     private final SnapshotService snapshots;
     private final Clock clock;
+    private final AtomicInteger openSockets = new AtomicInteger();
+    private final Counter forwardedFrames;
+    private final Counter keptFrames;
 
     public GpsService(StorageRepository storage, MessagePublisher publisher, BrokerStatus broker,
-                      SnapshotService snapshots, Clock clock) {
+                      SnapshotService snapshots, Clock clock, MeterRegistry metrics) {
         this.storage = storage;
         this.publisher = publisher;
         this.broker = broker;
         this.snapshots = snapshots;
         this.clock = clock;
+        Gauge.builder("relieflink.gps.sockets", openSockets, AtomicInteger::get)
+                .description("Volunteers' GPS sockets open on this replica").register(metrics);
+        this.forwardedFrames = frames(metrics, "true");
+        this.keptFrames = frames(metrics, "false");
+    }
+
+    /** relieflink_gps_frames_total{forwarded}: forwarded to someone watching live, or only snapshotted. */
+    private static Counter frames(MeterRegistry metrics, String forwarded) {
+        return Counter.builder("relieflink.gps.frames").description("GPS frames received")
+                .tag("forwarded", forwarded).register(metrics);
     }
 
     public Session open(String volunteerId) {
+        openSockets.incrementAndGet();
         return new Session(volunteerId, activeRequests(volunteerId));
     }
 
     public void close(Session session) {
+        openSockets.decrementAndGet();
         snapshots.forget(session.volunteerId);
     }
 
@@ -81,6 +100,7 @@ public class GpsService {
             }
         }
         snapshots.maybeSnapshot(session.volunteerId, frame.lat(), frame.lng());
+        (forwarded ? forwardedFrames : keptFrames).increment();
         return forwarded;
     }
 

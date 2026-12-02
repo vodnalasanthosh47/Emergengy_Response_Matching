@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
@@ -16,12 +17,14 @@ import (
 	"storage-node/controllers"
 	"storage-node/repository"
 	"storage-node/services"
+	"storage-node/services/metrics"
 	"storage-node/services/router"
 )
 
 const shutdownTimeout = 10 * time.Second
 
 func main() {
+	setupLogging()
 	cfg := config.Load()
 	// root lives until SIGINT/SIGTERM; ctx only bounds the startup steps.
 	root, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -60,7 +63,8 @@ func main() {
 	go services.NewMembershipService(cfg, adminService).Run(root)
 	go services.NewPurgeService(recordsRepo, cfg.TombstoneTTL).Run(root)
 
-	serve(root, &http.Server{Addr: ":" + cfg.Port, Handler: handler})
+	// ReadHeaderTimeout: a client that sends headers slowly (Slowloris) cannot hold connections open.
+	serve(root, &http.Server{Addr: ":" + cfg.Port, Handler: withMetrics(handler), ReadHeaderTimeout: 10 * time.Second})
 	_ = db.Client().Disconnect(context.Background())
 }
 
@@ -79,5 +83,22 @@ func serve(root context.Context, srv *http.Server) {
 	defer cancel()
 	if err := srv.Shutdown(ctx); err != nil {
 		log.Printf("shutdown: %v", err)
+	}
+}
+
+// withMetrics adds GET /metrics (for Prometheus; never routed through the ingress) and counts and
+// times every other request.
+func withMetrics(handler http.Handler) http.Handler {
+	mux := http.NewServeMux()
+	mux.Handle("GET /metrics", metrics.Handler())
+	mux.Handle("/", metrics.Instrument(handler))
+	return mux
+}
+
+// setupLogging switches every log line to JSON when LOG_FORMAT=json (in containers, so Loki can
+// search the fields). slog.SetDefault also sends the log package's output through it.
+func setupLogging() {
+	if os.Getenv("LOG_FORMAT") == "json" {
+		slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
 	}
 }

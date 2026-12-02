@@ -41,13 +41,15 @@ public class OtpService {
     private final int length;
     private final int maxFailures;
     private final Duration lock;
+    private final RequestMetrics metrics;
 
-    public OtpService(StorageRepository storage, Clock clock, AppProperties props) {
+    public OtpService(StorageRepository storage, Clock clock, AppProperties props, RequestMetrics metrics) {
         this.storage = storage;
         this.clock = clock;
         this.length = props.otp().length();
         this.maxFailures = props.otp().maxFailures();
         this.lock = props.otp().lock();
+        this.metrics = metrics;
     }
 
     /** OTP_LENGTH random digits, leading zeros kept ("004719"). */
@@ -64,6 +66,7 @@ public class OtpService {
         EmergencyRequest r = storage.get(requestId, EmergencyRequest.class).value();
         Instant now = Times.now(clock);
         if (r.getOtpLockedUntil() != null && now.isBefore(r.getOtpLockedUntil())) {
+            metrics.otpRejected(field, "locked");
             throw ApiException.tooManyRequests("too many wrong codes, try again later");
         }
         String expected = field.read.apply(r);
@@ -84,6 +87,7 @@ public class OtpService {
             }
             return Optional.of(v);
         });
+        metrics.otpRejected(field, "wrong");
         throw ApiException.badRequest("invalid OTP");
     }
 

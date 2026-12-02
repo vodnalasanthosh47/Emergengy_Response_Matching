@@ -1,0 +1,7 @@
+# OWASP ZAP baseline rules: <rule id><TAB><IGNORE|INFO|WARN|FAIL><TAB><reason>
+# Everything not listed keeps its default (WARN). Add a rule only with a reason.
+10049	IGNORE	Hashed /assets/ files are cached for a year on purpose; index.html is sent no-cache
+10109	IGNORE	Informational: the client is a single-page app, so ZAP suggests its AJAX spider
+10116	INFO	The ZAP image is pinned (secops/scan.sh) and upgraded deliberately
+10027	INFO	Comments are inside bundled third-party library code (React, Leaflet), not ours
+90004	INFO	Cross-Origin-Embedder-Policy would block the OpenStreetMap map tiles; COOP and CORP are set

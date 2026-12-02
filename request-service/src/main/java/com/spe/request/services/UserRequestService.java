@@ -24,12 +24,15 @@ public class UserRequestService {
     private final SettlementService settlement;
     private final EventService events;
     private final Clock clock;
+    private final RequestMetrics metrics;
 
-    public UserRequestService(RequestStore requests, SettlementService settlement, EventService events, Clock clock) {
+    public UserRequestService(RequestStore requests, SettlementService settlement, EventService events, Clock clock,
+                              RequestMetrics metrics) {
         this.requests = requests;
         this.settlement = settlement;
         this.events = events;
         this.clock = clock;
+        this.metrics = metrics;
     }
 
     /**
@@ -59,6 +62,7 @@ public class UserRequestService {
         });
         settlement.finishRelease(id);
         if (u.changed()) {
+            metrics.finished(before, "CANCELLED");
             events.notifyParticipants(before, "REQUEST_CANCELLED");
         }
         return new StatusResponse(u.doc().value().getStatus());

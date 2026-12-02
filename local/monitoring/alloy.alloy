@@ -1,0 +1,41 @@
+// Grafana Alloy for the local run: tails our services' log files (local/logs, mounted at /logs)
+// and sends each line to Loki, labelled with the service and level.
+
+local.file_match "services" {
+  path_targets = [{ "__path__" = "/logs/*.log" }]
+}
+
+discovery.relabel "services" {
+  targets = local.file_match.services.targets
+  rule {
+    source_labels = ["__path__"]
+    regex         = "/logs/(.*)\\.log"
+    target_label  = "service"
+  }
+}
+
+loki.source.file "services" {
+  targets    = discovery.relabel.services.output
+  forward_to = [loki.process.levels.receiver]
+}
+
+// Spring logs ECS JSON ({"log": {"level": ...}}), Go logs slog JSON ("level"): one "level" label for both.
+loki.process "levels" {
+  stage.json {
+    expressions = { level = "level", ecs_level = "log.level" }
+  }
+  stage.template {
+    source   = "level"
+    template = "{{ if .level }}{{ ToLower .level }}{{ else if .ecs_level }}{{ ToLower .ecs_level }}{{ else }}unknown{{ end }}"
+  }
+  stage.labels {
+    values = { level = "" }
+  }
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

@@ -38,7 +38,7 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers(HttpMethod.POST, "/auth/register", "/auth/login", "/auth/password/**").permitAll()
-                        .requestMatchers("/actuator/health/**", "/actuator/health").permitAll()
+                        .requestMatchers("/actuator/health/**", "/actuator/health", "/actuator/prometheus").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/me/duty").hasRole(VOLUNTEER)
                         .requestMatchers("/resources/**").hasRole(ORGANISATION)
                         .anyRequest().authenticated())

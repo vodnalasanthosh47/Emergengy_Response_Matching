@@ -49,7 +49,7 @@ export function MapView({ markers, label, onPick, className }: Props) {
       <MapContainer center={[centre.lat, centre.lng]} zoom={13} className="h-full w-full" scrollWheelZoom={false}>
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         {markers.map((m) => (
           <Marker key={m.id} position={[m.position.lat, m.position.lng]} icon={icon(m.kind)} title={m.label} alt={m.label}>

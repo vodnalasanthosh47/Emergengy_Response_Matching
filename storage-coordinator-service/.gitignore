@@ -6,3 +6,5 @@
 
 # Local Coordinator state
 state.json
+coverage.out
+gosec-report.json

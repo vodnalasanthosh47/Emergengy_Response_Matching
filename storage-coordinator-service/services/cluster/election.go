@@ -113,7 +113,7 @@ func (c *Cluster) closeWith(s *models.Shard, p *models.Node, cands []*models.Nod
 		t := p.Term
 		s.LastAckTerm = &t
 	}
-	c.persist()
+	_ = c.persist() // a failure is logged; the next write persists again before it is acknowledged
 	for _, n := range cands {
 		if n.ID != p.ID {
 			c.requestSync(n.ID) // the losers catch up from the new primary

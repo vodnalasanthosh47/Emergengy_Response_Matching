@@ -43,7 +43,7 @@ func (f *StateFile) Save(s models.SavedState) error {
 		return err
 	}
 	dir := filepath.Dir(f.path)
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	if err := os.MkdirAll(dir, 0o750); err != nil {
 		return err
 	}
 	tmp, err := os.CreateTemp(dir, ".state-*.tmp")
@@ -53,11 +53,11 @@ func (f *StateFile) Save(s models.SavedState) error {
 	defer os.Remove(tmp.Name()) // cleans up on failure; a no-op after the rename
 
 	if _, err := tmp.Write(data); err != nil {
-		tmp.Close()
+		_ = tmp.Close() // the write error is the one worth returning
 		return err
 	}
 	if err := tmp.Sync(); err != nil {
-		tmp.Close()
+		_ = tmp.Close() // the sync error is the one worth returning
 		return err
 	}
 	if err := tmp.Close(); err != nil {

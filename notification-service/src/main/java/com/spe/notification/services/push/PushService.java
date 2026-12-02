@@ -5,6 +5,8 @@ import com.spe.notification.models.messages.Notification;
 import com.spe.notification.models.records.PushTarget;
 import com.spe.notification.repository.StorageRepository;
 import com.spe.notification.services.domain.Keys;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
@@ -27,10 +29,18 @@ public class PushService {
 
     private final StorageRepository storage;
     private final PushSender sender;
+    private final MeterRegistry metrics;
 
-    public PushService(StorageRepository storage, PushSender sender) {
+    public PushService(StorageRepository storage, PushSender sender, MeterRegistry metrics) {
         this.storage = storage;
         this.sender = sender;
+        this.metrics = metrics;
+    }
+
+    /** relieflink_push_total{outcome}: events for people with no open stream. */
+    private void count(String outcome) {
+        Counter.builder("relieflink.push").description("Push fallbacks for people who were offline")
+                .tag("outcome", outcome).register(metrics).increment();
     }
 
     public void handle(Notification n) {
@@ -48,11 +58,14 @@ public class PushService {
             return;
         }
         if (token == null || token.isBlank()) {
+            count("no_device");
             return; // no device registered
         }
         try {
             sender.send(token, PushMessages.title(n.event()), withoutSecrets(n));
+            count("sent");
         } catch (RuntimeException e) {
+            count("failed");
             log.warn("push for {} failed at the provider: {}", n.recipientId(), e.getMessage());
         }
     }
