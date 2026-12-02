@@ -5,3 +5,4 @@
 10116	INFO	The ZAP image is pinned (secops/scan.sh) and upgraded deliberately
 10027	INFO	Comments are inside bundled third-party library code (React, Leaflet), not ours
 90004	INFO	Cross-Origin-Embedder-Policy would block the OpenStreetMap map tiles; COOP and CORP are set
+10055	INFO	Only style-src keeps 'unsafe-inline' (inline scripts stay blocked); removing it needs checking that the map still renders

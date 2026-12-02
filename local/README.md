@@ -36,6 +36,19 @@ local/stop-all.sh          # stop everything, keep the data
 local/stop-all.sh --wipe   # also delete MongoDB data and the Coordinator's state
 ```
 
+## Monitoring and security tools
+
+```bash
+MONITORING=1 local/run-all.sh     # also Prometheus, Alertmanager, Loki, Alloy, Grafana
+```
+
+Grafana at http://localhost:3000, Prometheus at http://localhost:9090; alert emails land in Mailpit.
+Every service logs JSON lines (Spring: ECS, Go: slog), which Alloy sends to Loki. See
+`deploy/monitoring/README.md`.
+
+SonarQube (about 2 GB of memory) runs on its own profile:
+`docker compose -f local/infra.compose.yml --profile secops up -d sonarqube`. See `secops/README.md`.
+
 ## Check every feature
 
 ```bash
