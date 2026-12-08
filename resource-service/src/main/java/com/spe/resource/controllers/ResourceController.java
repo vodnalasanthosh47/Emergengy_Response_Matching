@@ -10,6 +10,7 @@ import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -49,6 +50,13 @@ public class ResourceController {
     @GetMapping("/{id}")
     public Map<String, Object> get(@AuthenticationPrincipal Jwt jwt, @PathVariable String id) {
         return resources.get(AuthUser.from(jwt), id);
+    }
+
+    /** 204. Refused (409) while stock is reserved or guests are checked in. */
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void remove(@AuthenticationPrincipal Jwt jwt, @PathVariable String id) {
+        resources.remove(AuthUser.from(jwt), id);
     }
 
     @PutMapping("/{id}")

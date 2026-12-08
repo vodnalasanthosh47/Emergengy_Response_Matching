@@ -14,7 +14,7 @@ import java.util.Optional;
 import java.util.Set;
 import org.springframework.stereotype.Service;
 
-/** What the assigned volunteer does: answer the offer (Q2), start a trip (Q5), deliver (Q6). */
+/** What the assigned volunteer does: answer the offer (Q2), start a trip with the passenger's code (Q5), deliver (Q6). */
 @Service
 public class VolunteerTaskService {
 
@@ -74,8 +74,23 @@ public class VolunteerTaskService {
         return new StatusResponse(u.doc().value().getStatus());
     }
 
-    /** Q5. TRANSPORT only: the volunteer has picked the user up. */
-    public StatusResponse start(AuthUser volunteer, String id) {
+    /**
+     * Q5. TRANSPORT only: the volunteer has picked the user up, proven by the pickup code the
+     * passenger gives them (no organisation is there to confirm the handover).
+     */
+    public StatusResponse start(AuthUser volunteer, String id, String pickupOtp) {
+        EmergencyRequest req = requests.get(id);
+        if (req.getMode() != FulfilmentMode.SERVICE || !req.assignedTo(volunteer.id())) {
+            throw ApiException.forbidden("not your transport task");
+        }
+        if (req.getStatus() == RequestStatus.IN_TRANSIT) {
+            return new StatusResponse(RequestStatus.IN_TRANSIT); // a retry
+        }
+        if (req.getStatus() != RequestStatus.ACCEPTED) {
+            throw ApiException.conflict("accept the task before starting the trip");
+        }
+        otps.verify(id, OtpService.Field.PICKUP, pickupOtp);
+
         Updated<EmergencyRequest> u = requests.update(id, r -> {
             if (r.getMode() != FulfilmentMode.SERVICE || !r.assignedTo(volunteer.id())) {
                 throw ApiException.forbidden("not your transport task");

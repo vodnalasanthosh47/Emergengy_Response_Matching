@@ -1,0 +1,25 @@
+# What group_vars/all/vault.yml must hold. Create the real file encrypted, never in plain text:
+#
+#   cd deploy/ansible
+#   ansible-vault create group_vars/all/vault.yml      # paste these keys with real values
+#   ansible-vault edit group_vars/all/vault.yml        # change it later
+#
+# The encrypted file can be committed; its password (the vault password) never is.
+# Generate random values with: openssl rand -base64 48
+
+# Signs every login token and stream ticket (HS256: at least 32 bytes). Same for all services.
+vault_jwt_secret: "change-me-at-least-32-bytes-long-random-string"
+
+# X-Internal-Token between the services, the Coordinator and the storage nodes.
+vault_internal_token: "change-me-random"
+
+# RabbitMQ user the services connect with (the guest account is not used on Kubernetes).
+vault_rabbitmq_username: relieflink
+vault_rabbitmq_password: "change-me-random"
+
+# SMTP account for password-reset emails in prod (e.g. a Gmail address and its App Password).
+vault_mail_username: "someone@gmail.com"
+vault_mail_password: "app-password"
+
+# Grafana's admin password (monitoring.yml).
+vault_grafana_admin_password: "change-me-random"

@@ -3,6 +3,7 @@ import { authApi } from '../../api/authApi';
 import { ROLE_INFO } from '../../models/role';
 import { useSession } from '../SessionContext';
 import { emailError, passwordError } from '../validation';
+import { errorMessage } from '../../api/http';
 
 export type ResetStep = 'email' | 'code' | 'password';
 
@@ -38,7 +39,7 @@ export function useForgotPassword() {
     try {
       await fn();
     } catch (e) {
-      setFailure((e as Error).message);
+      setFailure(errorMessage(e));
     } finally {
       setPending(false);
     }

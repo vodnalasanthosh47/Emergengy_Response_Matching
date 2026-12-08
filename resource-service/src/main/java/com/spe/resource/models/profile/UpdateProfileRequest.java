@@ -16,6 +16,7 @@ public record UpdateProfileRequest(
         @Size(max = 500) String pushToken,
         @DecimalMin("-90") @DecimalMax("90") Double lat,
         @DecimalMin("-180") @DecimalMax("180") Double lng,
+        String place,
         @Min(0) Integer transportSeats,
         @Positive Double totalCapacity,
         String oldPassword,

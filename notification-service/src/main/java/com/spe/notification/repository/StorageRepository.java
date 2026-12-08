@@ -54,7 +54,7 @@ public class StorageRepository {
         CoordinatorApi.Reply r = api.get(key);
         return switch (r.status()) {
             case 200 -> toStored(r, type);
-            case 404 -> throw new NotFoundException("not found: " + key);
+            case 404 -> throw NotFoundException.key(key);
             case 503 -> throw new UnavailableException("storage unavailable");
             default -> throw unexpected("get", r);
         };
@@ -82,7 +82,7 @@ public class StorageRepository {
                             return get(key, type);
                         }
                     }
-                    throw new AlreadyExistsException("already exists: " + key);
+                    throw AlreadyExistsException.key(key);
                 }
                 case 503 -> sleep(attempt);
                 default -> throw unexpected("create", r);
@@ -111,7 +111,7 @@ public class StorageRepository {
                     return new Updated<>(toStored(r, type), true);
                 }
                 case 409 -> { } // someone else wrote first: re-read and re-apply
-                case 404 -> throw new NotFoundException("not found: " + key);
+                case 404 -> throw NotFoundException.key(key);
                 case 503 -> sleep(attempt);
                 default -> throw unexpected("update", r);
             }

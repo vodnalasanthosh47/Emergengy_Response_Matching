@@ -3,6 +3,7 @@ package com.spe.matching.models.records;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.spe.matching.models.Location;
 import com.spe.matching.models.StoredValue;
+import com.spe.matching.models.enums.RequestType;
 import com.spe.matching.models.enums.ResourceStatus;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -23,6 +24,8 @@ public class Resource extends StoredValue {
     @JsonProperty("is_mobile")
     private boolean mobile;
 
+    private RequestType type;
+    private String item; // MEDICINE only
     private Location location;
     private double quantityAvailable;
     private Map<String, Double> reservations = new LinkedHashMap<>(); // request_id → quantity

@@ -1,6 +1,9 @@
 package com.spe.resource.controllers;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.not;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -64,15 +67,68 @@ class ResourceFlowTest extends EndToEndTest {
     void registerRejectsBadInput() throws Exception {
         Account org = org("relief@example.org");
         create(org, TRUCK.replace("FOOD", "TRANSPORT")).andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("type must be WATER, FOOD, MEDICINE or SHELTER"));
+                .andExpect(jsonPath("$.error").value("Type must be WATER, FOOD, MEDICINE or SHELTER."));
         create(org, TRUCK.replace("FOOD", "GOLD")).andExpect(status().isBadRequest());
         create(org, TRUCK.replace("\"kg\"", "\"L\"")).andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("unsupported unit for FOOD: L"));
+                .andExpect(jsonPath("$.error").value("Unsupported unit for FOOD: L."));
         create(org, """
                 {"type":"SHELTER","is_mobile":false,"lat":1,"lng":1,"totalQuantity":2.5,"measuringMetric":"beds"}"""
-        ).andExpect(status().isBadRequest()).andExpect(jsonPath("$.error").value("beds must be a whole number"));
+        ).andExpect(status().isBadRequest()).andExpect(jsonPath("$.error").value("Beds must be a whole number."));
         create(org, TRUCK.replace("\"is_mobile\":true,", "")).andExpect(status().isBadRequest());
         assertThat(coord.docs.keySet()).noneMatch(k -> k.startsWith("resource:"));
+    }
+
+    static final String MEDICINE = """
+            {"type":"MEDICINE","is_mobile":false,"lat":12.9716,"lng":77.5946,"totalQuantity":200,"measuringMetric":"units","item":"paracetamol-500-mg-tablet"}""";
+
+    @Test
+    void medicineStockNamesACatalogueEntry() throws Exception {
+        Account org = org("relief@example.org");
+        String id = newResource(org, MEDICINE);
+        assertThat(coord.docs.get(id).value()).containsEntry("item", "paracetamol-500-mg-tablet")
+                .containsEntry("itemName", "Paracetamol 500 mg tablet");
+        assertThat(coord.docs.get(id).indexes()).containsEntry("item", "paracetamol-500-mg-tablet");
+
+        create(org, MEDICINE.replace(",\"item\":\"paracetamol-500-mg-tablet\"", "")).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Choose which medicine."));
+        create(org, MEDICINE.replace("paracetamol-500-mg-tablet", "snake-oil")).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("That medicine isn't in the list."));
+        create(org, WAREHOUSE.replace("}", ",\"item\":\"paracetamol-500-mg-tablet\"}")).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Only medicines name an item."));
+    }
+
+    /** Unused stock can be removed; stock promised to a request, or a shelter with guests, cannot. */
+    @Test
+    void onlyResourcesNothingDependsOnCanBeRemoved() throws Exception {
+        Account org = org("relief@example.org");
+        String unused = newResource(org, WAREHOUSE);
+        String promised = newResource(org, TRUCK);
+        String hosting = newResource(org, MEDICINE);
+        patchStored(promised, Map.of("reservations", Map.of("request:ab12cd34:q1", 10.0)));
+        patchStored(hosting, Map.of("occupants", Map.of("request:ab12cd34:q2", 2.0)));
+
+        mvc.perform(delete("/resources/" + promised).header("Authorization", org.bearer())).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("Some of it is promised to active requests; deactivate it to stop new ones."));
+        mvc.perform(delete("/resources/" + hosting).header("Authorization", org.bearer())).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("Guests are still checked in here; check them out first."));
+        mvc.perform(delete("/resources/" + unused).header("Authorization", newAccount("organisation", "other@example.org", "").bearer()))
+                .andExpect(status().isForbidden());
+
+        mvc.perform(delete("/resources/" + unused).header("Authorization", org.bearer())).andExpect(status().isNoContent());
+        mvc.perform(delete("/resources/" + unused).header("Authorization", org.bearer())).andExpect(status().isNoContent()); // again: no-op
+
+        assertThat(coord.docs.get(unused).value()).containsEntry("status", "INACTIVE").containsKey("removedAt");
+        view(org, "/resources").andExpect(jsonPath("$.resources[*].resource_id").value(not(hasItem(unused))));
+        update(org, unused, "{\"active\":true}").andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("This resource was removed."));
+    }
+
+    @Test
+    void theMedicineListIsPublic() throws Exception {
+        mvc.perform(get("/catalogue/medicines")).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value("paracetamol-500-mg-tablet"))
+                .andExpect(jsonPath("$[0].name").value("Paracetamol 500 mg tablet"))
+                .andExpect(jsonPath("$[0].category").value("Pain and fever"));
     }
 
     @Test
@@ -102,7 +158,7 @@ class ResourceFlowTest extends EndToEndTest {
         Account org = org("relief@example.org");
         Account user = newAccount("user", "asha@example.com", "");
         view(org, "/resources/" + user.id()).andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.error").value("no such resource"));
+                .andExpect(jsonPath("$.error").value("No such resource."));
         view(org, "/resources/" + org.id()).andExpect(status().isNotFound());
         view(org, "/resources/garbage").andExpect(status().isNotFound());
         update(org, user.id(), "{\"active\":false}").andExpect(status().isNotFound());
@@ -142,7 +198,7 @@ class ResourceFlowTest extends EndToEndTest {
                 .containsEntry("homeCell", Geohash.encode(12.9716, 77.5946)); // key, and so shard, unchanged
 
         update(org, warehouse, "{\"lat\":13.0827,\"lng\":80.2707}").andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("a stationary resource cannot move"));
+                .andExpect(jsonPath("$.error").value("A stationary resource cannot move."));
         update(org, truck, "{\"lat\":13.0}").andExpect(status().isBadRequest());
     }
 

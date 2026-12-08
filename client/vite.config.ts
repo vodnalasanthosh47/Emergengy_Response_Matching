@@ -17,6 +17,7 @@ export default defineConfig({
       '/auth': resourceService,
       '/me': resourceService,
       '/resources': resourceService,
+      '/catalogue': resourceService,
       '/requests': requestService,
       '/tasks': requestService,
       '/handovers': requestService,

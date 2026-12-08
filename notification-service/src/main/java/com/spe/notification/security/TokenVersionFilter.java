@@ -42,7 +42,7 @@ public class TokenVersionFilter extends OncePerRequestFilter {
                 errors.write(response, 401, "account no longer exists");
                 return;
             } catch (ApiException e) {
-                errors.write(response, e.getStatus().value(), e.getMessage()); // e.g. 503: storage down
+                errors.write(response, e); // e.g. 503: storage down
                 return;
             }
         }

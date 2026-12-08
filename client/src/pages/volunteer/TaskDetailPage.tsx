@@ -109,12 +109,20 @@ export function TaskDetailPage() {
           <p className="text-sm text-slate-700">At each pickup, the organisation enters your code to hand the supplies over.</p>
         )}
         {t.nextAction === 'start' && (
-          <Button variant="primary" fullWidth loading={vm.startTrip.pending} onClick={() => void vm.startTrip.run()}>Passenger on board, start trip</Button>
+          <Card>
+            <form noValidate className="space-y-3" onSubmit={(e) => {
+              e.preventDefault();
+              if (code.length === 6) void vm.startTrip.run(code).then((ok) => ok && setCode(''));
+            }}>
+              <OtpInput label="Passenger's pickup code" value={code} onChange={setCode} hint="Ask the passenger for the 6-digit pickup code shown in their app" />
+              <Button type="submit" variant="primary" fullWidth loading={vm.startTrip.pending}>Passenger on board, start trip</Button>
+            </form>
+          </Card>
         )}
         {t.nextAction === 'deliver' && (
           <Card>
             <form noValidate className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (code.length === 6) void vm.deliver.run(code); }}>
-              <OtpInput label={t.mode === 'SERVICE' ? "Passenger's code" : "Code from the person you're delivering to"} value={code} onChange={setCode} hint="Ask them for the 6-digit code shown in their app" />
+              <OtpInput label={t.mode === 'SERVICE' ? "Passenger's arrival code" : "Code from the person you're delivering to"} value={code} onChange={setCode} hint="Ask them for the 6-digit code shown in their app" />
               <Button type="submit" variant="primary" fullWidth loading={vm.deliver.pending}>Confirm {t.mode === 'SERVICE' ? 'arrival' : 'delivery'}</Button>
             </form>
           </Card>

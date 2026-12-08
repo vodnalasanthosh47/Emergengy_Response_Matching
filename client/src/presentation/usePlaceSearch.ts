@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { geocodingApi } from '../api/geocodingApi';
 import type { GeoPoint } from '../models/geo';
-import { placeFromPhoton, type Place } from '../models/place';
+import type { Place } from '../models/place';
 
 const MIN_CHARS = 3;
 const DEBOUNCE_MS = 350;
@@ -28,7 +28,7 @@ export function usePlaceSearch(query: string, near: GeoPoint | null, enabled: bo
       setFailed(false);
       try {
         const found = await geocodingApi.search(q, near ?? undefined, abort.signal);
-        setResults(found.map(placeFromPhoton));
+        setResults(found);
       } catch (e) {
         if ((e as Error).name !== 'AbortError') {
           setResults([]);

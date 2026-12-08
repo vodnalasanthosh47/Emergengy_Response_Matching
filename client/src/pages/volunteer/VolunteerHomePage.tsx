@@ -11,7 +11,6 @@ import { Spinner } from '../../components/Spinner';
 import { Stat } from '../../components/Stat';
 import { Toggle } from '../../components/Toggle';
 import { TypeIcon } from '../../components/TypeIcon';
-import { formatWhen } from '../../presentation/format';
 import { useVolunteerHome } from '../../presentation/volunteer/useVolunteerHome';
 import { useDocumentTitle } from '../../presentation/useDocumentTitle';
 
@@ -72,24 +71,10 @@ export function VolunteerHomePage() {
         </section>
 
         {past.length > 0 && (
-          <section aria-labelledby="past-heading">
-            <h2 id="past-heading" className="mb-2 text-base font-semibold text-slate-900">Past tasks</h2>
-            <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white">
-              {past.map((t) => (
-                <li key={t.id}>
-                  <Link to={`/volunteer/tasks/${encodeURIComponent(t.id)}`} className="flex min-h-14 items-center gap-3 px-4 py-3 hover:bg-slate-50">
-                    <TypeIcon type={t.type} className="size-5 text-slate-500" />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-medium text-slate-900">{t.title}</p>
-                      {t.endedAt && <p className="text-sm text-slate-600">{formatWhen(t.endedAt)}</p>}
-                    </div>
-                    <Badge tone={t.tone}>{t.statusLabel}</Badge>
-                    <ChevronRight aria-hidden className="size-4 text-slate-400" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <Link to="/history" className="flex min-h-12 items-center justify-between rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-900 hover:bg-slate-50">
+            Past tasks ({past.length})
+            <ChevronRight aria-hidden className="size-4 text-slate-400" />
+          </Link>
         )}
       </div>
     </>

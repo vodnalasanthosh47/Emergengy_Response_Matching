@@ -80,7 +80,9 @@ export default function () {
       'a driver is matched': (r) => r.status === 'MATCHED' && r.assigned_volunteer_id === driver.id,
     });
     respond(driver.token, id, 'ACCEPT');
-    check(startTrip(driver.token, id), { 'trip started: IN_TRANSIT': (r) => r.json('status') === 'IN_TRANSIT' });
+    const pickupOtp = body(getRequest(user.token, id))?.pickup_otp;
+    check(body(getRequest(driver.token, id)) || {}, { 'the driver never sees the pickup code': (r) => r.pickup_otp === undefined });
+    check(startTrip(driver.token, id, pickupOtp), { 'trip started with the passenger\'s code: IN_TRANSIT': (r) => r.json('status') === 'IN_TRANSIT' });
     check(deliver(driver.token, id, created.delivery_otp), { 'arrived: COMPLETED': (r) => r.json('status') === 'COMPLETED' });
   });
 }

@@ -40,6 +40,7 @@ public abstract class MatchingFlowTest {
         r.add("app.coordinator.url", COORD::url);
         r.add("app.storage.retry-backoff", () -> "1ms");
         r.add("spring.rabbitmq.listener.simple.auto-startup", () -> "false"); // tests hand messages in directly
+        r.add("app.matching.supply-watch.enabled", () -> "false"); // tests run the watch by hand
     }
 
     @Autowired protected MatchingService matching;

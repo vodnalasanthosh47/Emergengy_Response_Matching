@@ -21,7 +21,8 @@ public record AppProperties(@Valid @NotNull Coordinator coordinator,
                             @Valid @NotNull Storage storage,
                             @Valid @NotNull Messaging messaging,
                             @Valid @NotNull Otp otp,
-                            @Valid @NotNull Maintenance maintenance) {
+                            @Valid @NotNull Maintenance maintenance,
+                            @Valid @NotNull Rides rides) {
 
     /** Where the Coordinator is, and the shared secret for its internal API. */
     public record Coordinator(@NotBlank String url,
@@ -59,4 +60,7 @@ public record AppProperties(@Valid @NotNull Coordinator coordinator,
                               @NotNull Duration pickupTimeout,
                               @NotNull Duration deliveryOverdue,
                               @NotNull Duration checkinTimeout) {}
+
+    /** The ride linker: how often it gives held beds their ride, and cancels rides of ended bookings. */
+    public record Rides(boolean enabled, @NotNull Duration interval) {}
 }

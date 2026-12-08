@@ -4,6 +4,10 @@ WORKDIR /src
 COPY package.json package-lock.json ./
 RUN npm ci                      # cached until the lockfile changes
 COPY . .
+# The address-search key is public by nature (it ships in the browser bundle); restrict it to the
+# app's domain in the Geoapify dashboard. Empty: the app uses the keyless Photon server.
+ARG VITE_GEOAPIFY_KEY=
+ENV VITE_GEOAPIFY_KEY=$VITE_GEOAPIFY_KEY
 RUN npm run build               # typecheck + Vite build into dist/
 
 FROM nginxinc/nginx-unprivileged:1.27-alpine

@@ -1,0 +1,59 @@
+# Settings shared by every environment. Secrets are in vault.yml (encrypted with Ansible Vault);
+# see vault.example.yml for what it holds.
+
+# ---------- images (built and pushed by Jenkins) ----------
+image_registry: docker.io/humanoid2005
+image_tag: latest # Jenkins passes the commit: -e image_tag=<sha>
+image_pull_policy: IfNotPresent
+
+# ---------- topology ----------
+shard_count: 3
+nodes_per_shard: 2
+
+# ---------- sizes (kept small: the whole system has to fit in minikube on a laptop) ----------
+# The Spring images use 75% of the memory limit for the heap (-XX:MaxRAMPercentage=75).
+spring_memory: 512Mi
+spring_cpu_request: 100m
+go_memory: 64Mi
+mongo_memory: 384Mi
+mongo_cache_gb: 0.25
+rabbitmq_memory: 512Mi
+storage_volume: 1Gi
+rabbitmq_volume: 1Gi
+coordinator_volume: 64Mi
+
+# ---------- mail (password-reset codes) ----------
+# mailpit: a Mailpit pod in the namespace catches every email (test). smtp: a real server (prod).
+mail_mode: mailpit
+mail_host: mailpit
+mail_port: 1025
+mail_smtp_auth: false
+mail_starttls: false
+mail_from: "ReliefLink <no-reply@relieflink.local>"
+
+# ---------- monitoring (monitoring.yml) ----------
+monitoring_namespace: monitoring
+monitoring_enabled: true
+
+# ---------- the services ----------
+# One entry per Spring service: its port, its share of the API, and how it scales.
+spring_services:
+  - name: resource-service
+    port: 8082
+    hpa_cpu: 70
+  - name: request-service
+    port: 8083
+    hpa_cpu: 70
+  - name: matching-service
+    port: 8084
+    hpa_cpu: 70
+    uses_rabbitmq: true
+  - name: notification-service
+    port: 8085
+    hpa_cpu: 70
+    uses_rabbitmq: true
+    # SSE streams last up to 55 min: give pods time to close them on shutdown (StreamShutdown)
+    termination_grace: 45
+
+# Request Service publishes too, but its readiness ignores the broker (see its application.yml).
+rabbitmq_clients: [request-service, matching-service, notification-service]

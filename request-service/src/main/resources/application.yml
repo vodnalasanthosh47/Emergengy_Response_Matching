@@ -44,6 +44,9 @@ app:
     pickup-timeout: ${PICKUP_TIMEOUT:2h}
     delivery-overdue: ${DELIVERY_OVERDUE:6h}
     checkin-timeout: ${CHECKIN_TIMEOUT:12h}
+  rides:                                # rides to shelter bookings made with needsRide
+    enabled: ${RIDES_ENABLED:true}
+    interval: ${RIDES_INTERVAL:5s}
 
 # Kubernetes probes: /actuator/health/liveness and /actuator/health/readiness.
 # RabbitMQ is left out of readiness on purpose: during a broker outage the service keeps serving

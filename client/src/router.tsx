@@ -36,6 +36,7 @@ export const routes = [
     element: <RoleLayout roles={['volunteer']} />,
     children: [
       { path: '/volunteer', lazy: async () => ({ Component: (await import('./pages/volunteer/VolunteerHomePage')).VolunteerHomePage }) },
+      { path: '/history', lazy: async () => ({ Component: (await import('./pages/volunteer/PastTasksPage')).PastTasksPage }) },
       { path: '/volunteer/tasks/:id', lazy: async () => ({ Component: (await import('./pages/volunteer/TaskDetailPage')).TaskDetailPage }) },
     ],
   },

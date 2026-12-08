@@ -1,5 +1,5 @@
 import type { ContactDto, HandoverDto, PastHandoverDto } from '../api/dto';
-import { formatQuantity, REQUEST_TYPES, type RequestType } from './requestType';
+import { formatQuantity, itemLabel, type RequestType } from './requestType';
 
 /** Something an organisation must do in person: hand goods to a volunteer, or check a guest in. */
 export class Handover {
@@ -7,6 +7,7 @@ export class Handover {
   readonly requestId: string;
   readonly resourceId: string;
   readonly type: RequestType;
+  readonly itemName: string | null;
   readonly quantity: number;
   readonly unit: string;
   readonly ready: boolean;
@@ -19,6 +20,7 @@ export class Handover {
     this.requestId = dto.request_id;
     this.resourceId = dto.resource_id;
     this.type = dto.type;
+    this.itemName = dto.itemName ?? null;
     this.quantity = dto.quantity;
     this.unit = dto.unit;
     this.ready = dto.ready;
@@ -33,7 +35,7 @@ export class Handover {
   }
 
   get title(): string {
-    const what = `${REQUEST_TYPES[this.type].label} ${formatQuantity(this.quantity, this.unit)}`;
+    const what = `${itemLabel(this.type, this.itemName)} ${formatQuantity(this.quantity, this.unit)}`;
     return this.kind === 'PICKUP' ? `Pickup · ${what}` : `Check-in · ${what}`;
   }
 
@@ -51,6 +53,7 @@ export class PastHandover {
   readonly kind: 'PICKUP' | 'CHECKIN';
   readonly requestId: string;
   readonly type: RequestType;
+  readonly itemName: string | null;
   readonly quantity: number;
   readonly unit: string;
   readonly volunteer: ContactDto | null;
@@ -61,6 +64,7 @@ export class PastHandover {
     this.kind = dto.kind;
     this.requestId = dto.request_id;
     this.type = dto.type;
+    this.itemName = dto.itemName ?? null;
     this.quantity = dto.quantity;
     this.unit = dto.unit;
     this.volunteer = dto.volunteer;
@@ -69,7 +73,7 @@ export class PastHandover {
   }
 
   get title(): string {
-    const what = `${REQUEST_TYPES[this.type].label} ${formatQuantity(this.quantity, this.unit)}`;
+    const what = `${itemLabel(this.type, this.itemName)} ${formatQuantity(this.quantity, this.unit)}`;
     return this.kind === 'PICKUP' ? `Picked up · ${what}` : `Checked in · ${what}`;
   }
 

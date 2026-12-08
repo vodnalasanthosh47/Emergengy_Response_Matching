@@ -1,5 +1,5 @@
 import { http } from './http';
-import type { HandoverListDto, PastHandoverListDto, StatusDto } from './dto';
+import type { GuestListDto, HandoverListDto, PastHandoverListDto, StatusDto } from './dto';
 
 const path = (id: string) => `/requests/${encodeURIComponent(id)}`;
 
@@ -12,4 +12,8 @@ export const handoversApi = {
     http.post<StatusDto>(`${path(requestId)}/pickup`, { resource_id: resourceId, pickup_otp: pickupOtp }),
   checkIn: (requestId: string, deliveryOtp: string) =>
     http.post<StatusDto>(`${path(requestId)}/checkin`, { delivery_otp: deliveryOtp }),
+  /** Guests checked in at the organisation's shelters right now. */
+  guests: () => http.get<GuestListDto>('/handovers/guests'),
+  /** Checks out a guest who left without doing it themselves; their beds go back. */
+  checkOut: (requestId: string) => http.post<StatusDto>(`${path(requestId)}/checkout`),
 };

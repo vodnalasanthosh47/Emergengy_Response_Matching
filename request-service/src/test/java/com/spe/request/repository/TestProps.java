@@ -16,6 +16,7 @@ public final class TestProps {
                 new AppProperties.Messaging(3, Duration.ofSeconds(2), false),
                 new AppProperties.Otp(6, 5, Duration.ofMinutes(15)),
                 new AppProperties.Maintenance(false, Duration.ofSeconds(60), Duration.ofMinutes(10), Duration.ofMinutes(1),
-                        Duration.ofMinutes(10), Duration.ofHours(2), Duration.ofHours(6), Duration.ofHours(12)));
+                        Duration.ofMinutes(10), Duration.ofHours(2), Duration.ofHours(6), Duration.ofHours(12)),
+                new AppProperties.Rides(false, Duration.ofSeconds(5)));
     }
 }

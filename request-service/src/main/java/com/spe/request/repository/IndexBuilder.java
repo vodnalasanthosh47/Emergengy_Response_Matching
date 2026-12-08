@@ -29,13 +29,16 @@ public class IndexBuilder {
             case "request" -> {
                 put(idx, "geoCell", at(value, "location", "geoCell"));
                 put(idx, "type", value.get("type"));
+                put(idx, "item", value.get("item"));
                 put(idx, "status", value.get("status"));
                 put(idx, "releasePending", value.get("releasePending"));
+                put(idx, "checkoutPending", value.get("checkoutPending"));
                 put(idx, "user_id", value.get("user_id"));
             }
             case "resource" -> {
                 put(idx, "geoCell", at(value, "location", "geoCell"));
                 put(idx, "type", value.get("type"));
+                put(idx, "item", value.get("item"));
                 put(idx, "status", value.get("status"));
                 put(idx, "quantityAvailable", value.get("quantityAvailable"));
                 put(idx, "provider_org_id", value.get("provider_org_id"));

@@ -3,6 +3,7 @@ package com.spe.request.services;
 import com.spe.request.exceptions.NotFoundException;
 import com.spe.request.models.requests.Allocation;
 import com.spe.request.models.requests.EmergencyRequest;
+import com.spe.request.models.enums.FulfilmentMode;
 import com.spe.request.models.enums.RequestStatus;
 import com.spe.request.repository.StorageRepository;
 import java.util.Optional;
@@ -36,7 +37,7 @@ public class SettlementService {
         for (Allocation a : req.getAllocations()) {
             try {
                 if (a.pickedUp()) {
-                    reservations.consumeReservation(a.getResourceId(), req.getRequestId());
+                    reservations.consumeReservation(a.getResourceId(), req.getRequestId(), req.getMode() == FulfilmentMode.DIRECT);
                 } else {
                     reservations.releaseResource(a.getResourceId(), req.getRequestId());
                 }

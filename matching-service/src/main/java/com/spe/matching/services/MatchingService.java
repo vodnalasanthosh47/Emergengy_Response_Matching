@@ -117,7 +117,9 @@ public class MatchingService {
             return Optional.empty();
         }
         MatchPlan p = plan.get();
-        String pickupOtp = req.getType().mode() == FulfilmentMode.DELIVERY ? Otp.generate(otpLength) : null;
+        // Deliveries: the volunteer shows it at each organisation. Rides: the passenger gives it to the
+        // driver at pickup, since no organisation is there to vouch for the handover. Shelters need none.
+        String pickupOtp = req.getType().mode() != FulfilmentMode.DIRECT ? Otp.generate(otpLength) : null;
         Updated<EmergencyRequest> recorded = storage.update(req.getRequestId(), EmergencyRequest.class, r -> {
             if (r.getStatus() != RequestStatus.PENDING) {
                 return Optional.empty();

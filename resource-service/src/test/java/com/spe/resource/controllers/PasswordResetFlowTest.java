@@ -85,7 +85,7 @@ class PasswordResetFlowTest extends EndToEndTest {
         forgot("nobody@example.com").andExpect(status().isAccepted());
         assertThat(mailer.sent).isEmpty();
         call("verify", "{\"email\":\"nobody@example.com\",\"code\":\"123456\"}").andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("invalid or expired code"));
+                .andExpect(jsonPath("$.error").value("Invalid or expired code."));
     }
 
     @Test
@@ -131,7 +131,7 @@ class PasswordResetFlowTest extends EndToEndTest {
         forgot(EMAIL);
         ageCode(asha.id(), 10 * 60);
         verify(mailer.lastCode()).andExpect(status().isBadRequest());
-        verify("12a456").andExpect(status().isBadRequest()).andExpect(jsonPath("$.error").value("code: must be 6 digits"));
+        verify("12a456").andExpect(status().isBadRequest()).andExpect(jsonPath("$.error").value("Code must be 6 digits."));
     }
 
     @Test
@@ -143,7 +143,7 @@ class PasswordResetFlowTest extends EndToEndTest {
         reset(token, "short").andExpect(status().isBadRequest());
         reset(token, "new secret pass").andExpect(status().isOk());
         reset(token, "another pass 1").andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("reset link already used, start again"));
+                .andExpect(jsonPath("$.error").value("Reset link already used, start again."));
         reset("garbage", "another pass 1").andExpect(status().isBadRequest());
     }
 
@@ -159,6 +159,6 @@ class PasswordResetFlowTest extends EndToEndTest {
         newAccount("user", EMAIL, "");
         mailer.down = true;
         forgot(EMAIL).andExpect(status().isServiceUnavailable())
-                .andExpect(jsonPath("$.error").value("couldn't send the email, try again later"));
+                .andExpect(jsonPath("$.error").value("ReliefLink is temporarily unavailable. Please try again in a moment."));
     }
 }

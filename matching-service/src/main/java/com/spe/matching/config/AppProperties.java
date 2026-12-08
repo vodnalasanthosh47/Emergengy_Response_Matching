@@ -47,5 +47,13 @@ public record AppProperties(@Valid @NotNull Coordinator coordinator,
     public record Matching(@NotNull Duration matchWindow,
                            @NotNull Duration locationStale,
                            @Min(1) int maxAllocations,
-                           @Min(4) @Max(10) int otpLength) {}
+                           @Min(1) @Max(8) int maxSearchRing,
+                           @Min(4) @Max(10) int otpLength,
+                           @Valid @NotNull SupplyWatch supplyWatch) {}
+
+    /**
+     * How often to look for new supply (stock, volunteers) and re-queue waiting requests near it,
+     * and how soon the same request may be re-queued early again.
+     */
+    public record SupplyWatch(boolean enabled, @NotNull Duration interval, @NotNull Duration cooldown) {}
 }

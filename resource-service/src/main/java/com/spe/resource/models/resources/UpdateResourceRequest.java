@@ -7,7 +7,8 @@ import jakarta.validation.constraints.DecimalMin;
 public record UpdateResourceRequest(
         Boolean active,
         @DecimalMin("-90") @DecimalMax("90") Double lat,
-        @DecimalMin("-180") @DecimalMax("180") Double lng) {
+        @DecimalMin("-180") @DecimalMax("180") Double lng,
+        String place) {
 
     public boolean moves() {
         return lat != null || lng != null;

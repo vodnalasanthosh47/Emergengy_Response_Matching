@@ -40,10 +40,21 @@ src/test/java/...  flow tests against a fake Coordinator, a recording broker and
 | `GET /requests/{id}` | user, assigned volunteer, organisation involved | role-filtered view (each party sees only its own OTP) |
 | `POST /requests/{id}/cancel` | user (owner) | until something is picked up; releases reservations |
 | `POST /requests/{id}/retry` | user (owner) | UNFULFILLED → PENDING, fresh 2-hour search |
+| `POST /requests/{id}/checkout` | user (owner) or the shelter's organisation | a checked-in guest leaves; the beds go back to the shelter |
+| `GET /handovers/guests` | organisation | guests checked in at its shelters right now |
+
+**Rides to shelters.** A `SHELTER` request with `"needsRide": true` gets a linked `TRANSPORT`
+request once its bed is held: the ride linker (`ShelterRideService`, every `RIDES_INTERVAL`, 5 s)
+creates it from the guest's location to the shelter, one seat per bed, and links the two
+(`ride_request_id` / `booking_request_id`). From then on it is an ordinary ride (driver, the
+passenger's pickup code, live tracking, arrival code); the shelter checks the guest in as usual.
+Cancelling or lapsing the booking cancels the ride unless it is already under way (the linker also
+cancels any ride left behind), cancelling only the ride keeps the bed, and the booking's 12-hour
+check-in clock waits while the ride is open and starts when it ends.
 | `GET /tasks` | volunteer | your active tasks |
 | `GET /tasks/history` | volunteer | tasks you accepted that have ended (completed or cancelled), newest first |
 | `POST /requests/{id}/respond` | assigned volunteer | `{action: ACCEPT \| REJECT \| ABANDON}` |
-| `POST /requests/{id}/start` | assigned volunteer | TRANSPORT: trip started |
+| `POST /requests/{id}/start` | assigned volunteer | TRANSPORT: `{pickup_otp}` (the passenger's code) starts the trip |
 | `POST /requests/{id}/deliver` | assigned volunteer | `{delivery_otp}` (the user's code) → COMPLETED |
 | `POST /requests/{id}/pickup` | organisation owning the resource | `{resource_id, pickup_otp}` (the volunteer's code) |
 | `POST /requests/{id}/checkin` | shelter's organisation | `{delivery_otp}` → COMPLETED |

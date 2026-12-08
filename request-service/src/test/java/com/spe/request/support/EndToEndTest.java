@@ -64,6 +64,7 @@ public abstract class EndToEndTest {
         r.add("app.coordinator.url", COORD::url);
         r.add("app.storage.retry-backoff", () -> "1ms");
         r.add("app.maintenance.enabled", () -> "false"); // tests run the loop by hand
+        r.add("app.rides.enabled", () -> "false");
     }
 
     @Autowired protected MockMvc mvc;

@@ -84,7 +84,7 @@ class AuthFlowTest extends EndToEndTest {
     void volunteerNeedsCapacity() throws Exception {
         register(body("volunteer", "v@example.com", ""))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("totalCapacity must be positive for volunteers"));
+                .andExpect(jsonPath("$.error").value("TotalCapacity must be positive for volunteers."));
         register(body("volunteer", "v@example.com", ",\"totalCapacity\":10,\"transportSeats\":-1"))
                 .andExpect(status().isBadRequest());
         assertThat(coord.docs).isEmpty(); // bad input never claims the email
@@ -103,7 +103,7 @@ class AuthFlowTest extends EndToEndTest {
         register(body("user", "asha@example.com", "")).andExpect(status().isCreated());
         register(body("volunteer", "ASHA@example.com ", ",\"totalCapacity\":5"))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.error").value("email already registered"));
+                .andExpect(jsonPath("$.error").value("Email already registered."));
     }
 
     /** Two registrations with one email at the same moment: exactly one wins. */
@@ -143,16 +143,16 @@ class AuthFlowTest extends EndToEndTest {
                 "claimedAt", Instant.now().minusSeconds(30).toString()));
         register(body("user", "asha@example.com", ""))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.error").value("registration in progress"));
+                .andExpect(jsonPath("$.error").value("Registration in progress."));
     }
 
     @Test
     void invalidInputIs400() throws Exception {
         register(body("admin", "a@example.com", "")).andExpect(status().isBadRequest());
         register(body("user", "not-an-email", "")).andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("email: must be a well-formed email address"));
+                .andExpect(jsonPath("$.error").value("Email must be a well-formed email address."));
         register(body("user", "a@example.com", "").replace("correct horse", "short"))
-                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.error").value("password: must be 8 to 72 characters"));
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.error").value("Password must be 8 to 72 characters."));
         register(body("user", "a@example.com", "").replace("\"lat\":12.9716", "\"lat\":95"))
                 .andExpect(status().isBadRequest());
     }
@@ -179,9 +179,9 @@ class AuthFlowTest extends EndToEndTest {
     void badLoginsAreIndistinguishable() throws Exception {
         register(body("user", "asha@example.com", ""));
         login("asha@example.com", "wrong password").andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.error").value("invalid email or password"));
+                .andExpect(jsonPath("$.error").value("Invalid email or password."));
         login("nobody@example.com", "correct horse").andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.error").value("invalid email or password"));
+                .andExpect(jsonPath("$.error").value("Invalid email or password."));
     }
 
     /** Every account gives an address at sign-up (it can be changed later with PUT /me). */
@@ -191,7 +191,7 @@ class AuthFlowTest extends EndToEndTest {
                 {"userType":"%s","name":"Asha","email":"%s","contact":"+91 98450 00000","password":"correct horse"%s}""";
         for (String[] c : new String[][] {{"user", ""}, {"organisation", ""}, {"volunteer", ",\"totalCapacity\":40"}}) {
             register(noPlace.formatted(c[0], c[0] + "@example.com", c[1])).andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.error").value("an address (lat and lng) is required"));
+                    .andExpect(jsonPath("$.error").value("An address (lat and lng) is required."));
         }
     }
 }

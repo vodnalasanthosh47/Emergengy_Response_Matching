@@ -1,0 +1,4147 @@
+[
+ {
+  "id": "paracetamol-500-mg-tablet",
+  "name": "Paracetamol 500 mg tablet",
+  "category": "Pain and fever"
+ },
+ {
+  "id": "paracetamol-650-mg-tablet",
+  "name": "Paracetamol 650 mg tablet",
+  "category": "Pain and fever"
+ },
+ {
+  "id": "paracetamol-125-mg-per-5-ml-syrup",
+  "name": "Paracetamol 125 mg/5 mL syrup",
+  "category": "Pain and fever"
+ },
+ {
+  "id": "paracetamol-250-mg-per-5-ml-suspension",
+  "name": "Paracetamol 250 mg/5 mL suspension",
+  "category": "Pain and fever"
+ },
+ {
+  "id": "paracetamol-100-mg-per-ml-paediatric-drops",
+  "name": "Paracetamol 100 mg/mL paediatric drops",
+  "category": "Pain and fever"
+ },
+ {
+  "id": "paracetamol-80-mg-suppository",
+  "name": "Paracetamol 80 mg suppository",
+  "category": "Pain and fever"
+ },
+ {
+  "id": "paracetamol-170-mg-suppository",
+  "name": "Paracetamol 170 mg suppository",
+  "category": "Pain and fever"
+ },
+ {
+  "id": "paracetamol-1-g-per-100-ml-infusion",
+  "name": "Paracetamol 1 g/100 mL infusion",
+  "category": "Pain and fever"
+ },
+ {
+  "id": "ibuprofen-200-mg-tablet",
+  "name": "Ibuprofen 200 mg tablet",
+  "category": "Pain and fever"
+ },
+ {
+  "id": "ibuprofen-400-mg-tablet",
+  "name": "Ibuprofen 400 mg tablet",
+  "category": "Pain and fever"
+ },
+ {
+  "id": "ibuprofen-100-mg-per-5-ml-suspension",
+  "name": "Ibuprofen 100 mg/5 mL suspension",
+  "category": "Pain and fever"
+ },
+ {
+  "id": "diclofenac-50-mg-tablet",
+  "name": "Diclofenac 50 mg tablet",
+  "category": "Pain and fever"
+ },
+ {
+  "id": "diclofenac-75-mg-per-3-ml-injection",
+  "name": "Diclofenac 75 mg/3 mL injection",
+  "category": "Pain and fever"
+ },
+ {
+  "id": "diclofenac-1-pct-gel",
+  "name": "Diclofenac 1% gel",
+  "category": "Pain and fever"
+ },
+ {
+  "id": "aspirin-75-mg-tablet",
+  "name": "Aspirin 75 mg tablet",
+  "category": "Pain and fever"
+ },
+ {
+  "id": "aspirin-300-mg-tablet",
+  "name": "Aspirin 300 mg tablet",
+  "category": "Pain and fever"
+ },
+ {
+  "id": "mefenamic-acid-250-mg-capsule",
+  "name": "Mefenamic acid 250 mg capsule",
+  "category": "Pain and fever"
+ },
+ {
+  "id": "naproxen-250-mg-tablet",
+  "name": "Naproxen 250 mg tablet",
+  "category": "Pain and fever"
+ },
+ {
+  "id": "tramadol-50-mg-capsule",
+  "name": "Tramadol 50 mg capsule",
+  "category": "Pain and fever"
+ },
+ {
+  "id": "tramadol-50-mg-per-ml-injection",
+  "name": "Tramadol 50 mg/mL injection",
+  "category": "Pain and fever"
+ },
+ {
+  "id": "morphine-10-mg-tablet",
+  "name": "Morphine 10 mg tablet",
+  "category": "Pain and fever"
+ },
+ {
+  "id": "morphine-10-mg-per-ml-injection",
+  "name": "Morphine 10 mg/mL injection",
+  "category": "Pain and fever"
+ },
+ {
+  "id": "pentazocine-30-mg-per-ml-injection",
+  "name": "Pentazocine 30 mg/mL injection",
+  "category": "Pain and fever"
+ },
+ {
+  "id": "ketorolac-30-mg-per-ml-injection",
+  "name": "Ketorolac 30 mg/mL injection",
+  "category": "Pain and fever"
+ },
+ {
+  "id": "amoxicillin-250-mg-capsule",
+  "name": "Amoxicillin 250 mg capsule",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "amoxicillin-500-mg-capsule",
+  "name": "Amoxicillin 500 mg capsule",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "amoxicillin-125-mg-per-5-ml-suspension",
+  "name": "Amoxicillin 125 mg/5 mL suspension",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "amoxicillin-250-mg-dispersible-tablet",
+  "name": "Amoxicillin 250 mg dispersible tablet",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "amoxicillin-plus-clavulanic-acid-625-mg-tablet",
+  "name": "Amoxicillin + clavulanic acid 625 mg tablet",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "amoxicillin-plus-clavulanic-acid-228-5-mg-per-5-ml-suspension",
+  "name": "Amoxicillin + clavulanic acid 228.5 mg/5 mL suspension",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "amoxicillin-plus-clavulanic-acid-1-2-g-injection",
+  "name": "Amoxicillin + clavulanic acid 1.2 g injection",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "ampicillin-500-mg-injection",
+  "name": "Ampicillin 500 mg injection",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "benzylpenicillin-1-mu-injection",
+  "name": "Benzylpenicillin 1 MU injection",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "benzathine-benzylpenicillin-1-2-mu-injection",
+  "name": "Benzathine benzylpenicillin 1.2 MU injection",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "cloxacillin-500-mg-capsule",
+  "name": "Cloxacillin 500 mg capsule",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "phenoxymethylpenicillin-250-mg-tablet",
+  "name": "Phenoxymethylpenicillin 250 mg tablet",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "azithromycin-250-mg-tablet",
+  "name": "Azithromycin 250 mg tablet",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "azithromycin-500-mg-tablet",
+  "name": "Azithromycin 500 mg tablet",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "azithromycin-200-mg-per-5-ml-suspension",
+  "name": "Azithromycin 200 mg/5 mL suspension",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "erythromycin-250-mg-tablet",
+  "name": "Erythromycin 250 mg tablet",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "clarithromycin-500-mg-tablet",
+  "name": "Clarithromycin 500 mg tablet",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "cefalexin-250-mg-capsule",
+  "name": "Cefalexin 250 mg capsule",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "cefalexin-500-mg-capsule",
+  "name": "Cefalexin 500 mg capsule",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "cefalexin-125-mg-per-5-ml-suspension",
+  "name": "Cefalexin 125 mg/5 mL suspension",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "cefixime-200-mg-tablet",
+  "name": "Cefixime 200 mg tablet",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "cefixime-100-mg-per-5-ml-suspension",
+  "name": "Cefixime 100 mg/5 mL suspension",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "cefuroxime-500-mg-tablet",
+  "name": "Cefuroxime 500 mg tablet",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "cefazolin-1-g-injection",
+  "name": "Cefazolin 1 g injection",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "ceftriaxone-250-mg-injection",
+  "name": "Ceftriaxone 250 mg injection",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "ceftriaxone-1-g-injection",
+  "name": "Ceftriaxone 1 g injection",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "cefotaxime-1-g-injection",
+  "name": "Cefotaxime 1 g injection",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "ceftazidime-1-g-injection",
+  "name": "Ceftazidime 1 g injection",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "cefoperazone-plus-sulbactam-1-5-g-injection",
+  "name": "Cefoperazone + sulbactam 1.5 g injection",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "piperacillin-plus-tazobactam-4-5-g-injection",
+  "name": "Piperacillin + tazobactam 4.5 g injection",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "meropenem-1-g-injection",
+  "name": "Meropenem 1 g injection",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "imipenem-plus-cilastatin-500-mg-injection",
+  "name": "Imipenem + cilastatin 500 mg injection",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "ciprofloxacin-250-mg-tablet",
+  "name": "Ciprofloxacin 250 mg tablet",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "ciprofloxacin-500-mg-tablet",
+  "name": "Ciprofloxacin 500 mg tablet",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "ciprofloxacin-200-mg-per-100-ml-infusion",
+  "name": "Ciprofloxacin 200 mg/100 mL infusion",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "levofloxacin-500-mg-tablet",
+  "name": "Levofloxacin 500 mg tablet",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "levofloxacin-500-mg-per-100-ml-infusion",
+  "name": "Levofloxacin 500 mg/100 mL infusion",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "ofloxacin-200-mg-tablet",
+  "name": "Ofloxacin 200 mg tablet",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "norfloxacin-400-mg-tablet",
+  "name": "Norfloxacin 400 mg tablet",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "moxifloxacin-400-mg-tablet",
+  "name": "Moxifloxacin 400 mg tablet",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "doxycycline-100-mg-capsule",
+  "name": "Doxycycline 100 mg capsule",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "tetracycline-250-mg-capsule",
+  "name": "Tetracycline 250 mg capsule",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "co-trimoxazole-480-mg-tablet",
+  "name": "Co-trimoxazole 480 mg tablet",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "co-trimoxazole-960-mg-tablet",
+  "name": "Co-trimoxazole 960 mg tablet",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "co-trimoxazole-240-mg-per-5-ml-suspension",
+  "name": "Co-trimoxazole 240 mg/5 mL suspension",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "metronidazole-200-mg-tablet",
+  "name": "Metronidazole 200 mg tablet",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "metronidazole-400-mg-tablet",
+  "name": "Metronidazole 400 mg tablet",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "metronidazole-200-mg-per-5-ml-suspension",
+  "name": "Metronidazole 200 mg/5 mL suspension",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "metronidazole-500-mg-per-100-ml-infusion",
+  "name": "Metronidazole 500 mg/100 mL infusion",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "tinidazole-500-mg-tablet",
+  "name": "Tinidazole 500 mg tablet",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "nitrofurantoin-100-mg-capsule",
+  "name": "Nitrofurantoin 100 mg capsule",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "gentamicin-40-mg-per-ml-injection",
+  "name": "Gentamicin 40 mg/mL injection",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "gentamicin-10-mg-per-ml-paediatric-injection",
+  "name": "Gentamicin 10 mg/mL paediatric injection",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "amikacin-500-mg-per-2-ml-injection",
+  "name": "Amikacin 500 mg/2 mL injection",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "vancomycin-500-mg-injection",
+  "name": "Vancomycin 500 mg injection",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "vancomycin-1-g-injection",
+  "name": "Vancomycin 1 g injection",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "linezolid-600-mg-tablet",
+  "name": "Linezolid 600 mg tablet",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "linezolid-600-mg-per-300-ml-infusion",
+  "name": "Linezolid 600 mg/300 mL infusion",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "clindamycin-300-mg-capsule",
+  "name": "Clindamycin 300 mg capsule",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "clindamycin-150-mg-per-ml-injection",
+  "name": "Clindamycin 150 mg/mL injection",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "chloramphenicol-1-g-injection",
+  "name": "Chloramphenicol 1 g injection",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "colistin-1-miu-injection",
+  "name": "Colistin 1 MIU injection",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "fosfomycin-3-g-sachet",
+  "name": "Fosfomycin 3 g sachet",
+  "category": "Antibiotics"
+ },
+ {
+  "id": "isoniazid-100-mg-tablet",
+  "name": "Isoniazid 100 mg tablet",
+  "category": "Tuberculosis and leprosy"
+ },
+ {
+  "id": "isoniazid-300-mg-tablet",
+  "name": "Isoniazid 300 mg tablet",
+  "category": "Tuberculosis and leprosy"
+ },
+ {
+  "id": "rifampicin-150-mg-capsule",
+  "name": "Rifampicin 150 mg capsule",
+  "category": "Tuberculosis and leprosy"
+ },
+ {
+  "id": "rifampicin-450-mg-capsule",
+  "name": "Rifampicin 450 mg capsule",
+  "category": "Tuberculosis and leprosy"
+ },
+ {
+  "id": "pyrazinamide-500-mg-tablet",
+  "name": "Pyrazinamide 500 mg tablet",
+  "category": "Tuberculosis and leprosy"
+ },
+ {
+  "id": "ethambutol-400-mg-tablet",
+  "name": "Ethambutol 400 mg tablet",
+  "category": "Tuberculosis and leprosy"
+ },
+ {
+  "id": "ethambutol-800-mg-tablet",
+  "name": "Ethambutol 800 mg tablet",
+  "category": "Tuberculosis and leprosy"
+ },
+ {
+  "id": "isoniazid-plus-rifampicin-plus-pyrazinamide-plus-ethambutol-fixed-dose-tablet",
+  "name": "Isoniazid + rifampicin + pyrazinamide + ethambutol fixed-dose tablet",
+  "category": "Tuberculosis and leprosy"
+ },
+ {
+  "id": "isoniazid-plus-rifampicin-fixed-dose-tablet",
+  "name": "Isoniazid + rifampicin fixed-dose tablet",
+  "category": "Tuberculosis and leprosy"
+ },
+ {
+  "id": "rifampicin-plus-isoniazid-plus-pyrazinamide-paediatric-dispersible-tablet",
+  "name": "Rifampicin + isoniazid + pyrazinamide paediatric dispersible tablet",
+  "category": "Tuberculosis and leprosy"
+ },
+ {
+  "id": "bedaquiline-100-mg-tablet",
+  "name": "Bedaquiline 100 mg tablet",
+  "category": "Tuberculosis and leprosy"
+ },
+ {
+  "id": "delamanid-50-mg-tablet",
+  "name": "Delamanid 50 mg tablet",
+  "category": "Tuberculosis and leprosy"
+ },
+ {
+  "id": "pretomanid-200-mg-tablet",
+  "name": "Pretomanid 200 mg tablet",
+  "category": "Tuberculosis and leprosy"
+ },
+ {
+  "id": "streptomycin-1-g-injection",
+  "name": "Streptomycin 1 g injection",
+  "category": "Tuberculosis and leprosy"
+ },
+ {
+  "id": "dapsone-100-mg-tablet",
+  "name": "Dapsone 100 mg tablet",
+  "category": "Tuberculosis and leprosy"
+ },
+ {
+  "id": "clofazimine-100-mg-capsule",
+  "name": "Clofazimine 100 mg capsule",
+  "category": "Tuberculosis and leprosy"
+ },
+ {
+  "id": "acyclovir-200-mg-tablet",
+  "name": "Acyclovir 200 mg tablet",
+  "category": "Antivirals and HIV"
+ },
+ {
+  "id": "acyclovir-400-mg-tablet",
+  "name": "Acyclovir 400 mg tablet",
+  "category": "Antivirals and HIV"
+ },
+ {
+  "id": "acyclovir-800-mg-tablet",
+  "name": "Acyclovir 800 mg tablet",
+  "category": "Antivirals and HIV"
+ },
+ {
+  "id": "acyclovir-250-mg-injection",
+  "name": "Acyclovir 250 mg injection",
+  "category": "Antivirals and HIV"
+ },
+ {
+  "id": "acyclovir-5-pct-cream",
+  "name": "Acyclovir 5% cream",
+  "category": "Antivirals and HIV"
+ },
+ {
+  "id": "valacyclovir-500-mg-tablet",
+  "name": "Valacyclovir 500 mg tablet",
+  "category": "Antivirals and HIV"
+ },
+ {
+  "id": "oseltamivir-75-mg-capsule",
+  "name": "Oseltamivir 75 mg capsule",
+  "category": "Antivirals and HIV"
+ },
+ {
+  "id": "oseltamivir-30-mg-capsule",
+  "name": "Oseltamivir 30 mg capsule",
+  "category": "Antivirals and HIV"
+ },
+ {
+  "id": "oseltamivir-12-mg-per-ml-suspension",
+  "name": "Oseltamivir 12 mg/mL suspension",
+  "category": "Antivirals and HIV"
+ },
+ {
+  "id": "tenofovir-300-mg-tablet",
+  "name": "Tenofovir 300 mg tablet",
+  "category": "Antivirals and HIV"
+ },
+ {
+  "id": "tenofovir-plus-lamivudine-plus-dolutegravir-fixed-dose-tablet",
+  "name": "Tenofovir + lamivudine + dolutegravir fixed-dose tablet",
+  "category": "Antivirals and HIV"
+ },
+ {
+  "id": "tenofovir-plus-lamivudine-fixed-dose-tablet",
+  "name": "Tenofovir + lamivudine fixed-dose tablet",
+  "category": "Antivirals and HIV"
+ },
+ {
+  "id": "tenofovir-plus-lamivudine-plus-efavirenz-fixed-dose-tablet",
+  "name": "Tenofovir + lamivudine + efavirenz fixed-dose tablet",
+  "category": "Antivirals and HIV"
+ },
+ {
+  "id": "zidovudine-plus-lamivudine-fixed-dose-tablet",
+  "name": "Zidovudine + lamivudine fixed-dose tablet",
+  "category": "Antivirals and HIV"
+ },
+ {
+  "id": "abacavir-plus-lamivudine-paediatric-dispersible-tablet",
+  "name": "Abacavir + lamivudine paediatric dispersible tablet",
+  "category": "Antivirals and HIV"
+ },
+ {
+  "id": "dolutegravir-50-mg-tablet",
+  "name": "Dolutegravir 50 mg tablet",
+  "category": "Antivirals and HIV"
+ },
+ {
+  "id": "dolutegravir-10-mg-paediatric-dispersible-tablet",
+  "name": "Dolutegravir 10 mg paediatric dispersible tablet",
+  "category": "Antivirals and HIV"
+ },
+ {
+  "id": "lopinavir-plus-ritonavir-200-per-50-mg-tablet",
+  "name": "Lopinavir + ritonavir 200/50 mg tablet",
+  "category": "Antivirals and HIV"
+ },
+ {
+  "id": "atazanavir-plus-ritonavir-300-per-100-mg-tablet",
+  "name": "Atazanavir + ritonavir 300/100 mg tablet",
+  "category": "Antivirals and HIV"
+ },
+ {
+  "id": "nevirapine-50-mg-per-5-ml-suspension",
+  "name": "Nevirapine 50 mg/5 mL suspension",
+  "category": "Antivirals and HIV"
+ },
+ {
+  "id": "zidovudine-50-mg-per-5-ml-syrup",
+  "name": "Zidovudine 50 mg/5 mL syrup",
+  "category": "Antivirals and HIV"
+ },
+ {
+  "id": "entecavir-0-5-mg-tablet",
+  "name": "Entecavir 0.5 mg tablet",
+  "category": "Antivirals and HIV"
+ },
+ {
+  "id": "sofosbuvir-400-mg-tablet",
+  "name": "Sofosbuvir 400 mg tablet",
+  "category": "Antivirals and HIV"
+ },
+ {
+  "id": "sofosbuvir-plus-velpatasvir-fixed-dose-tablet",
+  "name": "Sofosbuvir + velpatasvir fixed-dose tablet",
+  "category": "Antivirals and HIV"
+ },
+ {
+  "id": "daclatasvir-60-mg-tablet",
+  "name": "Daclatasvir 60 mg tablet",
+  "category": "Antivirals and HIV"
+ },
+ {
+  "id": "remdesivir-100-mg-injection",
+  "name": "Remdesivir 100 mg injection",
+  "category": "Antivirals and HIV"
+ },
+ {
+  "id": "fluconazole-50-mg-tablet",
+  "name": "Fluconazole 50 mg tablet",
+  "category": "Antifungals"
+ },
+ {
+  "id": "fluconazole-150-mg-tablet",
+  "name": "Fluconazole 150 mg tablet",
+  "category": "Antifungals"
+ },
+ {
+  "id": "fluconazole-200-mg-per-100-ml-infusion",
+  "name": "Fluconazole 200 mg/100 mL infusion",
+  "category": "Antifungals"
+ },
+ {
+  "id": "itraconazole-100-mg-capsule",
+  "name": "Itraconazole 100 mg capsule",
+  "category": "Antifungals"
+ },
+ {
+  "id": "voriconazole-200-mg-tablet",
+  "name": "Voriconazole 200 mg tablet",
+  "category": "Antifungals"
+ },
+ {
+  "id": "amphotericin-b-50-mg-injection",
+  "name": "Amphotericin B 50 mg injection",
+  "category": "Antifungals"
+ },
+ {
+  "id": "liposomal-amphotericin-b-50-mg-injection",
+  "name": "Liposomal amphotericin B 50 mg injection",
+  "category": "Antifungals"
+ },
+ {
+  "id": "nystatin-100-000-iu-per-ml-oral-suspension",
+  "name": "Nystatin 100,000 IU/mL oral suspension",
+  "category": "Antifungals"
+ },
+ {
+  "id": "nystatin-100-000-iu-vaginal-tablet",
+  "name": "Nystatin 100,000 IU vaginal tablet",
+  "category": "Antifungals"
+ },
+ {
+  "id": "clotrimazole-1-pct-cream",
+  "name": "Clotrimazole 1% cream",
+  "category": "Antifungals"
+ },
+ {
+  "id": "clotrimazole-100-mg-vaginal-tablet",
+  "name": "Clotrimazole 100 mg vaginal tablet",
+  "category": "Antifungals"
+ },
+ {
+  "id": "clotrimazole-1-pct-mouth-paint",
+  "name": "Clotrimazole 1% mouth paint",
+  "category": "Antifungals"
+ },
+ {
+  "id": "miconazole-2-pct-cream",
+  "name": "Miconazole 2% cream",
+  "category": "Antifungals"
+ },
+ {
+  "id": "terbinafine-250-mg-tablet",
+  "name": "Terbinafine 250 mg tablet",
+  "category": "Antifungals"
+ },
+ {
+  "id": "terbinafine-1-pct-cream",
+  "name": "Terbinafine 1% cream",
+  "category": "Antifungals"
+ },
+ {
+  "id": "griseofulvin-250-mg-tablet",
+  "name": "Griseofulvin 250 mg tablet",
+  "category": "Antifungals"
+ },
+ {
+  "id": "ketoconazole-2-pct-shampoo",
+  "name": "Ketoconazole 2% shampoo",
+  "category": "Antifungals"
+ },
+ {
+  "id": "artemether-plus-lumefantrine-20-per-120-mg-tablet",
+  "name": "Artemether + lumefantrine 20/120 mg tablet",
+  "category": "Antimalarials and antiparasitics"
+ },
+ {
+  "id": "artemether-plus-lumefantrine-80-per-480-mg-tablet",
+  "name": "Artemether + lumefantrine 80/480 mg tablet",
+  "category": "Antimalarials and antiparasitics"
+ },
+ {
+  "id": "artesunate-60-mg-injection",
+  "name": "Artesunate 60 mg injection",
+  "category": "Antimalarials and antiparasitics"
+ },
+ {
+  "id": "artesunate-50-mg-tablet",
+  "name": "Artesunate 50 mg tablet",
+  "category": "Antimalarials and antiparasitics"
+ },
+ {
+  "id": "artesunate-100-mg-rectal-capsule",
+  "name": "Artesunate 100 mg rectal capsule",
+  "category": "Antimalarials and antiparasitics"
+ },
+ {
+  "id": "artesunate-plus-sulfadoxine-pyrimethamine-combination-pack",
+  "name": "Artesunate + sulfadoxine-pyrimethamine combination pack",
+  "category": "Antimalarials and antiparasitics"
+ },
+ {
+  "id": "chloroquine-250-mg-tablet",
+  "name": "Chloroquine 250 mg tablet",
+  "category": "Antimalarials and antiparasitics"
+ },
+ {
+  "id": "chloroquine-50-mg-per-5-ml-syrup",
+  "name": "Chloroquine 50 mg/5 mL syrup",
+  "category": "Antimalarials and antiparasitics"
+ },
+ {
+  "id": "primaquine-7-5-mg-tablet",
+  "name": "Primaquine 7.5 mg tablet",
+  "category": "Antimalarials and antiparasitics"
+ },
+ {
+  "id": "primaquine-15-mg-tablet",
+  "name": "Primaquine 15 mg tablet",
+  "category": "Antimalarials and antiparasitics"
+ },
+ {
+  "id": "quinine-300-mg-tablet",
+  "name": "Quinine 300 mg tablet",
+  "category": "Antimalarials and antiparasitics"
+ },
+ {
+  "id": "quinine-300-mg-per-ml-injection",
+  "name": "Quinine 300 mg/mL injection",
+  "category": "Antimalarials and antiparasitics"
+ },
+ {
+  "id": "mefloquine-250-mg-tablet",
+  "name": "Mefloquine 250 mg tablet",
+  "category": "Antimalarials and antiparasitics"
+ },
+ {
+  "id": "albendazole-400-mg-tablet",
+  "name": "Albendazole 400 mg tablet",
+  "category": "Antimalarials and antiparasitics"
+ },
+ {
+  "id": "albendazole-200-mg-per-5-ml-suspension",
+  "name": "Albendazole 200 mg/5 mL suspension",
+  "category": "Antimalarials and antiparasitics"
+ },
+ {
+  "id": "mebendazole-100-mg-tablet",
+  "name": "Mebendazole 100 mg tablet",
+  "category": "Antimalarials and antiparasitics"
+ },
+ {
+  "id": "ivermectin-6-mg-tablet",
+  "name": "Ivermectin 6 mg tablet",
+  "category": "Antimalarials and antiparasitics"
+ },
+ {
+  "id": "ivermectin-12-mg-tablet",
+  "name": "Ivermectin 12 mg tablet",
+  "category": "Antimalarials and antiparasitics"
+ },
+ {
+  "id": "diethylcarbamazine-100-mg-tablet",
+  "name": "Diethylcarbamazine 100 mg tablet",
+  "category": "Antimalarials and antiparasitics"
+ },
+ {
+  "id": "praziquantel-600-mg-tablet",
+  "name": "Praziquantel 600 mg tablet",
+  "category": "Antimalarials and antiparasitics"
+ },
+ {
+  "id": "pyrantel-pamoate-250-mg-tablet",
+  "name": "Pyrantel pamoate 250 mg tablet",
+  "category": "Antimalarials and antiparasitics"
+ },
+ {
+  "id": "niclosamide-500-mg-tablet",
+  "name": "Niclosamide 500 mg tablet",
+  "category": "Antimalarials and antiparasitics"
+ },
+ {
+  "id": "permethrin-5-pct-cream",
+  "name": "Permethrin 5% cream",
+  "category": "Antimalarials and antiparasitics"
+ },
+ {
+  "id": "permethrin-1-pct-lotion",
+  "name": "Permethrin 1% lotion",
+  "category": "Antimalarials and antiparasitics"
+ },
+ {
+  "id": "benzyl-benzoate-25-pct-lotion",
+  "name": "Benzyl benzoate 25% lotion",
+  "category": "Antimalarials and antiparasitics"
+ },
+ {
+  "id": "miltefosine-50-mg-capsule",
+  "name": "Miltefosine 50 mg capsule",
+  "category": "Antimalarials and antiparasitics"
+ },
+ {
+  "id": "sodium-stibogluconate-100-mg-per-ml-injection",
+  "name": "Sodium stibogluconate 100 mg/mL injection",
+  "category": "Antimalarials and antiparasitics"
+ },
+ {
+  "id": "ors-sachet-who-low-osmolarity",
+  "name": "ORS sachet (WHO low-osmolarity)",
+  "category": "Diarrhoea and dehydration"
+ },
+ {
+  "id": "ors-sachet-200-ml-pack",
+  "name": "ORS sachet 200 mL pack",
+  "category": "Diarrhoea and dehydration"
+ },
+ {
+  "id": "ors-ready-to-drink-200-ml-pack",
+  "name": "ORS ready-to-drink 200 mL pack",
+  "category": "Diarrhoea and dehydration"
+ },
+ {
+  "id": "zinc-sulphate-20-mg-dispersible-tablet",
+  "name": "Zinc sulphate 20 mg dispersible tablet",
+  "category": "Diarrhoea and dehydration"
+ },
+ {
+  "id": "zinc-sulphate-20-mg-per-5-ml-syrup",
+  "name": "Zinc sulphate 20 mg/5 mL syrup",
+  "category": "Diarrhoea and dehydration"
+ },
+ {
+  "id": "resomal-sachet-for-malnutrition",
+  "name": "ReSoMal sachet (for malnutrition)",
+  "category": "Diarrhoea and dehydration"
+ },
+ {
+  "id": "loperamide-2-mg-capsule",
+  "name": "Loperamide 2 mg capsule",
+  "category": "Diarrhoea and dehydration"
+ },
+ {
+  "id": "racecadotril-100-mg-capsule",
+  "name": "Racecadotril 100 mg capsule",
+  "category": "Diarrhoea and dehydration"
+ },
+ {
+  "id": "racecadotril-10-mg-sachet",
+  "name": "Racecadotril 10 mg sachet",
+  "category": "Diarrhoea and dehydration"
+ },
+ {
+  "id": "probiotic-saccharomyces-boulardii-250-mg-sachet",
+  "name": "Probiotic (Saccharomyces boulardii) 250 mg sachet",
+  "category": "Diarrhoea and dehydration"
+ },
+ {
+  "id": "omeprazole-20-mg-capsule",
+  "name": "Omeprazole 20 mg capsule",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "omeprazole-40-mg-injection",
+  "name": "Omeprazole 40 mg injection",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "pantoprazole-40-mg-tablet",
+  "name": "Pantoprazole 40 mg tablet",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "pantoprazole-40-mg-injection",
+  "name": "Pantoprazole 40 mg injection",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "rabeprazole-20-mg-tablet",
+  "name": "Rabeprazole 20 mg tablet",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "esomeprazole-40-mg-tablet",
+  "name": "Esomeprazole 40 mg tablet",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "ranitidine-150-mg-tablet",
+  "name": "Ranitidine 150 mg tablet",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "famotidine-20-mg-tablet",
+  "name": "Famotidine 20 mg tablet",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "famotidine-20-mg-per-2-ml-injection",
+  "name": "Famotidine 20 mg/2 mL injection",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "antacid-aluminium-plus-magnesium-hydroxide-suspension",
+  "name": "Antacid (aluminium + magnesium hydroxide) suspension",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "antacid-chewable-tablet",
+  "name": "Antacid chewable tablet",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "sucralfate-1-g-tablet",
+  "name": "Sucralfate 1 g tablet",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "ondansetron-4-mg-tablet",
+  "name": "Ondansetron 4 mg tablet",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "ondansetron-4-mg-orally-disintegrating-tablet",
+  "name": "Ondansetron 4 mg orally disintegrating tablet",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "ondansetron-2-mg-per-5-ml-syrup",
+  "name": "Ondansetron 2 mg/5 mL syrup",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "ondansetron-2-mg-per-ml-injection",
+  "name": "Ondansetron 2 mg/mL injection",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "domperidone-10-mg-tablet",
+  "name": "Domperidone 10 mg tablet",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "domperidone-1-mg-per-ml-suspension",
+  "name": "Domperidone 1 mg/mL suspension",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "metoclopramide-10-mg-tablet",
+  "name": "Metoclopramide 10 mg tablet",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "metoclopramide-5-mg-per-ml-injection",
+  "name": "Metoclopramide 5 mg/mL injection",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "promethazine-25-mg-tablet",
+  "name": "Promethazine 25 mg tablet",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "promethazine-25-mg-per-ml-injection",
+  "name": "Promethazine 25 mg/mL injection",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "hyoscine-butylbromide-10-mg-tablet",
+  "name": "Hyoscine butylbromide 10 mg tablet",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "hyoscine-butylbromide-20-mg-per-ml-injection",
+  "name": "Hyoscine butylbromide 20 mg/mL injection",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "dicyclomine-10-mg-tablet",
+  "name": "Dicyclomine 10 mg tablet",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "drotaverine-40-mg-tablet",
+  "name": "Drotaverine 40 mg tablet",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "drotaverine-40-mg-per-2-ml-injection",
+  "name": "Drotaverine 40 mg/2 mL injection",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "bisacodyl-5-mg-tablet",
+  "name": "Bisacodyl 5 mg tablet",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "bisacodyl-10-mg-suppository",
+  "name": "Bisacodyl 10 mg suppository",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "lactulose-10-g-per-15-ml-solution",
+  "name": "Lactulose 10 g/15 mL solution",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "senna-7-5-mg-tablet",
+  "name": "Senna 7.5 mg tablet",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "isabgol-psyllium-husk-sachet",
+  "name": "Isabgol (psyllium husk) sachet",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "glycerin-suppository",
+  "name": "Glycerin suppository",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "liquid-paraffin-oral-emulsion",
+  "name": "Liquid paraffin oral emulsion",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "simethicone-40-mg-per-ml-drops",
+  "name": "Simethicone 40 mg/mL drops",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "ursodeoxycholic-acid-300-mg-tablet",
+  "name": "Ursodeoxycholic acid 300 mg tablet",
+  "category": "Stomach and digestion"
+ },
+ {
+  "id": "cetirizine-10-mg-tablet",
+  "name": "Cetirizine 10 mg tablet",
+  "category": "Allergy, cough and cold"
+ },
+ {
+  "id": "cetirizine-5-mg-per-5-ml-syrup",
+  "name": "Cetirizine 5 mg/5 mL syrup",
+  "category": "Allergy, cough and cold"
+ },
+ {
+  "id": "levocetirizine-5-mg-tablet",
+  "name": "Levocetirizine 5 mg tablet",
+  "category": "Allergy, cough and cold"
+ },
+ {
+  "id": "loratadine-10-mg-tablet",
+  "name": "Loratadine 10 mg tablet",
+  "category": "Allergy, cough and cold"
+ },
+ {
+  "id": "fexofenadine-120-mg-tablet",
+  "name": "Fexofenadine 120 mg tablet",
+  "category": "Allergy, cough and cold"
+ },
+ {
+  "id": "chlorphenamine-4-mg-tablet",
+  "name": "Chlorphenamine 4 mg tablet",
+  "category": "Allergy, cough and cold"
+ },
+ {
+  "id": "chlorphenamine-2-mg-per-5-ml-syrup",
+  "name": "Chlorphenamine 2 mg/5 mL syrup",
+  "category": "Allergy, cough and cold"
+ },
+ {
+  "id": "pheniramine-22-75-mg-per-ml-injection",
+  "name": "Pheniramine 22.75 mg/mL injection",
+  "category": "Allergy, cough and cold"
+ },
+ {
+  "id": "diphenhydramine-25-mg-capsule",
+  "name": "Diphenhydramine 25 mg capsule",
+  "category": "Allergy, cough and cold"
+ },
+ {
+  "id": "hydroxyzine-25-mg-tablet",
+  "name": "Hydroxyzine 25 mg tablet",
+  "category": "Allergy, cough and cold"
+ },
+ {
+  "id": "montelukast-10-mg-tablet",
+  "name": "Montelukast 10 mg tablet",
+  "category": "Allergy, cough and cold"
+ },
+ {
+  "id": "montelukast-4-mg-granules",
+  "name": "Montelukast 4 mg granules",
+  "category": "Allergy, cough and cold"
+ },
+ {
+  "id": "dextromethorphan-cough-syrup",
+  "name": "Dextromethorphan cough syrup",
+  "category": "Allergy, cough and cold"
+ },
+ {
+  "id": "ambroxol-30-mg-tablet",
+  "name": "Ambroxol 30 mg tablet",
+  "category": "Allergy, cough and cold"
+ },
+ {
+  "id": "ambroxol-15-mg-per-5-ml-syrup",
+  "name": "Ambroxol 15 mg/5 mL syrup",
+  "category": "Allergy, cough and cold"
+ },
+ {
+  "id": "guaifenesin-expectorant-syrup",
+  "name": "Guaifenesin expectorant syrup",
+  "category": "Allergy, cough and cold"
+ },
+ {
+  "id": "xylometazoline-0-1-pct-nasal-drops",
+  "name": "Xylometazoline 0.1% nasal drops",
+  "category": "Allergy, cough and cold"
+ },
+ {
+  "id": "xylometazoline-0-05-pct-paediatric-nasal-drops",
+  "name": "Xylometazoline 0.05% paediatric nasal drops",
+  "category": "Allergy, cough and cold"
+ },
+ {
+  "id": "saline-nasal-drops-0-65-pct",
+  "name": "Saline nasal drops 0.65%",
+  "category": "Allergy, cough and cold"
+ },
+ {
+  "id": "throat-lozenges",
+  "name": "Throat lozenges",
+  "category": "Allergy, cough and cold"
+ },
+ {
+  "id": "salbutamol-100-mcg-inhaler",
+  "name": "Salbutamol 100 mcg inhaler",
+  "category": "Asthma and breathing"
+ },
+ {
+  "id": "salbutamol-2-5-mg-per-2-5-ml-nebuliser-solution",
+  "name": "Salbutamol 2.5 mg/2.5 mL nebuliser solution",
+  "category": "Asthma and breathing"
+ },
+ {
+  "id": "salbutamol-2-mg-tablet",
+  "name": "Salbutamol 2 mg tablet",
+  "category": "Asthma and breathing"
+ },
+ {
+  "id": "salbutamol-2-mg-per-5-ml-syrup",
+  "name": "Salbutamol 2 mg/5 mL syrup",
+  "category": "Asthma and breathing"
+ },
+ {
+  "id": "levosalbutamol-1-25-mg-respule",
+  "name": "Levosalbutamol 1.25 mg respule",
+  "category": "Asthma and breathing"
+ },
+ {
+  "id": "ipratropium-20-mcg-inhaler",
+  "name": "Ipratropium 20 mcg inhaler",
+  "category": "Asthma and breathing"
+ },
+ {
+  "id": "ipratropium-500-mcg-per-2-ml-nebuliser-solution",
+  "name": "Ipratropium 500 mcg/2 mL nebuliser solution",
+  "category": "Asthma and breathing"
+ },
+ {
+  "id": "budesonide-200-mcg-inhaler",
+  "name": "Budesonide 200 mcg inhaler",
+  "category": "Asthma and breathing"
+ },
+ {
+  "id": "budesonide-0-5-mg-per-2-ml-respule",
+  "name": "Budesonide 0.5 mg/2 mL respule",
+  "category": "Asthma and breathing"
+ },
+ {
+  "id": "beclometasone-100-mcg-inhaler",
+  "name": "Beclometasone 100 mcg inhaler",
+  "category": "Asthma and breathing"
+ },
+ {
+  "id": "fluticasone-125-mcg-inhaler",
+  "name": "Fluticasone 125 mcg inhaler",
+  "category": "Asthma and breathing"
+ },
+ {
+  "id": "budesonide-plus-formoterol-200-per-6-mcg-inhaler",
+  "name": "Budesonide + formoterol 200/6 mcg inhaler",
+  "category": "Asthma and breathing"
+ },
+ {
+  "id": "salmeterol-plus-fluticasone-25-per-250-mcg-inhaler",
+  "name": "Salmeterol + fluticasone 25/250 mcg inhaler",
+  "category": "Asthma and breathing"
+ },
+ {
+  "id": "tiotropium-18-mcg-inhaler-capsule",
+  "name": "Tiotropium 18 mcg inhaler capsule",
+  "category": "Asthma and breathing"
+ },
+ {
+  "id": "theophylline-200-mg-sustained-release-tablet",
+  "name": "Theophylline 200 mg sustained-release tablet",
+  "category": "Asthma and breathing"
+ },
+ {
+  "id": "aminophylline-25-mg-per-ml-injection",
+  "name": "Aminophylline 25 mg/mL injection",
+  "category": "Asthma and breathing"
+ },
+ {
+  "id": "spacer-device-for-inhaler",
+  "name": "Spacer device for inhaler",
+  "category": "Asthma and breathing"
+ },
+ {
+  "id": "prednisolone-5-mg-tablet",
+  "name": "Prednisolone 5 mg tablet",
+  "category": "Steroids and anti-inflammatory"
+ },
+ {
+  "id": "prednisolone-10-mg-tablet",
+  "name": "Prednisolone 10 mg tablet",
+  "category": "Steroids and anti-inflammatory"
+ },
+ {
+  "id": "prednisolone-20-mg-tablet",
+  "name": "Prednisolone 20 mg tablet",
+  "category": "Steroids and anti-inflammatory"
+ },
+ {
+  "id": "prednisolone-15-mg-per-5-ml-syrup",
+  "name": "Prednisolone 15 mg/5 mL syrup",
+  "category": "Steroids and anti-inflammatory"
+ },
+ {
+  "id": "methylprednisolone-4-mg-tablet",
+  "name": "Methylprednisolone 4 mg tablet",
+  "category": "Steroids and anti-inflammatory"
+ },
+ {
+  "id": "methylprednisolone-500-mg-injection",
+  "name": "Methylprednisolone 500 mg injection",
+  "category": "Steroids and anti-inflammatory"
+ },
+ {
+  "id": "dexamethasone-0-5-mg-tablet",
+  "name": "Dexamethasone 0.5 mg tablet",
+  "category": "Steroids and anti-inflammatory"
+ },
+ {
+  "id": "dexamethasone-4-mg-tablet",
+  "name": "Dexamethasone 4 mg tablet",
+  "category": "Steroids and anti-inflammatory"
+ },
+ {
+  "id": "dexamethasone-4-mg-per-ml-injection",
+  "name": "Dexamethasone 4 mg/mL injection",
+  "category": "Steroids and anti-inflammatory"
+ },
+ {
+  "id": "hydrocortisone-100-mg-injection",
+  "name": "Hydrocortisone 100 mg injection",
+  "category": "Steroids and anti-inflammatory"
+ },
+ {
+  "id": "hydrocortisone-10-mg-tablet",
+  "name": "Hydrocortisone 10 mg tablet",
+  "category": "Steroids and anti-inflammatory"
+ },
+ {
+  "id": "betamethasone-0-5-mg-tablet",
+  "name": "Betamethasone 0.5 mg tablet",
+  "category": "Steroids and anti-inflammatory"
+ },
+ {
+  "id": "fludrocortisone-0-1-mg-tablet",
+  "name": "Fludrocortisone 0.1 mg tablet",
+  "category": "Steroids and anti-inflammatory"
+ },
+ {
+  "id": "adrenaline-epinephrine-1-mg-per-ml-injection",
+  "name": "Adrenaline (epinephrine) 1 mg/mL injection",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "adrenaline-epinephrine-auto-injector-0-3-mg",
+  "name": "Adrenaline (epinephrine) auto-injector 0.3 mg",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "adrenaline-epinephrine-auto-injector-0-15-mg-child",
+  "name": "Adrenaline (epinephrine) auto-injector 0.15 mg (child)",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "atropine-0-6-mg-per-ml-injection",
+  "name": "Atropine 0.6 mg/mL injection",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "noradrenaline-2-mg-per-ml-injection",
+  "name": "Noradrenaline 2 mg/mL injection",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "dopamine-40-mg-per-ml-injection",
+  "name": "Dopamine 40 mg/mL injection",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "dobutamine-250-mg-injection",
+  "name": "Dobutamine 250 mg injection",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "vasopressin-20-iu-per-ml-injection",
+  "name": "Vasopressin 20 IU/mL injection",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "amiodarone-150-mg-per-3-ml-injection",
+  "name": "Amiodarone 150 mg/3 mL injection",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "adenosine-3-mg-per-ml-injection",
+  "name": "Adenosine 3 mg/mL injection",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "lignocaine-lidocaine-2-pct-injection",
+  "name": "Lignocaine (lidocaine) 2% injection",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "calcium-gluconate-10-pct-injection",
+  "name": "Calcium gluconate 10% injection",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "magnesium-sulphate-50-pct-injection",
+  "name": "Magnesium sulphate 50% injection",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "sodium-bicarbonate-7-5-pct-injection",
+  "name": "Sodium bicarbonate 7.5% injection",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "potassium-chloride-15-pct-injection",
+  "name": "Potassium chloride 15% injection",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "dextrose-25-pct-injection",
+  "name": "Dextrose 25% injection",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "dextrose-50-pct-injection",
+  "name": "Dextrose 50% injection",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "naloxone-0-4-mg-per-ml-injection",
+  "name": "Naloxone 0.4 mg/mL injection",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "flumazenil-0-1-mg-per-ml-injection",
+  "name": "Flumazenil 0.1 mg/mL injection",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "activated-charcoal-50-g-powder",
+  "name": "Activated charcoal 50 g powder",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "pralidoxime-1-g-injection",
+  "name": "Pralidoxime 1 g injection",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "atropine-sulphate-1-mg-per-ml-injection-poisoning",
+  "name": "Atropine sulphate 1 mg/mL injection (poisoning)",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "anti-snake-venom-polyvalent-injection",
+  "name": "Anti-snake venom (polyvalent) injection",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "anti-scorpion-venom-injection",
+  "name": "Anti-scorpion venom injection",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "hydroxocobalamin-5-g-injection-cyanide-antidote",
+  "name": "Hydroxocobalamin 5 g injection (cyanide antidote)",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "n-acetylcysteine-200-mg-per-ml-injection",
+  "name": "N-acetylcysteine 200 mg/mL injection",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "desferrioxamine-500-mg-injection",
+  "name": "Desferrioxamine 500 mg injection",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "methylene-blue-1-pct-injection",
+  "name": "Methylene blue 1% injection",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "vitamin-k-phytomenadione-10-mg-per-ml-injection",
+  "name": "Vitamin K (phytomenadione) 10 mg/mL injection",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "vitamin-k-phytomenadione-1-mg-per-0-5-ml-neonatal-injection",
+  "name": "Vitamin K (phytomenadione) 1 mg/0.5 mL neonatal injection",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "tranexamic-acid-500-mg-tablet",
+  "name": "Tranexamic acid 500 mg tablet",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "tranexamic-acid-500-mg-per-5-ml-injection",
+  "name": "Tranexamic acid 500 mg/5 mL injection",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "protamine-sulphate-10-mg-per-ml-injection",
+  "name": "Protamine sulphate 10 mg/mL injection",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "glucagon-1-mg-injection",
+  "name": "Glucagon 1 mg injection",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "mannitol-20-pct-infusion",
+  "name": "Mannitol 20% infusion",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "furosemide-10-mg-per-ml-injection",
+  "name": "Furosemide 10 mg/mL injection",
+  "category": "Emergency and resuscitation"
+ },
+ {
+  "id": "normal-saline-0-9-pct-500-ml",
+  "name": "Normal saline 0.9% 500 mL",
+  "category": "IV fluids and electrolytes"
+ },
+ {
+  "id": "normal-saline-0-9-pct-1000-ml",
+  "name": "Normal saline 0.9% 1000 mL",
+  "category": "IV fluids and electrolytes"
+ },
+ {
+  "id": "normal-saline-0-9-pct-100-ml",
+  "name": "Normal saline 0.9% 100 mL",
+  "category": "IV fluids and electrolytes"
+ },
+ {
+  "id": "ringer-s-lactate-500-ml",
+  "name": "Ringer's lactate 500 mL",
+  "category": "IV fluids and electrolytes"
+ },
+ {
+  "id": "ringer-s-lactate-1000-ml",
+  "name": "Ringer's lactate 1000 mL",
+  "category": "IV fluids and electrolytes"
+ },
+ {
+  "id": "dextrose-5-pct-500-ml",
+  "name": "Dextrose 5% 500 mL",
+  "category": "IV fluids and electrolytes"
+ },
+ {
+  "id": "dextrose-10-pct-500-ml",
+  "name": "Dextrose 10% 500 mL",
+  "category": "IV fluids and electrolytes"
+ },
+ {
+  "id": "dextrose-5-pct-plus-saline-0-9-pct-500-ml",
+  "name": "Dextrose 5% + saline 0.9% 500 mL",
+  "category": "IV fluids and electrolytes"
+ },
+ {
+  "id": "dextrose-5-pct-plus-half-normal-saline-500-ml",
+  "name": "Dextrose 5% + half-normal saline 500 mL",
+  "category": "IV fluids and electrolytes"
+ },
+ {
+  "id": "plasma-lyte-balanced-crystalloid-500-ml",
+  "name": "Plasma-Lyte (balanced crystalloid) 500 mL",
+  "category": "IV fluids and electrolytes"
+ },
+ {
+  "id": "isolyte-p-paediatric-maintenance-500-ml",
+  "name": "Isolyte-P (paediatric maintenance) 500 mL",
+  "category": "IV fluids and electrolytes"
+ },
+ {
+  "id": "sodium-chloride-3-pct-hypertonic-100-ml",
+  "name": "Sodium chloride 3% (hypertonic) 100 mL",
+  "category": "IV fluids and electrolytes"
+ },
+ {
+  "id": "water-for-injection-10-ml",
+  "name": "Water for injection 10 mL",
+  "category": "IV fluids and electrolytes"
+ },
+ {
+  "id": "water-for-injection-5-ml",
+  "name": "Water for injection 5 mL",
+  "category": "IV fluids and electrolytes"
+ },
+ {
+  "id": "albumin-20-pct-100-ml",
+  "name": "Albumin 20% 100 mL",
+  "category": "IV fluids and electrolytes"
+ },
+ {
+  "id": "hydroxyethyl-starch-6-pct-500-ml",
+  "name": "Hydroxyethyl starch 6% 500 mL",
+  "category": "IV fluids and electrolytes"
+ },
+ {
+  "id": "potassium-chloride-600-mg-sustained-release-tablet",
+  "name": "Potassium chloride 600 mg sustained-release tablet",
+  "category": "IV fluids and electrolytes"
+ },
+ {
+  "id": "potassium-citrate-oral-solution",
+  "name": "Potassium citrate oral solution",
+  "category": "IV fluids and electrolytes"
+ },
+ {
+  "id": "calcium-carbonate-500-mg-tablet",
+  "name": "Calcium carbonate 500 mg tablet",
+  "category": "IV fluids and electrolytes"
+ },
+ {
+  "id": "sodium-bicarbonate-500-mg-tablet",
+  "name": "Sodium bicarbonate 500 mg tablet",
+  "category": "IV fluids and electrolytes"
+ },
+ {
+  "id": "oral-rehydration-electrolyte-powder-for-adults",
+  "name": "Oral rehydration (electrolyte) powder for adults",
+  "category": "IV fluids and electrolytes"
+ },
+ {
+  "id": "insulin-regular-human-40-iu-per-ml-vial",
+  "name": "Insulin regular (human) 40 IU/mL vial",
+  "category": "Diabetes"
+ },
+ {
+  "id": "insulin-regular-human-100-iu-per-ml-vial",
+  "name": "Insulin regular (human) 100 IU/mL vial",
+  "category": "Diabetes"
+ },
+ {
+  "id": "insulin-regular-human-100-iu-per-ml-cartridge-per-pen",
+  "name": "Insulin regular (human) 100 IU/mL cartridge/pen",
+  "category": "Diabetes"
+ },
+ {
+  "id": "insulin-nph-isophane-40-iu-per-ml-vial",
+  "name": "Insulin NPH (isophane) 40 IU/mL vial",
+  "category": "Diabetes"
+ },
+ {
+  "id": "insulin-nph-isophane-100-iu-per-ml-vial",
+  "name": "Insulin NPH (isophane) 100 IU/mL vial",
+  "category": "Diabetes"
+ },
+ {
+  "id": "insulin-premixed-30-per-70-40-iu-per-ml-vial",
+  "name": "Insulin premixed 30/70 40 IU/mL vial",
+  "category": "Diabetes"
+ },
+ {
+  "id": "insulin-premixed-30-per-70-100-iu-per-ml-pen",
+  "name": "Insulin premixed 30/70 100 IU/mL pen",
+  "category": "Diabetes"
+ },
+ {
+  "id": "insulin-glargine-100-iu-per-ml-pen",
+  "name": "Insulin glargine 100 IU/mL pen",
+  "category": "Diabetes"
+ },
+ {
+  "id": "insulin-glargine-100-iu-per-ml-vial",
+  "name": "Insulin glargine 100 IU/mL vial",
+  "category": "Diabetes"
+ },
+ {
+  "id": "insulin-aspart-100-iu-per-ml-pen",
+  "name": "Insulin aspart 100 IU/mL pen",
+  "category": "Diabetes"
+ },
+ {
+  "id": "insulin-lispro-100-iu-per-ml-pen",
+  "name": "Insulin lispro 100 IU/mL pen",
+  "category": "Diabetes"
+ },
+ {
+  "id": "insulin-detemir-100-iu-per-ml-pen",
+  "name": "Insulin detemir 100 IU/mL pen",
+  "category": "Diabetes"
+ },
+ {
+  "id": "insulin-degludec-100-iu-per-ml-pen",
+  "name": "Insulin degludec 100 IU/mL pen",
+  "category": "Diabetes"
+ },
+ {
+  "id": "metformin-500-mg-tablet",
+  "name": "Metformin 500 mg tablet",
+  "category": "Diabetes"
+ },
+ {
+  "id": "metformin-850-mg-tablet",
+  "name": "Metformin 850 mg tablet",
+  "category": "Diabetes"
+ },
+ {
+  "id": "metformin-1000-mg-tablet",
+  "name": "Metformin 1000 mg tablet",
+  "category": "Diabetes"
+ },
+ {
+  "id": "metformin-500-mg-sustained-release-tablet",
+  "name": "Metformin 500 mg sustained-release tablet",
+  "category": "Diabetes"
+ },
+ {
+  "id": "glibenclamide-5-mg-tablet",
+  "name": "Glibenclamide 5 mg tablet",
+  "category": "Diabetes"
+ },
+ {
+  "id": "gliclazide-40-mg-tablet",
+  "name": "Gliclazide 40 mg tablet",
+  "category": "Diabetes"
+ },
+ {
+  "id": "gliclazide-80-mg-tablet",
+  "name": "Gliclazide 80 mg tablet",
+  "category": "Diabetes"
+ },
+ {
+  "id": "gliclazide-60-mg-modified-release-tablet",
+  "name": "Gliclazide 60 mg modified-release tablet",
+  "category": "Diabetes"
+ },
+ {
+  "id": "glimepiride-1-mg-tablet",
+  "name": "Glimepiride 1 mg tablet",
+  "category": "Diabetes"
+ },
+ {
+  "id": "glimepiride-2-mg-tablet",
+  "name": "Glimepiride 2 mg tablet",
+  "category": "Diabetes"
+ },
+ {
+  "id": "glipizide-5-mg-tablet",
+  "name": "Glipizide 5 mg tablet",
+  "category": "Diabetes"
+ },
+ {
+  "id": "sitagliptin-50-mg-tablet",
+  "name": "Sitagliptin 50 mg tablet",
+  "category": "Diabetes"
+ },
+ {
+  "id": "sitagliptin-100-mg-tablet",
+  "name": "Sitagliptin 100 mg tablet",
+  "category": "Diabetes"
+ },
+ {
+  "id": "vildagliptin-50-mg-tablet",
+  "name": "Vildagliptin 50 mg tablet",
+  "category": "Diabetes"
+ },
+ {
+  "id": "teneligliptin-20-mg-tablet",
+  "name": "Teneligliptin 20 mg tablet",
+  "category": "Diabetes"
+ },
+ {
+  "id": "pioglitazone-15-mg-tablet",
+  "name": "Pioglitazone 15 mg tablet",
+  "category": "Diabetes"
+ },
+ {
+  "id": "acarbose-50-mg-tablet",
+  "name": "Acarbose 50 mg tablet",
+  "category": "Diabetes"
+ },
+ {
+  "id": "voglibose-0-3-mg-tablet",
+  "name": "Voglibose 0.3 mg tablet",
+  "category": "Diabetes"
+ },
+ {
+  "id": "empagliflozin-10-mg-tablet",
+  "name": "Empagliflozin 10 mg tablet",
+  "category": "Diabetes"
+ },
+ {
+  "id": "dapagliflozin-10-mg-tablet",
+  "name": "Dapagliflozin 10 mg tablet",
+  "category": "Diabetes"
+ },
+ {
+  "id": "glucose-25-g-oral-gel-per-sachet",
+  "name": "Glucose 25 g oral gel/sachet",
+  "category": "Diabetes"
+ },
+ {
+  "id": "glucose-tablets-dextrose-4-g",
+  "name": "Glucose tablets (dextrose) 4 g",
+  "category": "Diabetes"
+ },
+ {
+  "id": "amlodipine-2-5-mg-tablet",
+  "name": "Amlodipine 2.5 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "amlodipine-5-mg-tablet",
+  "name": "Amlodipine 5 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "amlodipine-10-mg-tablet",
+  "name": "Amlodipine 10 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "nifedipine-10-mg-capsule",
+  "name": "Nifedipine 10 mg capsule",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "nifedipine-20-mg-sustained-release-tablet",
+  "name": "Nifedipine 20 mg sustained-release tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "cilnidipine-10-mg-tablet",
+  "name": "Cilnidipine 10 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "losartan-25-mg-tablet",
+  "name": "Losartan 25 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "losartan-50-mg-tablet",
+  "name": "Losartan 50 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "telmisartan-20-mg-tablet",
+  "name": "Telmisartan 20 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "telmisartan-40-mg-tablet",
+  "name": "Telmisartan 40 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "telmisartan-80-mg-tablet",
+  "name": "Telmisartan 80 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "olmesartan-20-mg-tablet",
+  "name": "Olmesartan 20 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "valsartan-80-mg-tablet",
+  "name": "Valsartan 80 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "enalapril-2-5-mg-tablet",
+  "name": "Enalapril 2.5 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "enalapril-5-mg-tablet",
+  "name": "Enalapril 5 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "ramipril-2-5-mg-tablet",
+  "name": "Ramipril 2.5 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "ramipril-5-mg-tablet",
+  "name": "Ramipril 5 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "lisinopril-5-mg-tablet",
+  "name": "Lisinopril 5 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "captopril-25-mg-tablet",
+  "name": "Captopril 25 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "atenolol-25-mg-tablet",
+  "name": "Atenolol 25 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "atenolol-50-mg-tablet",
+  "name": "Atenolol 50 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "metoprolol-25-mg-tablet",
+  "name": "Metoprolol 25 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "metoprolol-50-mg-tablet",
+  "name": "Metoprolol 50 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "metoprolol-succinate-25-mg-extended-release-tablet",
+  "name": "Metoprolol succinate 25 mg extended-release tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "bisoprolol-2-5-mg-tablet",
+  "name": "Bisoprolol 2.5 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "bisoprolol-5-mg-tablet",
+  "name": "Bisoprolol 5 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "carvedilol-3-125-mg-tablet",
+  "name": "Carvedilol 3.125 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "carvedilol-6-25-mg-tablet",
+  "name": "Carvedilol 6.25 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "propranolol-10-mg-tablet",
+  "name": "Propranolol 10 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "propranolol-40-mg-tablet",
+  "name": "Propranolol 40 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "labetalol-100-mg-tablet",
+  "name": "Labetalol 100 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "labetalol-5-mg-per-ml-injection",
+  "name": "Labetalol 5 mg/mL injection",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "hydralazine-25-mg-tablet",
+  "name": "Hydralazine 25 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "hydralazine-20-mg-injection",
+  "name": "Hydralazine 20 mg injection",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "methyldopa-250-mg-tablet",
+  "name": "Methyldopa 250 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "clonidine-0-1-mg-tablet",
+  "name": "Clonidine 0.1 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "prazosin-2-5-mg-tablet",
+  "name": "Prazosin 2.5 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "hydrochlorothiazide-12-5-mg-tablet",
+  "name": "Hydrochlorothiazide 12.5 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "hydrochlorothiazide-25-mg-tablet",
+  "name": "Hydrochlorothiazide 25 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "chlorthalidone-12-5-mg-tablet",
+  "name": "Chlorthalidone 12.5 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "indapamide-1-5-mg-sustained-release-tablet",
+  "name": "Indapamide 1.5 mg sustained-release tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "furosemide-20-mg-tablet",
+  "name": "Furosemide 20 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "furosemide-40-mg-tablet",
+  "name": "Furosemide 40 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "torsemide-10-mg-tablet",
+  "name": "Torsemide 10 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "torsemide-20-mg-tablet",
+  "name": "Torsemide 20 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "spironolactone-25-mg-tablet",
+  "name": "Spironolactone 25 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "spironolactone-50-mg-tablet",
+  "name": "Spironolactone 50 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "telmisartan-plus-amlodipine-40-per-5-mg-tablet",
+  "name": "Telmisartan + amlodipine 40/5 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "telmisartan-plus-hydrochlorothiazide-40-per-12-5-mg-tablet",
+  "name": "Telmisartan + hydrochlorothiazide 40/12.5 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "losartan-plus-hydrochlorothiazide-50-per-12-5-mg-tablet",
+  "name": "Losartan + hydrochlorothiazide 50/12.5 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "diltiazem-30-mg-tablet",
+  "name": "Diltiazem 30 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "diltiazem-25-mg-injection",
+  "name": "Diltiazem 25 mg injection",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "verapamil-40-mg-tablet",
+  "name": "Verapamil 40 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "digoxin-0-25-mg-tablet",
+  "name": "Digoxin 0.25 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "digoxin-0-25-mg-per-ml-injection",
+  "name": "Digoxin 0.25 mg/mL injection",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "amiodarone-100-mg-tablet",
+  "name": "Amiodarone 100 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "amiodarone-200-mg-tablet",
+  "name": "Amiodarone 200 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "isosorbide-dinitrate-5-mg-sublingual-tablet",
+  "name": "Isosorbide dinitrate 5 mg sublingual tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "isosorbide-mononitrate-20-mg-tablet",
+  "name": "Isosorbide mononitrate 20 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "glyceryl-trinitrate-0-5-mg-sublingual-tablet",
+  "name": "Glyceryl trinitrate 0.5 mg sublingual tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "glyceryl-trinitrate-0-4-mg-spray",
+  "name": "Glyceryl trinitrate 0.4 mg spray",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "glyceryl-trinitrate-5-mg-per-ml-injection",
+  "name": "Glyceryl trinitrate 5 mg/mL injection",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "ivabradine-5-mg-tablet",
+  "name": "Ivabradine 5 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "ranolazine-500-mg-tablet",
+  "name": "Ranolazine 500 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "trimetazidine-35-mg-modified-release-tablet",
+  "name": "Trimetazidine 35 mg modified-release tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "sacubitril-plus-valsartan-50-mg-tablet",
+  "name": "Sacubitril + valsartan 50 mg tablet",
+  "category": "Heart and blood pressure"
+ },
+ {
+  "id": "clopidogrel-75-mg-tablet",
+  "name": "Clopidogrel 75 mg tablet",
+  "category": "Blood thinners and cholesterol"
+ },
+ {
+  "id": "aspirin-plus-clopidogrel-75-per-75-mg-tablet",
+  "name": "Aspirin + clopidogrel 75/75 mg tablet",
+  "category": "Blood thinners and cholesterol"
+ },
+ {
+  "id": "ticagrelor-90-mg-tablet",
+  "name": "Ticagrelor 90 mg tablet",
+  "category": "Blood thinners and cholesterol"
+ },
+ {
+  "id": "prasugrel-10-mg-tablet",
+  "name": "Prasugrel 10 mg tablet",
+  "category": "Blood thinners and cholesterol"
+ },
+ {
+  "id": "warfarin-1-mg-tablet",
+  "name": "Warfarin 1 mg tablet",
+  "category": "Blood thinners and cholesterol"
+ },
+ {
+  "id": "warfarin-2-mg-tablet",
+  "name": "Warfarin 2 mg tablet",
+  "category": "Blood thinners and cholesterol"
+ },
+ {
+  "id": "warfarin-5-mg-tablet",
+  "name": "Warfarin 5 mg tablet",
+  "category": "Blood thinners and cholesterol"
+ },
+ {
+  "id": "acenocoumarol-2-mg-tablet",
+  "name": "Acenocoumarol 2 mg tablet",
+  "category": "Blood thinners and cholesterol"
+ },
+ {
+  "id": "apixaban-2-5-mg-tablet",
+  "name": "Apixaban 2.5 mg tablet",
+  "category": "Blood thinners and cholesterol"
+ },
+ {
+  "id": "apixaban-5-mg-tablet",
+  "name": "Apixaban 5 mg tablet",
+  "category": "Blood thinners and cholesterol"
+ },
+ {
+  "id": "rivaroxaban-10-mg-tablet",
+  "name": "Rivaroxaban 10 mg tablet",
+  "category": "Blood thinners and cholesterol"
+ },
+ {
+  "id": "rivaroxaban-20-mg-tablet",
+  "name": "Rivaroxaban 20 mg tablet",
+  "category": "Blood thinners and cholesterol"
+ },
+ {
+  "id": "dabigatran-110-mg-capsule",
+  "name": "Dabigatran 110 mg capsule",
+  "category": "Blood thinners and cholesterol"
+ },
+ {
+  "id": "dabigatran-150-mg-capsule",
+  "name": "Dabigatran 150 mg capsule",
+  "category": "Blood thinners and cholesterol"
+ },
+ {
+  "id": "heparin-5000-iu-per-ml-injection",
+  "name": "Heparin 5000 IU/mL injection",
+  "category": "Blood thinners and cholesterol"
+ },
+ {
+  "id": "enoxaparin-40-mg-injection",
+  "name": "Enoxaparin 40 mg injection",
+  "category": "Blood thinners and cholesterol"
+ },
+ {
+  "id": "enoxaparin-60-mg-injection",
+  "name": "Enoxaparin 60 mg injection",
+  "category": "Blood thinners and cholesterol"
+ },
+ {
+  "id": "fondaparinux-2-5-mg-injection",
+  "name": "Fondaparinux 2.5 mg injection",
+  "category": "Blood thinners and cholesterol"
+ },
+ {
+  "id": "streptokinase-1-5-mu-injection",
+  "name": "Streptokinase 1.5 MU injection",
+  "category": "Blood thinners and cholesterol"
+ },
+ {
+  "id": "tenecteplase-40-mg-injection",
+  "name": "Tenecteplase 40 mg injection",
+  "category": "Blood thinners and cholesterol"
+ },
+ {
+  "id": "alteplase-50-mg-injection",
+  "name": "Alteplase 50 mg injection",
+  "category": "Blood thinners and cholesterol"
+ },
+ {
+  "id": "atorvastatin-10-mg-tablet",
+  "name": "Atorvastatin 10 mg tablet",
+  "category": "Blood thinners and cholesterol"
+ },
+ {
+  "id": "atorvastatin-20-mg-tablet",
+  "name": "Atorvastatin 20 mg tablet",
+  "category": "Blood thinners and cholesterol"
+ },
+ {
+  "id": "atorvastatin-40-mg-tablet",
+  "name": "Atorvastatin 40 mg tablet",
+  "category": "Blood thinners and cholesterol"
+ },
+ {
+  "id": "atorvastatin-80-mg-tablet",
+  "name": "Atorvastatin 80 mg tablet",
+  "category": "Blood thinners and cholesterol"
+ },
+ {
+  "id": "rosuvastatin-5-mg-tablet",
+  "name": "Rosuvastatin 5 mg tablet",
+  "category": "Blood thinners and cholesterol"
+ },
+ {
+  "id": "rosuvastatin-10-mg-tablet",
+  "name": "Rosuvastatin 10 mg tablet",
+  "category": "Blood thinners and cholesterol"
+ },
+ {
+  "id": "rosuvastatin-20-mg-tablet",
+  "name": "Rosuvastatin 20 mg tablet",
+  "category": "Blood thinners and cholesterol"
+ },
+ {
+  "id": "simvastatin-20-mg-tablet",
+  "name": "Simvastatin 20 mg tablet",
+  "category": "Blood thinners and cholesterol"
+ },
+ {
+  "id": "fenofibrate-145-mg-tablet",
+  "name": "Fenofibrate 145 mg tablet",
+  "category": "Blood thinners and cholesterol"
+ },
+ {
+  "id": "ezetimibe-10-mg-tablet",
+  "name": "Ezetimibe 10 mg tablet",
+  "category": "Blood thinners and cholesterol"
+ },
+ {
+  "id": "ferrous-sulphate-200-mg-tablet",
+  "name": "Ferrous sulphate 200 mg tablet",
+  "category": "Blood and nutrition"
+ },
+ {
+  "id": "ferrous-sulphate-plus-folic-acid-tablet-ifa",
+  "name": "Ferrous sulphate + folic acid tablet (IFA)",
+  "category": "Blood and nutrition"
+ },
+ {
+  "id": "iron-plus-folic-acid-paediatric-syrup",
+  "name": "Iron + folic acid paediatric syrup",
+  "category": "Blood and nutrition"
+ },
+ {
+  "id": "iron-plus-folic-acid-paediatric-drops",
+  "name": "Iron + folic acid paediatric drops",
+  "category": "Blood and nutrition"
+ },
+ {
+  "id": "iron-sucrose-100-mg-per-5-ml-injection",
+  "name": "Iron sucrose 100 mg/5 mL injection",
+  "category": "Blood and nutrition"
+ },
+ {
+  "id": "ferric-carboxymaltose-500-mg-per-10-ml-injection",
+  "name": "Ferric carboxymaltose 500 mg/10 mL injection",
+  "category": "Blood and nutrition"
+ },
+ {
+  "id": "folic-acid-5-mg-tablet",
+  "name": "Folic acid 5 mg tablet",
+  "category": "Blood and nutrition"
+ },
+ {
+  "id": "folic-acid-400-mcg-tablet",
+  "name": "Folic acid 400 mcg tablet",
+  "category": "Blood and nutrition"
+ },
+ {
+  "id": "vitamin-b12-cyanocobalamin-1000-mcg-per-ml-injection",
+  "name": "Vitamin B12 (cyanocobalamin) 1000 mcg/mL injection",
+  "category": "Blood and nutrition"
+ },
+ {
+  "id": "methylcobalamin-1500-mcg-tablet",
+  "name": "Methylcobalamin 1500 mcg tablet",
+  "category": "Blood and nutrition"
+ },
+ {
+  "id": "vitamin-b-complex-tablet",
+  "name": "Vitamin B complex tablet",
+  "category": "Blood and nutrition"
+ },
+ {
+  "id": "vitamin-b-complex-injection",
+  "name": "Vitamin B complex injection",
+  "category": "Blood and nutrition"
+ },
+ {
+  "id": "thiamine-vitamin-b1-100-mg-tablet",
+  "name": "Thiamine (vitamin B1) 100 mg tablet",
+  "category": "Blood and nutrition"
+ },
+ {
+  "id": "thiamine-vitamin-b1-100-mg-per-ml-injection",
+  "name": "Thiamine (vitamin B1) 100 mg/mL injection",
+  "category": "Blood and nutrition"
+ },
+ {
+  "id": "pyridoxine-vitamin-b6-10-mg-tablet",
+  "name": "Pyridoxine (vitamin B6) 10 mg tablet",
+  "category": "Blood and nutrition"
+ },
+ {
+  "id": "pyridoxine-vitamin-b6-50-mg-tablet",
+  "name": "Pyridoxine (vitamin B6) 50 mg tablet",
+  "category": "Blood and nutrition"
+ },
+ {
+  "id": "vitamin-c-500-mg-tablet",
+  "name": "Vitamin C 500 mg tablet",
+  "category": "Blood and nutrition"
+ },
+ {
+  "id": "vitamin-d3-60-000-iu-capsule-per-sachet",
+  "name": "Vitamin D3 60,000 IU capsule/sachet",
+  "category": "Blood and nutrition"
+ },
+ {
+  "id": "vitamin-d3-400-iu-per-ml-drops",
+  "name": "Vitamin D3 400 IU/mL drops",
+  "category": "Blood and nutrition"
+ },
+ {
+  "id": "calcium-plus-vitamin-d3-500-mg-per-250-iu-tablet",
+  "name": "Calcium + vitamin D3 500 mg/250 IU tablet",
+  "category": "Blood and nutrition"
+ },
+ {
+  "id": "vitamin-a-100-000-iu-capsule",
+  "name": "Vitamin A 100,000 IU capsule",
+  "category": "Blood and nutrition"
+ },
+ {
+  "id": "vitamin-a-200-000-iu-capsule",
+  "name": "Vitamin A 200,000 IU capsule",
+  "category": "Blood and nutrition"
+ },
+ {
+  "id": "multivitamin-tablet",
+  "name": "Multivitamin tablet",
+  "category": "Blood and nutrition"
+ },
+ {
+  "id": "multivitamin-paediatric-drops",
+  "name": "Multivitamin paediatric drops",
+  "category": "Blood and nutrition"
+ },
+ {
+  "id": "multiple-micronutrient-powder-sachet",
+  "name": "Multiple micronutrient powder sachet",
+  "category": "Blood and nutrition"
+ },
+ {
+  "id": "ready-to-use-therapeutic-food-rutf-sachet",
+  "name": "Ready-to-use therapeutic food (RUTF) sachet",
+  "category": "Blood and nutrition"
+ },
+ {
+  "id": "ready-to-use-supplementary-food-rusf-sachet",
+  "name": "Ready-to-use supplementary food (RUSF) sachet",
+  "category": "Blood and nutrition"
+ },
+ {
+  "id": "f-75-therapeutic-milk-sachet",
+  "name": "F-75 therapeutic milk sachet",
+  "category": "Blood and nutrition"
+ },
+ {
+  "id": "f-100-therapeutic-milk-sachet",
+  "name": "F-100 therapeutic milk sachet",
+  "category": "Blood and nutrition"
+ },
+ {
+  "id": "infant-formula-stage-1-400-g-tin",
+  "name": "Infant formula (stage 1) 400 g tin",
+  "category": "Blood and nutrition"
+ },
+ {
+  "id": "erythropoietin-4000-iu-injection",
+  "name": "Erythropoietin 4000 IU injection",
+  "category": "Blood and nutrition"
+ },
+ {
+  "id": "diazepam-5-mg-tablet",
+  "name": "Diazepam 5 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "diazepam-5-mg-per-ml-injection",
+  "name": "Diazepam 5 mg/mL injection",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "diazepam-5-mg-rectal-tube",
+  "name": "Diazepam 5 mg rectal tube",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "lorazepam-1-mg-tablet",
+  "name": "Lorazepam 1 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "lorazepam-2-mg-per-ml-injection",
+  "name": "Lorazepam 2 mg/mL injection",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "midazolam-5-mg-per-ml-injection",
+  "name": "Midazolam 5 mg/mL injection",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "midazolam-5-mg-per-ml-buccal-per-nasal-solution",
+  "name": "Midazolam 5 mg/mL buccal/nasal solution",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "clonazepam-0-5-mg-tablet",
+  "name": "Clonazepam 0.5 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "alprazolam-0-25-mg-tablet",
+  "name": "Alprazolam 0.25 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "alprazolam-0-5-mg-tablet",
+  "name": "Alprazolam 0.5 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "phenytoin-100-mg-tablet",
+  "name": "Phenytoin 100 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "phenytoin-50-mg-per-ml-injection",
+  "name": "Phenytoin 50 mg/mL injection",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "phenytoin-30-mg-per-5-ml-suspension",
+  "name": "Phenytoin 30 mg/5 mL suspension",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "carbamazepine-200-mg-tablet",
+  "name": "Carbamazepine 200 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "carbamazepine-100-mg-per-5-ml-syrup",
+  "name": "Carbamazepine 100 mg/5 mL syrup",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "sodium-valproate-200-mg-tablet",
+  "name": "Sodium valproate 200 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "sodium-valproate-500-mg-tablet",
+  "name": "Sodium valproate 500 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "sodium-valproate-200-mg-per-5-ml-syrup",
+  "name": "Sodium valproate 200 mg/5 mL syrup",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "sodium-valproate-100-mg-per-ml-injection",
+  "name": "Sodium valproate 100 mg/mL injection",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "levetiracetam-500-mg-tablet",
+  "name": "Levetiracetam 500 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "levetiracetam-100-mg-per-ml-oral-solution",
+  "name": "Levetiracetam 100 mg/mL oral solution",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "levetiracetam-500-mg-per-5-ml-injection",
+  "name": "Levetiracetam 500 mg/5 mL injection",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "phenobarbital-30-mg-tablet",
+  "name": "Phenobarbital 30 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "phenobarbital-60-mg-tablet",
+  "name": "Phenobarbital 60 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "phenobarbital-200-mg-per-ml-injection",
+  "name": "Phenobarbital 200 mg/mL injection",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "lamotrigine-50-mg-tablet",
+  "name": "Lamotrigine 50 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "oxcarbazepine-300-mg-tablet",
+  "name": "Oxcarbazepine 300 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "gabapentin-300-mg-capsule",
+  "name": "Gabapentin 300 mg capsule",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "pregabalin-75-mg-capsule",
+  "name": "Pregabalin 75 mg capsule",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "fluoxetine-20-mg-capsule",
+  "name": "Fluoxetine 20 mg capsule",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "sertraline-50-mg-tablet",
+  "name": "Sertraline 50 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "escitalopram-10-mg-tablet",
+  "name": "Escitalopram 10 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "paroxetine-20-mg-tablet",
+  "name": "Paroxetine 20 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "amitriptyline-10-mg-tablet",
+  "name": "Amitriptyline 10 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "amitriptyline-25-mg-tablet",
+  "name": "Amitriptyline 25 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "imipramine-25-mg-tablet",
+  "name": "Imipramine 25 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "mirtazapine-15-mg-tablet",
+  "name": "Mirtazapine 15 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "haloperidol-5-mg-tablet",
+  "name": "Haloperidol 5 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "haloperidol-5-mg-per-ml-injection",
+  "name": "Haloperidol 5 mg/mL injection",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "haloperidol-decanoate-50-mg-per-ml-injection",
+  "name": "Haloperidol decanoate 50 mg/mL injection",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "fluphenazine-decanoate-25-mg-per-ml-injection",
+  "name": "Fluphenazine decanoate 25 mg/mL injection",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "chlorpromazine-100-mg-tablet",
+  "name": "Chlorpromazine 100 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "chlorpromazine-25-mg-per-ml-injection",
+  "name": "Chlorpromazine 25 mg/mL injection",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "risperidone-2-mg-tablet",
+  "name": "Risperidone 2 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "olanzapine-5-mg-tablet",
+  "name": "Olanzapine 5 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "olanzapine-10-mg-tablet",
+  "name": "Olanzapine 10 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "quetiapine-25-mg-tablet",
+  "name": "Quetiapine 25 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "aripiprazole-10-mg-tablet",
+  "name": "Aripiprazole 10 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "lithium-carbonate-300-mg-tablet",
+  "name": "Lithium carbonate 300 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "trihexyphenidyl-2-mg-tablet",
+  "name": "Trihexyphenidyl 2 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "levodopa-plus-carbidopa-100-per-25-mg-tablet",
+  "name": "Levodopa + carbidopa 100/25 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "donepezil-5-mg-tablet",
+  "name": "Donepezil 5 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "sumatriptan-50-mg-tablet",
+  "name": "Sumatriptan 50 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "betahistine-16-mg-tablet",
+  "name": "Betahistine 16 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "cinnarizine-25-mg-tablet",
+  "name": "Cinnarizine 25 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "prochlorperazine-5-mg-tablet",
+  "name": "Prochlorperazine 5 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "zolpidem-10-mg-tablet",
+  "name": "Zolpidem 10 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "naltrexone-50-mg-tablet",
+  "name": "Naltrexone 50 mg tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "buprenorphine-2-mg-sublingual-tablet",
+  "name": "Buprenorphine 2 mg sublingual tablet",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "methadone-10-mg-per-ml-oral-solution",
+  "name": "Methadone 10 mg/mL oral solution",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "nicotine-2-mg-gum",
+  "name": "Nicotine 2 mg gum",
+  "category": "Mental health and neurology"
+ },
+ {
+  "id": "levothyroxine-25-mcg-tablet",
+  "name": "Levothyroxine 25 mcg tablet",
+  "category": "Thyroid and hormones"
+ },
+ {
+  "id": "levothyroxine-50-mcg-tablet",
+  "name": "Levothyroxine 50 mcg tablet",
+  "category": "Thyroid and hormones"
+ },
+ {
+  "id": "levothyroxine-100-mcg-tablet",
+  "name": "Levothyroxine 100 mcg tablet",
+  "category": "Thyroid and hormones"
+ },
+ {
+  "id": "carbimazole-5-mg-tablet",
+  "name": "Carbimazole 5 mg tablet",
+  "category": "Thyroid and hormones"
+ },
+ {
+  "id": "methimazole-10-mg-tablet",
+  "name": "Methimazole 10 mg tablet",
+  "category": "Thyroid and hormones"
+ },
+ {
+  "id": "propylthiouracil-50-mg-tablet",
+  "name": "Propylthiouracil 50 mg tablet",
+  "category": "Thyroid and hormones"
+ },
+ {
+  "id": "potassium-iodide-130-mg-tablet",
+  "name": "Potassium iodide 130 mg tablet",
+  "category": "Thyroid and hormones"
+ },
+ {
+  "id": "desmopressin-0-1-mg-tablet",
+  "name": "Desmopressin 0.1 mg tablet",
+  "category": "Thyroid and hormones"
+ },
+ {
+  "id": "testosterone-250-mg-per-ml-injection",
+  "name": "Testosterone 250 mg/mL injection",
+  "category": "Thyroid and hormones"
+ },
+ {
+  "id": "progesterone-200-mg-capsule",
+  "name": "Progesterone 200 mg capsule",
+  "category": "Thyroid and hormones"
+ },
+ {
+  "id": "norethisterone-5-mg-tablet",
+  "name": "Norethisterone 5 mg tablet",
+  "category": "Thyroid and hormones"
+ },
+ {
+  "id": "medroxyprogesterone-10-mg-tablet",
+  "name": "Medroxyprogesterone 10 mg tablet",
+  "category": "Thyroid and hormones"
+ },
+ {
+  "id": "oxytocin-10-iu-per-ml-injection",
+  "name": "Oxytocin 10 IU/mL injection",
+  "category": "Women's health and maternity"
+ },
+ {
+  "id": "carbetocin-100-mcg-per-ml-injection",
+  "name": "Carbetocin 100 mcg/mL injection",
+  "category": "Women's health and maternity"
+ },
+ {
+  "id": "misoprostol-200-mcg-tablet",
+  "name": "Misoprostol 200 mcg tablet",
+  "category": "Women's health and maternity"
+ },
+ {
+  "id": "mifepristone-200-mg-tablet",
+  "name": "Mifepristone 200 mg tablet",
+  "category": "Women's health and maternity"
+ },
+ {
+  "id": "methylergometrine-0-2-mg-per-ml-injection",
+  "name": "Methylergometrine 0.2 mg/mL injection",
+  "category": "Women's health and maternity"
+ },
+ {
+  "id": "methylergometrine-0-125-mg-tablet",
+  "name": "Methylergometrine 0.125 mg tablet",
+  "category": "Women's health and maternity"
+ },
+ {
+  "id": "magnesium-sulphate-50-pct-injection-eclampsia",
+  "name": "Magnesium sulphate 50% injection (eclampsia)",
+  "category": "Women's health and maternity"
+ },
+ {
+  "id": "nifedipine-10-mg-capsule-tocolysis",
+  "name": "Nifedipine 10 mg capsule (tocolysis)",
+  "category": "Women's health and maternity"
+ },
+ {
+  "id": "betamethasone-12-mg-injection-antenatal",
+  "name": "Betamethasone 12 mg injection (antenatal)",
+  "category": "Women's health and maternity"
+ },
+ {
+  "id": "anti-d-immunoglobulin-300-mcg-injection",
+  "name": "Anti-D immunoglobulin 300 mcg injection",
+  "category": "Women's health and maternity"
+ },
+ {
+  "id": "calcium-carbonate-1250-mg-tablet-pregnancy",
+  "name": "Calcium carbonate 1250 mg tablet (pregnancy)",
+  "category": "Women's health and maternity"
+ },
+ {
+  "id": "combined-oral-contraceptive-pill-cycle",
+  "name": "Combined oral contraceptive pill (cycle)",
+  "category": "Women's health and maternity"
+ },
+ {
+  "id": "progestogen-only-pill-cycle",
+  "name": "Progestogen-only pill (cycle)",
+  "category": "Women's health and maternity"
+ },
+ {
+  "id": "emergency-contraceptive-levonorgestrel-1-5-mg-tablet",
+  "name": "Emergency contraceptive (levonorgestrel 1.5 mg) tablet",
+  "category": "Women's health and maternity"
+ },
+ {
+  "id": "medroxyprogesterone-acetate-150-mg-per-ml-injectable-contraceptive",
+  "name": "Medroxyprogesterone acetate 150 mg/mL injectable contraceptive",
+  "category": "Women's health and maternity"
+ },
+ {
+  "id": "copper-iud-cu-t-380a",
+  "name": "Copper IUD (Cu-T 380A)",
+  "category": "Women's health and maternity"
+ },
+ {
+  "id": "male-condoms",
+  "name": "Male condoms",
+  "category": "Women's health and maternity"
+ },
+ {
+  "id": "female-condoms",
+  "name": "Female condoms",
+  "category": "Women's health and maternity"
+ },
+ {
+  "id": "clotrimazole-plus-metronidazole-vaginal-pessary",
+  "name": "Clotrimazole + metronidazole vaginal pessary",
+  "category": "Women's health and maternity"
+ },
+ {
+  "id": "sanitary-pads",
+  "name": "Sanitary pads",
+  "category": "Women's health and maternity"
+ },
+ {
+  "id": "menstrual-cup",
+  "name": "Menstrual cup",
+  "category": "Women's health and maternity"
+ },
+ {
+  "id": "clean-delivery-kit",
+  "name": "Clean delivery kit",
+  "category": "Women's health and maternity"
+ },
+ {
+  "id": "misoprostol-plus-mifepristone-combination-pack",
+  "name": "Misoprostol + mifepristone combination pack",
+  "category": "Women's health and maternity"
+ },
+ {
+  "id": "tetanus-toxoid-tt-0-5-ml-injection",
+  "name": "Tetanus toxoid (TT) 0.5 mL injection",
+  "category": "Vaccines and immunoglobulins"
+ },
+ {
+  "id": "tetanus-diphtheria-td-vaccine-0-5-ml",
+  "name": "Tetanus-diphtheria (Td) vaccine 0.5 mL",
+  "category": "Vaccines and immunoglobulins"
+ },
+ {
+  "id": "tetanus-immunoglobulin-250-iu-injection",
+  "name": "Tetanus immunoglobulin 250 IU injection",
+  "category": "Vaccines and immunoglobulins"
+ },
+ {
+  "id": "anti-rabies-vaccine-cell-culture-dose",
+  "name": "Anti-rabies vaccine (cell culture) dose",
+  "category": "Vaccines and immunoglobulins"
+ },
+ {
+  "id": "rabies-immunoglobulin-human-300-iu-injection",
+  "name": "Rabies immunoglobulin (human) 300 IU injection",
+  "category": "Vaccines and immunoglobulins"
+ },
+ {
+  "id": "rabies-immunoglobulin-equine-injection",
+  "name": "Rabies immunoglobulin (equine) injection",
+  "category": "Vaccines and immunoglobulins"
+ },
+ {
+  "id": "rabies-monoclonal-antibody-injection",
+  "name": "Rabies monoclonal antibody injection",
+  "category": "Vaccines and immunoglobulins"
+ },
+ {
+  "id": "hepatitis-b-vaccine-10-mcg-child",
+  "name": "Hepatitis B vaccine 10 mcg (child)",
+  "category": "Vaccines and immunoglobulins"
+ },
+ {
+  "id": "hepatitis-b-vaccine-20-mcg-adult",
+  "name": "Hepatitis B vaccine 20 mcg (adult)",
+  "category": "Vaccines and immunoglobulins"
+ },
+ {
+  "id": "hepatitis-b-immunoglobulin-injection",
+  "name": "Hepatitis B immunoglobulin injection",
+  "category": "Vaccines and immunoglobulins"
+ },
+ {
+  "id": "measles-rubella-mr-vaccine-dose",
+  "name": "Measles-rubella (MR) vaccine dose",
+  "category": "Vaccines and immunoglobulins"
+ },
+ {
+  "id": "oral-polio-vaccine-bopv-dose",
+  "name": "Oral polio vaccine (bOPV) dose",
+  "category": "Vaccines and immunoglobulins"
+ },
+ {
+  "id": "inactivated-polio-vaccine-ipv-dose",
+  "name": "Inactivated polio vaccine (IPV) dose",
+  "category": "Vaccines and immunoglobulins"
+ },
+ {
+  "id": "pentavalent-dpt-hepb-hib-vaccine-dose",
+  "name": "Pentavalent (DPT-HepB-Hib) vaccine dose",
+  "category": "Vaccines and immunoglobulins"
+ },
+ {
+  "id": "dpt-vaccine-dose",
+  "name": "DPT vaccine dose",
+  "category": "Vaccines and immunoglobulins"
+ },
+ {
+  "id": "bcg-vaccine-dose",
+  "name": "BCG vaccine dose",
+  "category": "Vaccines and immunoglobulins"
+ },
+ {
+  "id": "rotavirus-vaccine-dose",
+  "name": "Rotavirus vaccine dose",
+  "category": "Vaccines and immunoglobulins"
+ },
+ {
+  "id": "pneumococcal-conjugate-vaccine-dose",
+  "name": "Pneumococcal conjugate vaccine dose",
+  "category": "Vaccines and immunoglobulins"
+ },
+ {
+  "id": "typhoid-conjugate-vaccine-dose",
+  "name": "Typhoid conjugate vaccine dose",
+  "category": "Vaccines and immunoglobulins"
+ },
+ {
+  "id": "oral-cholera-vaccine-dose",
+  "name": "Oral cholera vaccine dose",
+  "category": "Vaccines and immunoglobulins"
+ },
+ {
+  "id": "japanese-encephalitis-vaccine-dose",
+  "name": "Japanese encephalitis vaccine dose",
+  "category": "Vaccines and immunoglobulins"
+ },
+ {
+  "id": "influenza-vaccine-dose",
+  "name": "Influenza vaccine dose",
+  "category": "Vaccines and immunoglobulins"
+ },
+ {
+  "id": "covid-19-vaccine-dose",
+  "name": "COVID-19 vaccine dose",
+  "category": "Vaccines and immunoglobulins"
+ },
+ {
+  "id": "varicella-vaccine-dose",
+  "name": "Varicella vaccine dose",
+  "category": "Vaccines and immunoglobulins"
+ },
+ {
+  "id": "hepatitis-a-vaccine-dose",
+  "name": "Hepatitis A vaccine dose",
+  "category": "Vaccines and immunoglobulins"
+ },
+ {
+  "id": "diphtheria-antitoxin-injection",
+  "name": "Diphtheria antitoxin injection",
+  "category": "Vaccines and immunoglobulins"
+ },
+ {
+  "id": "povidone-iodine-5-pct-solution",
+  "name": "Povidone-iodine 5% solution",
+  "category": "Skin and wounds"
+ },
+ {
+  "id": "povidone-iodine-10-pct-solution",
+  "name": "Povidone-iodine 10% solution",
+  "category": "Skin and wounds"
+ },
+ {
+  "id": "povidone-iodine-5-pct-ointment",
+  "name": "Povidone-iodine 5% ointment",
+  "category": "Skin and wounds"
+ },
+ {
+  "id": "chlorhexidine-0-5-pct-solution",
+  "name": "Chlorhexidine 0.5% solution",
+  "category": "Skin and wounds"
+ },
+ {
+  "id": "chlorhexidine-4-pct-scrub",
+  "name": "Chlorhexidine 4% scrub",
+  "category": "Skin and wounds"
+ },
+ {
+  "id": "chlorhexidine-7-1-pct-digluconate-gel-umbilical-cord-care",
+  "name": "Chlorhexidine 7.1% digluconate gel (umbilical cord care)",
+  "category": "Skin and wounds"
+ },
+ {
+  "id": "hydrogen-peroxide-3-pct-solution",
+  "name": "Hydrogen peroxide 3% solution",
+  "category": "Skin and wounds"
+ },
+ {
+  "id": "gentian-violet-0-5-pct-paint",
+  "name": "Gentian violet 0.5% paint",
+  "category": "Skin and wounds"
+ },
+ {
+  "id": "silver-sulfadiazine-1-pct-cream",
+  "name": "Silver sulfadiazine 1% cream",
+  "category": "Skin and wounds"
+ },
+ {
+  "id": "mupirocin-2-pct-ointment",
+  "name": "Mupirocin 2% ointment",
+  "category": "Skin and wounds"
+ },
+ {
+  "id": "fusidic-acid-2-pct-cream",
+  "name": "Fusidic acid 2% cream",
+  "category": "Skin and wounds"
+ },
+ {
+  "id": "neomycin-plus-bacitracin-ointment",
+  "name": "Neomycin + bacitracin ointment",
+  "category": "Skin and wounds"
+ },
+ {
+  "id": "framycetin-1-pct-cream",
+  "name": "Framycetin 1% cream",
+  "category": "Skin and wounds"
+ },
+ {
+  "id": "betamethasone-0-1-pct-cream",
+  "name": "Betamethasone 0.1% cream",
+  "category": "Skin and wounds"
+ },
+ {
+  "id": "hydrocortisone-1-pct-cream",
+  "name": "Hydrocortisone 1% cream",
+  "category": "Skin and wounds"
+ },
+ {
+  "id": "clobetasol-0-05-pct-cream",
+  "name": "Clobetasol 0.05% cream",
+  "category": "Skin and wounds"
+ },
+ {
+  "id": "calamine-lotion",
+  "name": "Calamine lotion",
+  "category": "Skin and wounds"
+ },
+ {
+  "id": "zinc-oxide-ointment",
+  "name": "Zinc oxide ointment",
+  "category": "Skin and wounds"
+ },
+ {
+  "id": "petroleum-jelly",
+  "name": "Petroleum jelly",
+  "category": "Skin and wounds"
+ },
+ {
+  "id": "salicylic-acid-6-pct-ointment",
+  "name": "Salicylic acid 6% ointment",
+  "category": "Skin and wounds"
+ },
+ {
+  "id": "coal-tar-5-pct-ointment",
+  "name": "Coal tar 5% ointment",
+  "category": "Skin and wounds"
+ },
+ {
+  "id": "benzoyl-peroxide-2-5-pct-gel",
+  "name": "Benzoyl peroxide 2.5% gel",
+  "category": "Skin and wounds"
+ },
+ {
+  "id": "lidocaine-2-pct-jelly",
+  "name": "Lidocaine 2% jelly",
+  "category": "Skin and wounds"
+ },
+ {
+  "id": "lidocaine-5-pct-ointment",
+  "name": "Lidocaine 5% ointment",
+  "category": "Skin and wounds"
+ },
+ {
+  "id": "burn-gel-dressing",
+  "name": "Burn gel dressing",
+  "category": "Skin and wounds"
+ },
+ {
+  "id": "aloe-vera-gel",
+  "name": "Aloe vera gel",
+  "category": "Skin and wounds"
+ },
+ {
+  "id": "insect-repellent-deet-lotion",
+  "name": "Insect repellent (DEET) lotion",
+  "category": "Skin and wounds"
+ },
+ {
+  "id": "sunscreen-spf-50",
+  "name": "Sunscreen SPF 50",
+  "category": "Skin and wounds"
+ },
+ {
+  "id": "moisturising-cream-emollient",
+  "name": "Moisturising cream (emollient)",
+  "category": "Skin and wounds"
+ },
+ {
+  "id": "antifungal-dusting-powder",
+  "name": "Antifungal dusting powder",
+  "category": "Skin and wounds"
+ },
+ {
+  "id": "ciprofloxacin-0-3-pct-eye-drops",
+  "name": "Ciprofloxacin 0.3% eye drops",
+  "category": "Eye and ear"
+ },
+ {
+  "id": "ciprofloxacin-0-3-pct-eye-per-ear-drops",
+  "name": "Ciprofloxacin 0.3% eye/ear drops",
+  "category": "Eye and ear"
+ },
+ {
+  "id": "moxifloxacin-0-5-pct-eye-drops",
+  "name": "Moxifloxacin 0.5% eye drops",
+  "category": "Eye and ear"
+ },
+ {
+  "id": "gentamicin-0-3-pct-eye-drops",
+  "name": "Gentamicin 0.3% eye drops",
+  "category": "Eye and ear"
+ },
+ {
+  "id": "chloramphenicol-0-5-pct-eye-drops",
+  "name": "Chloramphenicol 0.5% eye drops",
+  "category": "Eye and ear"
+ },
+ {
+  "id": "tetracycline-1-pct-eye-ointment",
+  "name": "Tetracycline 1% eye ointment",
+  "category": "Eye and ear"
+ },
+ {
+  "id": "erythromycin-0-5-pct-eye-ointment",
+  "name": "Erythromycin 0.5% eye ointment",
+  "category": "Eye and ear"
+ },
+ {
+  "id": "acyclovir-3-pct-eye-ointment",
+  "name": "Acyclovir 3% eye ointment",
+  "category": "Eye and ear"
+ },
+ {
+  "id": "prednisolone-acetate-1-pct-eye-drops",
+  "name": "Prednisolone acetate 1% eye drops",
+  "category": "Eye and ear"
+ },
+ {
+  "id": "dexamethasone-0-1-pct-eye-drops",
+  "name": "Dexamethasone 0.1% eye drops",
+  "category": "Eye and ear"
+ },
+ {
+  "id": "timolol-0-5-pct-eye-drops",
+  "name": "Timolol 0.5% eye drops",
+  "category": "Eye and ear"
+ },
+ {
+  "id": "latanoprost-0-005-pct-eye-drops",
+  "name": "Latanoprost 0.005% eye drops",
+  "category": "Eye and ear"
+ },
+ {
+  "id": "pilocarpine-2-pct-eye-drops",
+  "name": "Pilocarpine 2% eye drops",
+  "category": "Eye and ear"
+ },
+ {
+  "id": "atropine-1-pct-eye-drops",
+  "name": "Atropine 1% eye drops",
+  "category": "Eye and ear"
+ },
+ {
+  "id": "tropicamide-1-pct-eye-drops",
+  "name": "Tropicamide 1% eye drops",
+  "category": "Eye and ear"
+ },
+ {
+  "id": "proparacaine-0-5-pct-eye-drops",
+  "name": "Proparacaine 0.5% eye drops",
+  "category": "Eye and ear"
+ },
+ {
+  "id": "fluorescein-eye-strips",
+  "name": "Fluorescein eye strips",
+  "category": "Eye and ear"
+ },
+ {
+  "id": "carboxymethylcellulose-0-5-pct-lubricant-eye-drops",
+  "name": "Carboxymethylcellulose 0.5% lubricant eye drops",
+  "category": "Eye and ear"
+ },
+ {
+  "id": "sodium-chloride-0-9-pct-eye-wash",
+  "name": "Sodium chloride 0.9% eye wash",
+  "category": "Eye and ear"
+ },
+ {
+  "id": "olopatadine-0-1-pct-eye-drops",
+  "name": "Olopatadine 0.1% eye drops",
+  "category": "Eye and ear"
+ },
+ {
+  "id": "wax-softening-ear-drops",
+  "name": "Wax-softening ear drops",
+  "category": "Eye and ear"
+ },
+ {
+  "id": "ofloxacin-0-3-pct-ear-drops",
+  "name": "Ofloxacin 0.3% ear drops",
+  "category": "Eye and ear"
+ },
+ {
+  "id": "clotrimazole-1-pct-ear-drops",
+  "name": "Clotrimazole 1% ear drops",
+  "category": "Eye and ear"
+ },
+ {
+  "id": "chlorhexidine-0-2-pct-mouthwash",
+  "name": "Chlorhexidine 0.2% mouthwash",
+  "category": "Mouth and dental"
+ },
+ {
+  "id": "benzydamine-0-15-pct-mouthwash",
+  "name": "Benzydamine 0.15% mouthwash",
+  "category": "Mouth and dental"
+ },
+ {
+  "id": "triamcinolone-0-1-pct-oral-paste",
+  "name": "Triamcinolone 0.1% oral paste",
+  "category": "Mouth and dental"
+ },
+ {
+  "id": "choline-salicylate-oral-gel",
+  "name": "Choline salicylate oral gel",
+  "category": "Mouth and dental"
+ },
+ {
+  "id": "lignocaine-2-pct-viscous-solution",
+  "name": "Lignocaine 2% viscous solution",
+  "category": "Mouth and dental"
+ },
+ {
+  "id": "clove-oil-dental",
+  "name": "Clove oil (dental)",
+  "category": "Mouth and dental"
+ },
+ {
+  "id": "fluoride-toothpaste",
+  "name": "Fluoride toothpaste",
+  "category": "Mouth and dental"
+ },
+ {
+  "id": "toothbrushes",
+  "name": "Toothbrushes",
+  "category": "Mouth and dental"
+ },
+ {
+  "id": "lignocaine-lidocaine-1-pct-injection",
+  "name": "Lignocaine (lidocaine) 1% injection",
+  "category": "Anaesthesia and surgery"
+ },
+ {
+  "id": "lignocaine-plus-adrenaline-2-pct-injection",
+  "name": "Lignocaine + adrenaline 2% injection",
+  "category": "Anaesthesia and surgery"
+ },
+ {
+  "id": "bupivacaine-0-5-pct-injection",
+  "name": "Bupivacaine 0.5% injection",
+  "category": "Anaesthesia and surgery"
+ },
+ {
+  "id": "bupivacaine-0-5-pct-heavy-spinal-injection",
+  "name": "Bupivacaine 0.5% heavy (spinal) injection",
+  "category": "Anaesthesia and surgery"
+ },
+ {
+  "id": "ketamine-50-mg-per-ml-injection",
+  "name": "Ketamine 50 mg/mL injection",
+  "category": "Anaesthesia and surgery"
+ },
+ {
+  "id": "propofol-10-mg-per-ml-injection",
+  "name": "Propofol 10 mg/mL injection",
+  "category": "Anaesthesia and surgery"
+ },
+ {
+  "id": "thiopentone-500-mg-injection",
+  "name": "Thiopentone 500 mg injection",
+  "category": "Anaesthesia and surgery"
+ },
+ {
+  "id": "etomidate-2-mg-per-ml-injection",
+  "name": "Etomidate 2 mg/mL injection",
+  "category": "Anaesthesia and surgery"
+ },
+ {
+  "id": "fentanyl-50-mcg-per-ml-injection",
+  "name": "Fentanyl 50 mcg/mL injection",
+  "category": "Anaesthesia and surgery"
+ },
+ {
+  "id": "succinylcholine-50-mg-per-ml-injection",
+  "name": "Succinylcholine 50 mg/mL injection",
+  "category": "Anaesthesia and surgery"
+ },
+ {
+  "id": "atracurium-10-mg-per-ml-injection",
+  "name": "Atracurium 10 mg/mL injection",
+  "category": "Anaesthesia and surgery"
+ },
+ {
+  "id": "vecuronium-4-mg-injection",
+  "name": "Vecuronium 4 mg injection",
+  "category": "Anaesthesia and surgery"
+ },
+ {
+  "id": "rocuronium-10-mg-per-ml-injection",
+  "name": "Rocuronium 10 mg/mL injection",
+  "category": "Anaesthesia and surgery"
+ },
+ {
+  "id": "neostigmine-0-5-mg-per-ml-injection",
+  "name": "Neostigmine 0.5 mg/mL injection",
+  "category": "Anaesthesia and surgery"
+ },
+ {
+  "id": "glycopyrrolate-0-2-mg-per-ml-injection",
+  "name": "Glycopyrrolate 0.2 mg/mL injection",
+  "category": "Anaesthesia and surgery"
+ },
+ {
+  "id": "sevoflurane-250-ml",
+  "name": "Sevoflurane 250 mL",
+  "category": "Anaesthesia and surgery"
+ },
+ {
+  "id": "isoflurane-250-ml",
+  "name": "Isoflurane 250 mL",
+  "category": "Anaesthesia and surgery"
+ },
+ {
+  "id": "oxygen-cylinder-medical",
+  "name": "Oxygen cylinder (medical)",
+  "category": "Anaesthesia and surgery"
+ },
+ {
+  "id": "oxygen-concentrator",
+  "name": "Oxygen concentrator",
+  "category": "Anaesthesia and surgery"
+ },
+ {
+  "id": "ephedrine-30-mg-per-ml-injection",
+  "name": "Ephedrine 30 mg/mL injection",
+  "category": "Anaesthesia and surgery"
+ },
+ {
+  "id": "phenylephrine-10-mg-per-ml-injection",
+  "name": "Phenylephrine 10 mg/mL injection",
+  "category": "Anaesthesia and surgery"
+ },
+ {
+  "id": "tamsulosin-0-4-mg-capsule",
+  "name": "Tamsulosin 0.4 mg capsule",
+  "category": "Kidney and urinary"
+ },
+ {
+  "id": "finasteride-5-mg-tablet",
+  "name": "Finasteride 5 mg tablet",
+  "category": "Kidney and urinary"
+ },
+ {
+  "id": "oxybutynin-5-mg-tablet",
+  "name": "Oxybutynin 5 mg tablet",
+  "category": "Kidney and urinary"
+ },
+ {
+  "id": "sodium-bicarbonate-1-g-tablet-renal",
+  "name": "Sodium bicarbonate 1 g tablet (renal)",
+  "category": "Kidney and urinary"
+ },
+ {
+  "id": "sevelamer-400-mg-tablet",
+  "name": "Sevelamer 400 mg tablet",
+  "category": "Kidney and urinary"
+ },
+ {
+  "id": "calcium-acetate-667-mg-tablet",
+  "name": "Calcium acetate 667 mg tablet",
+  "category": "Kidney and urinary"
+ },
+ {
+  "id": "alfuzosin-10-mg-tablet",
+  "name": "Alfuzosin 10 mg tablet",
+  "category": "Kidney and urinary"
+ },
+ {
+  "id": "potassium-citrate-plus-magnesium-citrate-sachet",
+  "name": "Potassium citrate + magnesium citrate sachet",
+  "category": "Kidney and urinary"
+ },
+ {
+  "id": "peritoneal-dialysis-solution-1-5-pct-2-l-bag",
+  "name": "Peritoneal dialysis solution 1.5% 2 L bag",
+  "category": "Kidney and urinary"
+ },
+ {
+  "id": "haemodialysis-concentrate-acid-5-l",
+  "name": "Haemodialysis concentrate (acid) 5 L",
+  "category": "Kidney and urinary"
+ },
+ {
+  "id": "methotrexate-2-5-mg-tablet",
+  "name": "Methotrexate 2.5 mg tablet",
+  "category": "Cancer and immune"
+ },
+ {
+  "id": "methotrexate-50-mg-per-2-ml-injection",
+  "name": "Methotrexate 50 mg/2 mL injection",
+  "category": "Cancer and immune"
+ },
+ {
+  "id": "hydroxyurea-500-mg-capsule",
+  "name": "Hydroxyurea 500 mg capsule",
+  "category": "Cancer and immune"
+ },
+ {
+  "id": "tamoxifen-20-mg-tablet",
+  "name": "Tamoxifen 20 mg tablet",
+  "category": "Cancer and immune"
+ },
+ {
+  "id": "letrozole-2-5-mg-tablet",
+  "name": "Letrozole 2.5 mg tablet",
+  "category": "Cancer and immune"
+ },
+ {
+  "id": "imatinib-400-mg-tablet",
+  "name": "Imatinib 400 mg tablet",
+  "category": "Cancer and immune"
+ },
+ {
+  "id": "azathioprine-50-mg-tablet",
+  "name": "Azathioprine 50 mg tablet",
+  "category": "Cancer and immune"
+ },
+ {
+  "id": "mycophenolate-mofetil-500-mg-tablet",
+  "name": "Mycophenolate mofetil 500 mg tablet",
+  "category": "Cancer and immune"
+ },
+ {
+  "id": "tacrolimus-1-mg-capsule",
+  "name": "Tacrolimus 1 mg capsule",
+  "category": "Cancer and immune"
+ },
+ {
+  "id": "cyclosporine-100-mg-capsule",
+  "name": "Cyclosporine 100 mg capsule",
+  "category": "Cancer and immune"
+ },
+ {
+  "id": "hydroxychloroquine-200-mg-tablet",
+  "name": "Hydroxychloroquine 200 mg tablet",
+  "category": "Cancer and immune"
+ },
+ {
+  "id": "allopurinol-100-mg-tablet",
+  "name": "Allopurinol 100 mg tablet",
+  "category": "Cancer and immune"
+ },
+ {
+  "id": "allopurinol-300-mg-tablet",
+  "name": "Allopurinol 300 mg tablet",
+  "category": "Cancer and immune"
+ },
+ {
+  "id": "colchicine-0-5-mg-tablet",
+  "name": "Colchicine 0.5 mg tablet",
+  "category": "Cancer and immune"
+ },
+ {
+  "id": "febuxostat-40-mg-tablet",
+  "name": "Febuxostat 40 mg tablet",
+  "category": "Cancer and immune"
+ },
+ {
+  "id": "sulfasalazine-500-mg-tablet",
+  "name": "Sulfasalazine 500 mg tablet",
+  "category": "Cancer and immune"
+ },
+ {
+  "id": "leflunomide-20-mg-tablet",
+  "name": "Leflunomide 20 mg tablet",
+  "category": "Cancer and immune"
+ },
+ {
+  "id": "mesalamine-400-mg-tablet",
+  "name": "Mesalamine 400 mg tablet",
+  "category": "Cancer and immune"
+ },
+ {
+  "id": "sterile-gauze-swabs-10-cm-x-10-cm-pack",
+  "name": "Sterile gauze swabs 10 cm x 10 cm (pack)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "sterile-gauze-roll",
+  "name": "Sterile gauze roll",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "absorbent-cotton-roll-500-g",
+  "name": "Absorbent cotton roll 500 g",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "cotton-wool-balls-pack",
+  "name": "Cotton wool balls (pack)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "crepe-bandage-10-cm",
+  "name": "Crepe bandage 10 cm",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "crepe-bandage-15-cm",
+  "name": "Crepe bandage 15 cm",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "roller-bandage-7-5-cm",
+  "name": "Roller bandage 7.5 cm",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "triangular-bandage",
+  "name": "Triangular bandage",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "elastic-adhesive-bandage",
+  "name": "Elastic adhesive bandage",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "adhesive-plasters-pack",
+  "name": "Adhesive plasters (pack)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "microporous-surgical-tape-2-5-cm",
+  "name": "Microporous surgical tape 2.5 cm",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "zinc-oxide-adhesive-tape",
+  "name": "Zinc oxide adhesive tape",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "non-adherent-wound-dressing",
+  "name": "Non-adherent wound dressing",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "paraffin-gauze-dressing-tulle",
+  "name": "Paraffin gauze dressing (tulle)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "burn-dressing-sterile",
+  "name": "Burn dressing (sterile)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "haemostatic-gauze",
+  "name": "Haemostatic gauze",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "trauma-dressing-emergency-bandage",
+  "name": "Trauma dressing (emergency bandage)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "tourniquet-windlass-type",
+  "name": "Tourniquet (windlass type)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "eye-pad-sterile",
+  "name": "Eye pad (sterile)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "cervical-collar-adjustable",
+  "name": "Cervical collar (adjustable)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "sam-splint-malleable",
+  "name": "SAM splint (malleable)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "arm-sling",
+  "name": "Arm sling",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "wound-closure-strips",
+  "name": "Wound closure strips",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "skin-stapler",
+  "name": "Skin stapler",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "suture-absorbable-2-0",
+  "name": "Suture (absorbable) 2-0",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "suture-non-absorbable-3-0",
+  "name": "Suture (non-absorbable) 3-0",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "suture-kit-disposable",
+  "name": "Suture kit (disposable)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "surgical-blade-no-11",
+  "name": "Surgical blade No. 11",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "surgical-blade-no-22",
+  "name": "Surgical blade No. 22",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "disposable-syringe-2-ml",
+  "name": "Disposable syringe 2 mL",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "disposable-syringe-5-ml",
+  "name": "Disposable syringe 5 mL",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "disposable-syringe-10-ml",
+  "name": "Disposable syringe 10 mL",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "insulin-syringe-1-ml",
+  "name": "Insulin syringe 1 mL",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "hypodermic-needle-23g",
+  "name": "Hypodermic needle 23G",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "iv-cannula-18g",
+  "name": "IV cannula 18G",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "iv-cannula-20g",
+  "name": "IV cannula 20G",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "iv-cannula-22g",
+  "name": "IV cannula 22G",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "iv-cannula-24g-paediatric",
+  "name": "IV cannula 24G (paediatric)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "iv-infusion-set",
+  "name": "IV infusion set",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "paediatric-burette-infusion-set",
+  "name": "Paediatric burette infusion set",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "blood-transfusion-set",
+  "name": "Blood transfusion set",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "three-way-stopcock",
+  "name": "Three-way stopcock",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "scalp-vein-set-23g",
+  "name": "Scalp vein set 23G",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "urinary-catheter-foley-16-fr",
+  "name": "Urinary catheter (Foley) 16 Fr",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "urine-collection-bag",
+  "name": "Urine collection bag",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "nasogastric-tube-16-fr",
+  "name": "Nasogastric tube 16 Fr",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "nasogastric-tube-8-fr-paediatric",
+  "name": "Nasogastric tube 8 Fr (paediatric)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "suction-catheter-12-fr",
+  "name": "Suction catheter 12 Fr",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "oropharyngeal-airway-set",
+  "name": "Oropharyngeal airway (set)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "bag-valve-mask-resuscitator-adult",
+  "name": "Bag-valve-mask resuscitator (adult)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "bag-valve-mask-resuscitator-child",
+  "name": "Bag-valve-mask resuscitator (child)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "oxygen-face-mask-adult",
+  "name": "Oxygen face mask (adult)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "oxygen-face-mask-paediatric",
+  "name": "Oxygen face mask (paediatric)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "nasal-cannula-oxygen",
+  "name": "Nasal cannula (oxygen)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "non-rebreather-oxygen-mask",
+  "name": "Non-rebreather oxygen mask",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "nebuliser-mask-kit",
+  "name": "Nebuliser mask kit",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "nebuliser-machine",
+  "name": "Nebuliser machine",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "pulse-oximeter-fingertip",
+  "name": "Pulse oximeter (fingertip)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "digital-thermometer",
+  "name": "Digital thermometer",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "infrared-thermometer",
+  "name": "Infrared thermometer",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "blood-pressure-monitor-digital",
+  "name": "Blood pressure monitor (digital)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "stethoscope",
+  "name": "Stethoscope",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "glucometer",
+  "name": "Glucometer",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "glucometer-test-strips-pack-of-50",
+  "name": "Glucometer test strips (pack of 50)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "lancets-pack-of-100",
+  "name": "Lancets (pack of 100)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "urine-pregnancy-test-kit",
+  "name": "Urine pregnancy test kit",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "malaria-rapid-diagnostic-test-pf-per-pv",
+  "name": "Malaria rapid diagnostic test (pf/pv)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "dengue-ns1-per-igm-rapid-test",
+  "name": "Dengue NS1/IgM rapid test",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "hiv-rapid-test-kit",
+  "name": "HIV rapid test kit",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "hepatitis-b-rapid-test-kit",
+  "name": "Hepatitis B rapid test kit",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "covid-19-rapid-antigen-test",
+  "name": "COVID-19 rapid antigen test",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "haemoglobin-test-strips",
+  "name": "Haemoglobin test strips",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "examination-gloves-box-of-100",
+  "name": "Examination gloves (box of 100)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "sterile-surgical-gloves-pair",
+  "name": "Sterile surgical gloves (pair)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "surgical-face-mask-box-of-50",
+  "name": "Surgical face mask (box of 50)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "n95-respirator-mask",
+  "name": "N95 respirator mask",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "face-shield",
+  "name": "Face shield",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "disposable-gown",
+  "name": "Disposable gown",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "disposable-apron",
+  "name": "Disposable apron",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "shoe-covers-pair",
+  "name": "Shoe covers (pair)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "hand-sanitiser-500-ml",
+  "name": "Hand sanitiser 500 mL",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "hand-sanitiser-100-ml",
+  "name": "Hand sanitiser 100 mL",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "soap-bar",
+  "name": "Soap bar",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "liquid-soap-500-ml",
+  "name": "Liquid soap 500 mL",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "bleaching-powder-1-kg",
+  "name": "Bleaching powder 1 kg",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "chlorine-tablets-water-purification",
+  "name": "Chlorine tablets (water purification)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "sodium-hypochlorite-5-pct-solution-1-l",
+  "name": "Sodium hypochlorite 5% solution 1 L",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "biohazard-bags",
+  "name": "Biohazard bags",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "sharps-container",
+  "name": "Sharps container",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "body-bag",
+  "name": "Body bag",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "space-emergency-blanket",
+  "name": "Space (emergency) blanket",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "ice-pack-instant-cold",
+  "name": "Ice pack (instant cold)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "hot-pack-instant",
+  "name": "Hot pack (instant)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "first-aid-kit-basic",
+  "name": "First aid kit (basic)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "first-aid-kit-family",
+  "name": "First aid kit (family)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "trauma-kit",
+  "name": "Trauma kit",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "snake-bite-kit",
+  "name": "Snake bite kit",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "wheelchair",
+  "name": "Wheelchair",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "crutches-pair",
+  "name": "Crutches (pair)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "stretcher-foldable",
+  "name": "Stretcher (foldable)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "walking-stick",
+  "name": "Walking stick",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "adult-diapers-pack",
+  "name": "Adult diapers (pack)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "baby-diapers-pack",
+  "name": "Baby diapers (pack)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "mosquito-net-insecticide-treated",
+  "name": "Mosquito net (insecticide-treated)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "feeding-bottle",
+  "name": "Feeding bottle",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "breast-pump-manual",
+  "name": "Breast pump (manual)",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "reading-glasses",
+  "name": "Reading glasses",
+  "category": "First aid and medical supplies"
+ },
+ {
+  "id": "hearing-aid-batteries",
+  "name": "Hearing aid batteries",
+  "category": "First aid and medical supplies"
+ }
+]

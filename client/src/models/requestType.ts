@@ -27,6 +27,11 @@ export const REQUEST_TYPES: Record<RequestType, TypeInfo> = {
 export const REQUEST_TYPE_LIST = Object.keys(REQUEST_TYPES) as RequestType[];
 export const STOCK_TYPE_LIST = REQUEST_TYPE_LIST.filter((t) => REQUEST_TYPES[t].stockable);
 
+/** What was asked for or stocked: the medicine's name for medicines, else the type ("Water"). */
+export function itemLabel(type: RequestType, itemName?: string | null): string {
+  return itemName || REQUEST_TYPES[type].label;
+}
+
 /** "20 L", "4 beds", "1 seat". */
 export function formatQuantity(amount: number, unit: string): string {
   const n = Number.isInteger(amount) ? String(amount) : String(Math.round(amount * 1000) / 1000);

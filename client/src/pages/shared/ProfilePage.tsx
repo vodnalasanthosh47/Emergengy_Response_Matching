@@ -6,6 +6,7 @@ import { Card } from '../../components/Card';
 import { PageHeader } from '../../components/PageHeader';
 import { Spinner } from '../../components/Spinner';
 import { TextField } from '../../components/TextField';
+import { savedName } from '../../models/place';
 import { useSession } from '../../presentation/SessionContext';
 import { useProfile } from '../../presentation/profile/useProfile';
 import { useDocumentTitle } from '../../presentation/useDocumentTitle';
@@ -39,7 +40,7 @@ export function ProfilePage() {
       <div className="mb-4">
         <AddressCard
           address={vm.data.location}
-          save={(p) => vm.saveAddress.run(p.lat, p.lng)}
+          save={(p) => vm.saveAddress.run(p.lat, p.lng, savedName(p))}
           saving={vm.saveAddress.pending}
           error={vm.saveAddress.error}
         />

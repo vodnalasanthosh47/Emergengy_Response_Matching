@@ -115,16 +115,38 @@ class DeliveryMatchTest extends MatchingFlowTest {
         assertThat(world.value(v)).containsEntry("currentCapacity", 6.0);
     }
 
-    /** A truck 12 km away is outside the first search area but can drive in; a warehouse there cannot. */
+    /** Paracetamol is never sent for insulin: medicine stock must be the same catalogue entry. */
     @Test
-    void onlyMobileResourcesCountFromTheOuterRing() {
+    void medicineOnlyMatchesTheSameMedicine() {
+        String req = world.request("MEDICINE", 10);
+        world.patch(req, Map.of("item", "insulin-glargine-100-iu-per-ml-pen"));
+        String paracetamol = world.resource(ORG, "MEDICINE", 100, 0.5, 0);
+        world.patch(paracetamol, Map.of("item", "paracetamol-500-mg-tablet"));
+        world.volunteer("Ravi", 50, 0, 1, 0);
+
+        matching.process(req);
+        assertThat(status(req)).isEqualTo("PENDING");
+
+        String insulin = world.resource(ORG, "MEDICINE", 20, 0.8, 0);
+        world.patch(insulin, Map.of("item", "insulin-glargine-100-iu-per-ml-pen"));
+        matching.process(req);
+
+        assertThat(status(req)).isEqualTo("MATCHED");
+        assertThat(world.allocations(req)).extracting(a -> a.get("resource_id")).containsExactly(insulin);
+        assertThat(world.value(paracetamol)).containsEntry("quantityAvailable", 100.0);
+    }
+
+    /**
+     * A truck 12 km away is outside the first search area but can drive in, so it is taken before
+     * the search widens; a warehouse equally far only counts once the search reaches it.
+     */
+    @Test
+    void mobileResourcesCountFromTheOuterRingFirst() {
         String req = world.request("WATER", 30);
         String warehouse = world.resource(ORG, "WATER", 100, 12, 0, false);
-        world.volunteer("Ravi", 50, 0, 11, 0);
-        matching.process(req);
-        assertThat(status(req)).isEqualTo("PENDING"); // nothing usable yet
-
         String truck = world.resource(ORG, "WATER", 100, 12, 0.5, true);
+        world.volunteer("Ravi", 50, 0, 11, 0);
+
         matching.process(req);
 
         assertThat(status(req)).isEqualTo("MATCHED");

@@ -47,7 +47,7 @@ class TicketTest extends LiveTest {
         String user = account("user");
         HttpResponse<String> unknown = postTicket(TestTokens.bearer(user, "user"), "everything");
         assertThat(unknown.statusCode()).isEqualTo(400);
-        assertThat(parse(unknown.body()).get("error").asString()).isEqualTo("unknown scope: everything");
+        assertThat(parse(unknown.body()).get("error").asString()).isEqualTo("Unknown scope: everything.");
         assertThat(postTicket(null, "events").statusCode()).isEqualTo(401);
 
         String ticket = ticket(user, "user", "events");

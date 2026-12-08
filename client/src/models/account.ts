@@ -1,5 +1,5 @@
 import type { AccountDto, VolunteerStatusDto } from '../api/dto';
-import type { GeoPoint } from './geo';
+import { pointFrom, type GeoPoint } from './geo';
 
 /** The signed-in person's own account. */
 export class Account {
@@ -20,7 +20,7 @@ export class Account {
     this.name = dto.name;
     this.email = dto.email;
     this.contact = dto.contact;
-    this.location = dto.location ? { lat: dto.location.lat, lng: dto.location.lng } : null;
+    this.location = dto.location ? pointFrom(dto.location) : null;
     this.totalCapacity = dto.totalCapacity ?? null;
     this.freeCapacity = dto.currentCapacity ?? null;
     this.transportSeats = dto.transportSeats ?? null;

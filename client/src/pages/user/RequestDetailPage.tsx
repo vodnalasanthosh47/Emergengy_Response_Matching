@@ -1,6 +1,6 @@
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { PlaceName } from '../../components/PlaceName';
-import { Phone } from 'lucide-react';
+import { ChevronRight, Phone } from 'lucide-react';
 import { Alert } from '../../components/Alert';
 import { Badge } from '../../components/Badge';
 import { Button } from '../../components/Button';
@@ -39,8 +39,17 @@ export function RequestDetailPage() {
           <MapView label="Map of your request" markers={markers(r, vm.live)} className="h-56 md:h-full md:min-h-64" />
           <div className="space-y-4">
             <Card>
-              <h2 className="text-sm font-medium text-slate-600">{r.mode === 'DIRECT' ? 'Searching near' : 'Your location'}</h2>
-              <PlaceName point={r.location} className="mt-1" />
+              {r.shelter ? (
+                <>
+                  <h2 className="text-sm font-medium text-slate-600">{r.canCheckOut ? 'Staying at' : r.checkedOutAt ? 'Stayed at' : 'Your bed is at'}</h2>
+                  <PlaceName point={r.shelter} className="mt-1" />
+                </>
+              ) : (
+                <>
+                  <h2 className="text-sm font-medium text-slate-600">{r.mode === 'DIRECT' ? 'Searching near' : 'Your location'}</h2>
+                  <PlaceName point={r.location} className="mt-1" />
+                </>
+              )}
               {r.destination && (
                 <>
                   <h2 className="mt-3 text-sm font-medium text-slate-600">Going to</h2>
@@ -48,6 +57,28 @@ export function RequestDetailPage() {
                 </>
               )}
             </Card>
+            {r.needsRide && (
+              <Card>
+                <h2 className="text-sm font-medium text-slate-600">Your ride to the shelter</h2>
+                {vm.ride ? (
+                  <Link to={`/my-requests/${encodeURIComponent(vm.ride.id)}`} className="mt-1 flex min-h-11 items-center justify-between gap-2 font-medium text-slate-900">
+                    <span>{rideLine(vm.ride)}</span>
+                    <Badge tone={vm.ride.tone}>{vm.ride.statusLabel}</Badge>
+                  </Link>
+                ) : (
+                  <p className="mt-1 text-sm text-slate-700">
+                    {r.status === 'MATCHED' ? 'Finding a driver now…' : "We'll find a driver as soon as a bed is held."}
+                  </p>
+                )}
+              </Card>
+            )}
+            {r.bookingRequestId && (
+              <Card>
+                <Link to={`/my-requests/${encodeURIComponent(r.bookingRequestId)}`} className="flex min-h-11 items-center justify-between font-medium text-brand-700">
+                  This ride takes you to your shelter booking <ChevronRight aria-hidden className="size-4" />
+                </Link>
+              </Card>
+            )}
             {r.volunteer && (
               <Card>
                 <h2 className="text-sm font-medium text-slate-600">{r.mode === 'SERVICE' ? 'Your driver' : 'Your volunteer'}</h2>
@@ -61,20 +92,32 @@ export function RequestDetailPage() {
                 {vm.live && <p className="text-sm text-slate-600">{formatDistance(distanceKm(vm.live, r.location))} away</p>}
               </Card>
             )}
-            {r.showsDeliveryCode && (
+            {r.codeToShow && (
               <Card className="bg-slate-100 text-center">
-                <p className="text-sm text-slate-700">{r.codeHint}</p>
-                <p className="mt-1 font-mono text-3xl tracking-[0.3em] text-slate-900" aria-label={`Code ${r.deliveryOtp!.split('').join(' ')}`}>
-                  {r.deliveryOtp}
+                <p className="text-sm text-slate-700">{r.codeToShow.hint}</p>
+                <p className="mt-1 font-mono text-3xl tracking-[0.3em] text-slate-900" aria-label={`Code ${r.codeToShow.code.split('').join(' ')}`}>
+                  {r.codeToShow.code}
                 </p>
               </Card>
             )}
           </div>
         </div>
 
-        {(vm.cancel.error || vm.retry.error) && <Alert tone="danger">{vm.cancel.error ?? vm.retry.error}</Alert>}
+        {(vm.cancel.error || vm.retry.error || vm.checkout.error) && <Alert tone="danger">{vm.cancel.error ?? vm.retry.error ?? vm.checkout.error}</Alert>}
         <div className="flex flex-wrap gap-2">
           {r.canRetry && <Button variant="primary" loading={vm.retry.pending} onClick={() => void vm.retry.run()}>Search again</Button>}
+          {r.canCheckOut && (
+            <Button
+              variant="secondary"
+              loading={vm.checkout.pending}
+              onClick={() => {
+                const beds = r.quantity === 1 ? 'your bed' : `your ${r.quantity} beds`;
+                if (window.confirm(`Leaving the shelter? This gives ${beds} back so someone else can use them.`)) void vm.checkout.run();
+              }}
+            >
+              Leave shelter and release {r.quantity === 1 ? 'bed' : 'beds'}
+            </Button>
+          )}
           {r.canCancel && (
             <Button
               variant="danger"
@@ -92,13 +135,29 @@ export function RequestDetailPage() {
   );
 }
 
+/** One line on a booking's ride, in the passenger's terms. */
+function rideLine(ride: EmergencyRequest): string {
+  if (ride.isSearching) return 'Looking for a driver';
+  if (ride.status === 'MATCHED') return 'A driver has been asked';
+  if (ride.status === 'ACCEPTED') return 'Your driver is on the way. Open for your pickup code';
+  if (ride.status === 'IN_TRANSIT') return "You're on your way to the shelter";
+  if (ride.status === 'COMPLETED') return 'You arrived at the shelter';
+  if (ride.status === 'UNFULFILLED') return 'No driver found. You can still go yourself';
+  return 'Ride cancelled. Your bed is still held';
+}
+
 function StatusExplainer({ r }: { r: EmergencyRequest }) {
   const text = (() => {
     if (r.isSearching) return "We're looking for supplies and a volunteer near you. We search a wider area the longer it takes.";
-    if (r.status === 'MATCHED') return r.mode === 'DIRECT' ? 'A bed is held for you. Go to the shelter and show your code.' : 'A volunteer has been asked to help. Waiting for them to accept.';
+    if (r.status === 'MATCHED' && r.mode === 'DIRECT') {
+      return r.needsRide ? 'A bed is held for you. A driver will take you there; show your code when you arrive.' : 'A bed is held for you. Go to the shelter and show your code.';
+    }
+    if (r.status === 'MATCHED') return 'A volunteer has been asked to help. Waiting for them to accept.';
     if (r.status === 'ACCEPTED') return r.mode === 'SERVICE' ? 'Your driver is on the way to pick you up.' : 'The volunteer is collecting your supplies.';
     if (r.status === 'IN_TRANSIT') return r.mode === 'SERVICE' ? "You're on your way." : 'Your supplies are on the way.';
     if (r.status === 'UNFULFILLED') return "We couldn't find help within 2 hours. You can search again.";
+    if (r.canCheckOut) return "You're checked in. When you leave, release your bed so someone else can have it.";
+    if (r.mode === 'DIRECT' && r.checkedOutAt) return 'You checked out and your bed went back to the shelter.';
     return null;
   })();
   return text ? <p className="text-sm text-slate-700">{text}</p> : null;
@@ -107,6 +166,7 @@ function StatusExplainer({ r }: { r: EmergencyRequest }) {
 function markers(r: EmergencyRequest, live: LivePosition | null): MapMarker[] {
   const list: MapMarker[] = [{ id: 'me', position: r.location, label: 'You', kind: 'home' }];
   if (r.destination) list.push({ id: 'dest', position: r.destination, label: 'Destination', kind: 'destination' });
+  if (r.shelter) list.push({ id: 'shelter', position: r.shelter, label: 'Your shelter', kind: 'destination' });
   if (live) list.push({ id: 'vol', position: live, label: 'Volunteer (live)', kind: 'volunteer' });
   return list;
 }

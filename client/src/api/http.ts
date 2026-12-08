@@ -30,7 +30,7 @@ export function configureAuth(hooks: AuthHooks): void {
   auth = hooks;
 }
 
-type Method = 'GET' | 'POST' | 'PUT';
+type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
 
 async function request<T>(method: Method, path: string, body?: unknown): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' };
@@ -62,24 +62,33 @@ function safeJson(text: string): unknown {
   }
 }
 
-/** The services answer {"error": "..."}; fall back to a plain message per status. */
+/**
+ * The services answer {"code": "...", "error": "<a finished sentence>"} (PublicError on the server).
+ * A 4xx message is written for people and shown as is. Anything server-side (5xx, or a proxy or
+ * ingress page with no JSON) only ever gets a fixed message, whatever the body says.
+ */
 function messageFor(status: number, data: unknown): string {
   const error = (data as { error?: unknown } | undefined)?.error;
-  if (typeof error === 'string' && error) return capitalise(error);
-  if (status === 503 || status === 502 || status === 504) return 'The service is busy. Try again in a moment.';
+  if (status < 500 && typeof error === 'string' && error) return error;
+  if (status === 502 || status === 503 || status === 504) return UNAVAILABLE;
+  if (status >= 500) return 'Something went wrong on our side. Please try again.';
   if (status === 429) return 'Too many attempts. Wait a few minutes and try again.';
-  if (status === 404) return 'Not found.';
-  return 'Something went wrong. Try again.';
+  if (status === 404) return "We couldn't find what you were looking for.";
+  return "That request couldn't be completed.";
 }
 
-function capitalise(s: string): string {
-  return s.charAt(0).toUpperCase() + s.slice(1);
+const UNAVAILABLE = 'ReliefLink is temporarily unavailable. Please try again in a moment.';
+
+/** What to show a person for any failure: an ApiError's message, never a raw JavaScript error. */
+export function errorMessage(e: unknown): string {
+  return e instanceof ApiError ? e.message : 'Something went wrong. Please try again.';
 }
 
 export const http = {
   get: <T>(path: string) => request<T>('GET', path),
   post: <T>(path: string, body?: unknown) => request<T>('POST', path, body ?? {}),
   put: <T>(path: string, body: unknown) => request<T>('PUT', path, body),
+  delete: <T>(path: string) => request<T>('DELETE', path),
 };
 
 /** Builds "path?a=1&b=2", leaving out empty values. */

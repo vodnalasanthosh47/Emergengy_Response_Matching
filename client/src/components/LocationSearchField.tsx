@@ -52,21 +52,22 @@ export function LocationSearchField({ label, value, onChange, error, near, allow
   const searching = open && text !== chosen.current;
   const search = usePlaceSearch(text, near ?? value ?? null, searching);
 
-  const choose = (place: Place) => {
+  const choose = (place: Place, known = true) => {
     const shown = placeLabel(place);
-    rememberPlace(place);
+    if (known) rememberPlace(place);
     chosen.current = shown;
     setText(shown);
     setOpen(false);
     setActive(-1);
     setProblem(null);
-    onChange({ lat: place.lat, lng: place.lng, label: shown });
+    onChange({ lat: place.lat, lng: place.lng, label: shown, ...(!known && { unnamed: true }) });
   };
 
-  /** A point from the GPS or the map: named by reverse lookup, or by its coordinates. */
+  /** A point from the GPS or the map: named by reverse lookup, or by a plain description of it. */
   const chooseAt = async (point: GeoPoint, fallback: string) => {
     const place = await placeNameFor(point);
-    choose(place ? { ...place, lat: point.lat, lng: point.lng } : { ...point, name: fallback, detail: '' });
+    if (place) choose({ ...place, lat: point.lat, lng: point.lng });
+    else choose({ lat: point.lat, lng: point.lng, name: fallback, detail: '' }, false);
   };
 
   const chooseCurrentLocation = async () => {
@@ -74,7 +75,7 @@ export function LocationSearchField({ label, value, onChange, error, near, allow
     setProblem(null);
     try {
       const here = await currentPosition();
-      await chooseAt(here, `Current location (${here.lat.toFixed(4)}, ${here.lng.toFixed(4)})`);
+      await chooseAt(here, 'My current location');
     } catch (e) {
       setProblem((e as Error).message);
     } finally {
@@ -180,7 +181,7 @@ export function LocationSearchField({ label, value, onChange, error, near, allow
       {error && !value && <p id={`${id}-error`} className="mt-1 text-xs font-medium text-red-700">{error}</p>}
       <div className="mt-1 flex flex-wrap items-center gap-x-4">
         {myAddress && (
-          <button type="button" onClick={() => void chooseAt(myAddress, 'My address')}
+          <button type="button" onClick={() => (myAddress.place ? choose({ lat: myAddress.lat, lng: myAddress.lng, name: myAddress.place, detail: '' }) : void chooseAt(myAddress, 'My address'))}
             className="inline-flex min-h-9 items-center gap-1 text-sm font-medium text-brand-700 underline-offset-2 hover:underline">
             <House aria-hidden className="size-4" /> Use my address
           </button>
@@ -194,7 +195,7 @@ export function LocationSearchField({ label, value, onChange, error, near, allow
         <MapView
           label={`Map for choosing: ${label}`}
           markers={value ? [{ id: 'picked', position: value, label: value.label, kind: 'picked' }] : []}
-          onPick={(p) => void chooseAt(p, `Pinned spot (${p.lat.toFixed(4)}, ${p.lng.toFixed(4)})`)}
+          onPick={(p) => void chooseAt(p, 'Spot pinned on the map')}
           className="mt-1 h-56 sm:h-64"
         />
       )}

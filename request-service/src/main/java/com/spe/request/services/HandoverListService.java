@@ -2,6 +2,7 @@ package com.spe.request.services;
 
 import com.spe.request.config.AppProperties;
 import com.spe.request.exceptions.NotFoundException;
+import com.spe.request.models.api.GuestList;
 import com.spe.request.models.api.Handover;
 import com.spe.request.models.api.HandoverList;
 import com.spe.request.models.api.PastHandover;
@@ -91,7 +92,7 @@ public class HandoverListService {
             return Optional.empty();
         }
         Handover.Kind kind = r.getMode() == FulfilmentMode.DIRECT ? Handover.Kind.CHECKIN : Handover.Kind.PICKUP;
-        return Optional.of(new PastHandover(kind, e.requestId(), resourceId, r.getType(), e.quantity(),
+        return Optional.of(new PastHandover(kind, e.requestId(), resourceId, r.getType(), r.getItemName(), e.quantity(),
                 r.getMeasuringMetric(), r.getStatus(), kind == Handover.Kind.PICKUP ? volunteerOf(r) : null, e.at()));
     }
 
@@ -107,16 +108,48 @@ public class HandoverListService {
             if (r.getStatus() != RequestStatus.MATCHED) {
                 return Optional.empty();
             }
-            return Optional.of(new Handover(Handover.Kind.CHECKIN, requestId, resourceId, r.getType(), qty,
+            return Optional.of(new Handover(Handover.Kind.CHECKIN, requestId, resourceId, r.getType(), r.getItemName(), qty,
                     r.getMeasuringMetric(), r.getStatus(), true, null, r.getMatchedAt(),
                     r.getMatchedAt() == null ? null : r.getMatchedAt().plus(checkinTimeout)));
         }
         if (!PICKUP_VISIBLE.contains(r.getStatus())) {
             return Optional.empty();
         }
-        return Optional.of(new Handover(Handover.Kind.PICKUP, requestId, resourceId, r.getType(), qty,
+        return Optional.of(new Handover(Handover.Kind.PICKUP, requestId, resourceId, r.getType(), r.getItemName(), qty,
                 r.getMeasuringMetric(), r.getStatus(), PICKUP_READY.contains(r.getStatus()),
                 volunteerOf(r), r.getMatchedAt(), null));
+    }
+
+    /**
+     * GET /handovers/guests: guests checked in at the caller's shelters and not yet out (each
+     * shelter's occupants), so staff can check out anyone who left without saying so.
+     */
+    public GuestList guests(AuthUser org) {
+        QueryResult<Resource> shelters = storage.query(Map.of("indexes.collection", "resource",
+                "indexes.provider_org_id", org.id(), "indexes.type", "SHELTER"), queryLimit, Resource.class);
+        List<GuestList.Guest> out = new ArrayList<>();
+        for (Stored<Resource> shelter : shelters.docs()) {
+            shelter.value().getOccupants().forEach((requestId, beds) -> {
+                try {
+                    EmergencyRequest r = requests.get(requestId);
+                    out.add(new GuestList.Guest(requestId, shelter.key(), beds, r.getCompletedAt(), contactOf(r.getUserId())));
+                } catch (NotFoundException e) {
+                    // the booking is gone: nothing to show
+                }
+            });
+        }
+        out.sort(Comparator.comparing(GuestList.Guest::checkedInAt, Comparator.nullsLast(Comparator.naturalOrder())));
+        return new GuestList(out, shelters.partial());
+    }
+
+    @SuppressWarnings("unchecked")
+    private Handover.Contact contactOf(String accountId) {
+        try {
+            Map<String, Object> a = storage.get(accountId, Map.class).value();
+            return new Handover.Contact((String) a.get("name"), (String) a.get("contact"));
+        } catch (NotFoundException e) {
+            return null;
+        }
     }
 
     private Handover.Contact volunteerOf(EmergencyRequest r) {

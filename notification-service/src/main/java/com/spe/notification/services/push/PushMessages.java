@@ -19,7 +19,9 @@ public final class PushMessages {
             Map.entry("REQUEST_CANCELLED", "A request was cancelled"),
             Map.entry("TASK_WITHDRAWN", "The volunteer dropped out; searching again"),
             Map.entry("OVERDUE", "A delivery is running late"),
-            Map.entry("BOOKING_EXPIRED", "A shelter booking expired"));
+            Map.entry("BOOKING_EXPIRED", "A shelter booking expired"),
+            Map.entry("GUEST_CHECKED_OUT", "A guest checked out; their beds are free again"),
+            Map.entry("CHECKED_OUT_BY_SHELTER", "The shelter checked you out"));
 
     private PushMessages() {}
 

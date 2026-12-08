@@ -1,0 +1,83 @@
+{% import 'macros.j2' as m %}
+{# RabbitMQ: one broker, its durable queues on a persistent volume (ARCHITECTURE.md §2.7). The
+   shared topology and the services' user are loaded at boot from the rabbitmq-definitions Secret. #}
+apiVersion: v1
+kind: Service
+metadata:
+  name: rabbitmq
+  namespace: {{ namespace }}
+  labels:
+    {{ m.labels('rabbitmq', 'infra') | indent(4) }}
+spec:
+  selector:
+    app: rabbitmq
+  ports:
+    - { name: amqp, port: 5672, targetPort: 5672 }
+    - { name: management, port: 15672, targetPort: 15672 }
+    - { name: metrics, port: 15692, targetPort: 15692 }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: rabbitmq
+  namespace: {{ namespace }}
+  labels:
+    {{ m.labels('rabbitmq', 'infra') | indent(4) }}
+spec:
+  serviceName: rabbitmq
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rabbitmq
+  template:
+    metadata:
+      labels:
+        {{ m.labels('rabbitmq', 'infra') | indent(8) }}
+      annotations:
+        # a new password or topology changes this checksum, which restarts the broker to load it
+        checksum/definitions: "{{ (vault_rabbitmq_password ~ lookup('file', playbook_dir ~ '/../rabbitmq/definitions.json')) | hash('sha256') }}"
+    spec:
+      {{ m.pod_security(999, 999) | indent(6) }}
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: rabbitmq
+          image: rabbitmq:3.13-management
+          {{ m.container_security(read_only=false) | indent(10) }}
+          ports:
+            - { name: amqp, containerPort: 5672 }
+            - { name: management, containerPort: 15672 }
+            - { name: metrics, containerPort: 15692 }
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: {{ rabbitmq_memory }} }
+          readinessProbe:
+            exec:
+              command: ["rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 10
+          livenessProbe:
+            exec:
+              command: ["rabbitmq-diagnostics", "-q", "ping"]
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            timeoutSeconds: 15
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/rabbitmq }
+            - { name: definitions, mountPath: /etc/rabbitmq/definitions, readOnly: true }
+            - { name: definitions, mountPath: /etc/rabbitmq/conf.d/20-relieflink.conf, subPath: 20-relieflink.conf, readOnly: true }
+      volumes:
+        - name: definitions
+          secret:
+            secretName: rabbitmq-definitions
+            items:
+              - { key: definitions.json, path: definitions.json }
+              - { key: 20-relieflink.conf, path: 20-relieflink.conf }
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: {{ rabbitmq_volume }}

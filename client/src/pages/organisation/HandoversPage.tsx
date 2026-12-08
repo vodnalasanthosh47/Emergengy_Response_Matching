@@ -8,11 +8,13 @@ import { EmptyState } from '../../components/EmptyState';
 import { OtpInput } from '../../components/OtpInput';
 import { PageHeader } from '../../components/PageHeader';
 import { Spinner } from '../../components/Spinner';
+import type { GuestDto } from '../../api/dto';
 import type { Handover, PastHandover } from '../../models/handover';
 import { TypeIcon } from '../../components/TypeIcon';
 import { formatTimeLeft, formatWhen } from '../../presentation/format';
 import { useHandovers } from '../../presentation/organisation/useHandovers';
 import { useDocumentTitle } from '../../presentation/useDocumentTitle';
+import { errorMessage } from '../../api/http';
 
 export function HandoversPage() {
   useDocumentTitle('Handovers');
@@ -35,8 +37,48 @@ export function HandoversPage() {
           </ul>
         </section>
       )}
+      {vm.data && vm.data.guests.length > 0 && <CurrentGuests guests={vm.data.guests} vm={vm} />}
       {vm.data && vm.data.past.length > 0 && <PastHandovers past={vm.data.past} />}
     </>
+  );
+}
+
+/** Guests checked in now. Staff check out anyone who left without doing it, so the beds can be used again. */
+function CurrentGuests({ guests, vm }: { guests: GuestDto[]; vm: ReturnType<typeof useHandovers> }) {
+  return (
+    <section aria-labelledby="guests-heading" className="mt-8">
+      <h2 id="guests-heading" className="mb-1 text-base font-semibold text-slate-900">Current guests</h2>
+      <p className="mb-2 text-sm text-slate-600">If someone has left without checking out, check them out here so their beds can be offered again.</p>
+      {vm.checkOut.error && <Alert tone="danger">{vm.checkOut.error}</Alert>}
+      <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white">
+        {guests.map((g) => {
+          const who = g.guest?.name ?? 'A guest';
+          const beds = `${g.beds} bed${g.beds === 1 ? '' : 's'}`;
+          return (
+            <li key={g.request_id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
+              <TypeIcon type="SHELTER" className="size-5 text-slate-500" />
+              <div className="min-w-0 flex-1">
+                <p className="font-medium text-slate-900">{who} · {beds}</p>
+                <p className="text-sm text-slate-600">
+                  {g.checkedInAt ? `Checked in ${formatWhen(new Date(g.checkedInAt))}` : 'Checked in'}
+                  {g.guest?.contact && <> · <a href={`tel:${g.guest.contact}`} className="text-brand-700">{g.guest.contact}</a></>}
+                </p>
+              </div>
+              <Button
+                variant="secondary"
+                disabled={vm.checkOut.pending}
+                aria-label={`Check out ${who}`}
+                onClick={() => {
+                  if (window.confirm(`Check out ${who}? Their ${beds} go back to your free beds.`)) void vm.checkOut.run(g.request_id);
+                }}
+              >
+                Check out
+              </Button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
@@ -78,7 +120,7 @@ function HandoverCard({ h, confirm }: { h: Handover; confirm: (h: Handover, code
     try {
       await confirm(h, code); // on success the card leaves the list
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorMessage(e));
     } finally {
       setPending(false);
     }

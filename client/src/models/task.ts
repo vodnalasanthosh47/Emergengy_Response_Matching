@@ -1,6 +1,6 @@
 import type { ContactDto, RequestDto } from '../api/dto';
-import type { GeoPoint } from './geo';
-import { formatQuantity, REQUEST_TYPES, type FulfilmentMode, type RequestType } from './requestType';
+import { pointFrom, type GeoPoint } from './geo';
+import { formatQuantity, itemLabel, REQUEST_TYPES, type FulfilmentMode, type RequestType } from './requestType';
 import type { RequestStatus } from './emergencyRequest';
 import type { Tone } from './tone';
 
@@ -21,6 +21,7 @@ export type TaskAction = 'answer' | 'collect' | 'start' | 'deliver' | 'none';
 export class VolunteerTask {
   readonly id: string;
   readonly type: RequestType;
+  readonly itemName: string | null;
   readonly mode: FulfilmentMode;
   readonly quantity: number;
   readonly unit: string;
@@ -38,12 +39,13 @@ export class VolunteerTask {
   constructor(dto: RequestDto) {
     this.id = dto.request_id;
     this.type = dto.type;
+    this.itemName = dto.itemName ?? null;
     this.mode = dto.mode ?? REQUEST_TYPES[dto.type].mode;
     this.quantity = dto.quantityRequired;
     this.unit = dto.measuringMetric;
     this.status = dto.status;
-    this.dropoff = { lat: dto.location.lat, lng: dto.location.lng };
-    this.destination = dto.destination ? { lat: dto.destination.lat, lng: dto.destination.lng } : null;
+    this.dropoff = pointFrom(dto.location);
+    this.destination = dto.destination ? pointFrom(dto.destination) : null;
     this.load = dto.volunteerLoad ?? 0;
     this.pickupOtp = dto.pickup_otp ?? null;
     this.matchedAt = dto.matchedAt ? new Date(dto.matchedAt) : null;
@@ -57,14 +59,14 @@ export class VolunteerTask {
         resourceId: a.resource_id,
         quantity: a.quantity,
         done: Boolean(a.pickedUpAt),
-        location: d?.location ? { lat: d.location.lat, lng: d.location.lng } : null,
+        location: d?.location ? pointFrom(d.location) : null,
         organisation: d?.organisation ?? null,
       };
     });
   }
 
   get title(): string {
-    return `${REQUEST_TYPES[this.type].label} · ${formatQuantity(this.quantity, this.unit)}`;
+    return `${itemLabel(this.type, this.itemName)} · ${formatQuantity(this.quantity, this.unit)}`;
   }
 
   get isOffer(): boolean {

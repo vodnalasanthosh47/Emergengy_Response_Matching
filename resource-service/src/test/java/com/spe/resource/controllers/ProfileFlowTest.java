@@ -82,7 +82,7 @@ class ProfileFlowTest extends EndToEndTest {
         assertThat(coord.docs.get(a.id()).indexes()).containsEntry("geoCell", cell)
                 .containsEntry("homeCell", Geohash.encode(LAT, LNG)); // home cell (in the key) unchanged
         putMe(a, "{\"lat\":13.0}").andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("lat and lng must be given together"));
+                .andExpect(jsonPath("$.error").value("Lat and lng must be given together."));
     }
 
     /** 30 kg is promised to active requests: the total cannot drop below that. */
@@ -92,7 +92,7 @@ class ProfileFlowTest extends EndToEndTest {
         patchStored(v.id(), Map.of("currentCapacity", 10.0)); // 30 of 40 in use
 
         putMe(v, "{\"totalCapacity\":20}").andExpect(status().isConflict())
-                .andExpect(jsonPath("$.error").value("capacity in use: 30.0 kg is promised to active requests"));
+                .andExpect(jsonPath("$.error").value("Capacity in use: 30.0 kg is promised to active requests."));
 
         putMe(v, "{\"totalCapacity\":50,\"transportSeats\":4}").andExpect(status().isOk());
         assertThat(stored(v)).containsEntry("totalCapacity", 50.0).containsEntry("currentCapacity", 20.0)
@@ -117,7 +117,7 @@ class ProfileFlowTest extends EndToEndTest {
     void volunteerFieldsAreForVolunteers() throws Exception {
         Account a = newAccount("user", "asha@example.com", "");
         putMe(a, "{\"totalCapacity\":10}").andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("only volunteers have transportSeats and totalCapacity"));
+                .andExpect(jsonPath("$.error").value("Only volunteers have transportSeats and totalCapacity."));
     }
 
     @Test
@@ -125,7 +125,7 @@ class ProfileFlowTest extends EndToEndTest {
         Account a = newAccount("user", "asha@example.com", "");
 
         putMe(a, "{\"oldPassword\":\"wrong one\",\"newPassword\":\"battery staple\"}")
-                .andExpect(status().isForbidden()).andExpect(jsonPath("$.error").value("old password is wrong"));
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.error").value("Old password is wrong."));
         putMe(a, "{\"newPassword\":\"battery staple\"}").andExpect(status().isBadRequest());
 
         JsonNode res = body(putMe(a, "{\"oldPassword\":\"correct horse\",\"newPassword\":\"battery staple\"}")
@@ -133,7 +133,7 @@ class ProfileFlowTest extends EndToEndTest {
         Account renewed = new Account(a.id(), res.get("token").asString());
         assertThat(stored(a)).containsEntry("tokenVersion", 2);
 
-        getMe(a).andExpect(status().isUnauthorized()).andExpect(jsonPath("$.error").value("token revoked"));
+        getMe(a).andExpect(status().isUnauthorized()).andExpect(jsonPath("$.error").value("Token revoked."));
         getMe(renewed).andExpect(status().isOk());
         login("asha@example.com", "battery staple").andExpect(status().isOk());
         login("asha@example.com", "correct horse").andExpect(status().isUnauthorized());

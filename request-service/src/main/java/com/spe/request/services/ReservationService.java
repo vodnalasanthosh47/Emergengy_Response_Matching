@@ -53,20 +53,37 @@ public class ReservationService {
 
     /**
      * Handed over: the quantity stays deducted (it was taken at reserve time); the marker goes, and
-     * the handover joins the resource's log.
+     * the handover joins the resource's log. {@code occupies}: beds at check-in, which the guest
+     * holds until they check out (returnBeds).
      */
-    public void consumeReservation(String resourceId, String requestId) {
+    public void consumeReservation(String resourceId, String requestId, boolean occupies) {
         Instant now = Times.now(clock);
         storage.update(resourceId, Resource.class, r -> {
             Double qty = r.getReservations().remove(requestId);
             if (qty == null) {
                 return Optional.empty();
             }
+            if (occupies) {
+                r.getOccupants().put(requestId, qty);
+            }
             List<HandoverLogEntry> log = r.getHandoverLog();
             log.add(new HandoverLogEntry(requestId, qty, now));
             if (log.size() > MAX_HANDOVER_LOG) {
                 log.subList(0, log.size() - MAX_HANDOVER_LOG).clear(); // drop the oldest
             }
+            return Optional.of(r);
+        });
+    }
+
+    /** A guest checked out: their beds go back into the shelter's stock (once: the occupant marker goes). */
+    public void returnBeds(String resourceId, String requestId) {
+        storage.update(resourceId, Resource.class, r -> {
+            Double beds = r.getOccupants().remove(requestId);
+            if (beds == null) {
+                return Optional.empty();
+            }
+            r.setQuantityAvailable(Numbers.round3(r.getQuantityAvailable() + beds));
+            r.setStatus(ResourceStatus.derive(r.getStatus(), r.getQuantityAvailable()));
             return Optional.of(r);
         });
     }

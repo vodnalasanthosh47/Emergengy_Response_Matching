@@ -3,6 +3,7 @@ import { authApi } from '../../api/authApi';
 import { ROLE_INFO, type Role } from '../../models/role';
 import { useSession } from '../SessionContext';
 import { emailError, hasErrors } from '../validation';
+import { errorMessage } from '../../api/http';
 
 export interface LoginResult {
   home: string;
@@ -30,7 +31,7 @@ export function useLogin(chosenRole: Role) {
       const session = signIn(res.token);
       return { home: ROLE_INFO[session.role].home, actualRole: session.role === chosenRole ? null : session.role };
     } catch (e) {
-      setFailure((e as Error).message);
+      setFailure(errorMessage(e));
       return null;
     } finally {
       setPending(false);

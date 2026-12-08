@@ -54,10 +54,16 @@ such a page would get JSON. `router.test.ts` checks this.
 
 Locations are chosen the way cab apps do it: type and pick a suggestion, tap "Current location",
 or drop a pin on the map. The backend only stores the point (lat, lng, geohash); the app shows
-every point by name, looked up with the Photon geocoder (OpenStreetMap data, free, no key) and
-cached per session. Search waits for a pause in typing and needs 3 characters, to keep to the
-public server's fair use. To use another Photon server (e.g. self-hosted), set
-`VITE_GEOCODER_URL` at build time and add it to `connect-src` in `security-headers.conf`.
+every point by name, cached per session. Search waits for a pause in typing, needs 3 characters,
+and gives up after 6 s.
+
+Names come from **Geoapify** (OpenStreetMap data, fast autocomplete, free for 3,000 lookups a day)
+when `VITE_GEOAPIFY_KEY` is set: copy `.env.example` to `.env.local` and add the key, or pass it as
+the `VITE_GEOAPIFY_KEY` build argument for the Docker image. The key ends up in the browser bundle
+like any web map key, so restrict it to the app's address in the Geoapify dashboard. Without a key
+the app uses **Nominatim**, OpenStreetMap's own geocoder (free, no key), kept to its limit of one
+lookup a second; `VITE_NOMINATIM_URL` points it at a self-hosted Nominatim. Either way, a new
+geocoder host must be added to `connect-src` in `security-headers.conf`.
 
 A fixed resource is placed at the organisation's registered address unless they choose another;
 a mobile resource (a truck) asks where it is now.

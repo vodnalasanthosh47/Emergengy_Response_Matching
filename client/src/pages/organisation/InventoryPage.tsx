@@ -44,6 +44,7 @@ export function InventoryPage() {
       </div>
       {vm.error && <Alert tone="danger">{vm.error}</Alert>}
       {vm.setActive.error && <Alert tone="danger">{vm.setActive.error}</Alert>}
+      {vm.remove.error && <Alert tone="danger">{vm.remove.error}</Alert>}
       {vm.data?.partial && <Alert tone="warning">Some resources may be missing right now. Check again in a minute.</Alert>}
       {vm.loading && !vm.data && <Spinner label="Loading your resources" />}
       {vm.data && resources.length === 0 && (
@@ -74,7 +75,7 @@ export function InventoryPage() {
                     <td className="px-4 py-3">{r.availableLabel}</td>
                     <td className="px-4 py-3">{r.reservedLabel}</td>
                     <td className="px-4 py-3"><Badge tone={r.tone}>{r.statusLabel}</Badge></td>
-                    <td className="px-4 py-3 text-right"><ActiveButton r={r} vm={vm} /></td>
+                    <td className="px-4 py-3 text-right"><span className="inline-flex gap-2"><ActiveButton r={r} vm={vm} /><RemoveButton r={r} vm={vm} /></span></td>
                   </tr>
                 ))}
               </tbody>
@@ -95,7 +96,7 @@ export function InventoryPage() {
                   <div><dt className="text-slate-600">Available</dt><dd className="font-medium">{r.availableLabel}</dd></div>
                   <div><dt className="text-slate-600">Reserved</dt><dd className="font-medium">{r.reservedLabel}</dd></div>
                 </dl>
-                <div className="mt-3"><ActiveButton r={r} vm={vm} /></div>
+                <div className="mt-3 flex gap-2"><ActiveButton r={r} vm={vm} /><RemoveButton r={r} vm={vm} /></div>
               </li>
             ))}
           </ul>
@@ -110,6 +111,25 @@ function ActiveButton({ r, vm }: { r: Resource; vm: ReturnType<typeof useInvento
   return (
     <Button variant="secondary" onClick={() => void vm.setActive.run(r.id, !r.isActive)} disabled={vm.setActive.pending} aria-label={`${r.isActive ? 'Deactivate' : 'Activate'} ${r.name}`}>
       {r.isActive ? 'Deactivate' : 'Activate'}
+    </Button>
+  );
+}
+
+/** Only offered when nothing depends on the resource; the server checks again. */
+function RemoveButton({ r, vm }: { r: Resource; vm: ReturnType<typeof useInventory> }) {
+  if (!r.canRemove) return null;
+  return (
+    <Button
+      variant="danger"
+      disabled={vm.remove.pending}
+      aria-label={`Remove ${r.name}`}
+      onClick={() => {
+        if (window.confirm(`Remove ${r.name} from your inventory? It will no longer be offered to anyone. Past handovers stay in your history.`)) {
+          void vm.remove.run(r.id);
+        }
+      }}
+    >
+      Remove
     </Button>
   );
 }

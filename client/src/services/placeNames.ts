@@ -1,6 +1,6 @@
 import { geocodingApi } from '../api/geocodingApi';
 import type { GeoPoint } from '../models/geo';
-import { placeFromPhoton, type Place } from '../models/place';
+import type { Place } from '../models/place';
 
 const STORAGE_KEY = 'relieflink.places';
 
@@ -20,7 +20,7 @@ export function placeNameFor(point: GeoPoint): Promise<Place | null> {
     lookup = geocodingApi
       .reverse(point.lat, point.lng)
       .then((f) => {
-        const place = f ? { ...placeFromPhoton(f), lat: point.lat, lng: point.lng } : null;
+        const place = f ? { ...f, lat: point.lat, lng: point.lng } : null;
         remember(key, place);
         return place;
       })

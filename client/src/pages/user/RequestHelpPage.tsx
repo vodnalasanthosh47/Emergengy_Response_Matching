@@ -4,9 +4,11 @@ import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { ChoiceChips } from '../../components/ChoiceChips';
 import { LocationSearchField } from '../../components/LocationSearchField';
+import { MedicinePicker } from '../../components/MedicinePicker';
 import { PageHeader } from '../../components/PageHeader';
 import { SelectField } from '../../components/SelectField';
 import { TextField } from '../../components/TextField';
+import { Toggle } from '../../components/Toggle';
 import { TypeIcon } from '../../components/TypeIcon';
 import { REQUEST_TYPE_LIST, REQUEST_TYPES } from '../../models/requestType';
 import { setFlashNotice } from '../../presentation/flashNotice';
@@ -44,6 +46,9 @@ export function RequestHelpPage() {
             onChange={vm.setType}
             options={REQUEST_TYPE_LIST.map((t) => ({ value: t, label: REQUEST_TYPES[t].label, icon: <TypeIcon type={t} /> }))}
           />
+          {vm.type === 'MEDICINE' && (
+            <MedicinePicker label="Which medicine?" value={vm.medicine} onChange={vm.setMedicine} error={vm.errors.medicine} />
+          )}
           <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-3">
             <TextField
               label={AMOUNT_LABEL[info.mode]}
@@ -72,6 +77,14 @@ export function RequestHelpPage() {
             myAddress={vm.myAddress}
             near={vm.myAddress}
           />
+          {vm.type === 'SHELTER' && (
+            <Toggle
+              label="I need a ride to the shelter"
+              description="Once a bed is held, we'll find a driver to take you (and everyone with you) there."
+              checked={vm.needsRide}
+              onChange={vm.setNeedsRide}
+            />
+          )}
           {vm.needsDestination && (
             <LocationSearchField
               label="Where do you need to go?"

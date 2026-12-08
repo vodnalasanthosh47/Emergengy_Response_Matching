@@ -21,6 +21,7 @@ public record RegisterRequest(
         @NotBlank @Size(min = 8, max = 72, message = "must be 8 to 72 characters") String password, // bcrypt reads 72 bytes
         @DecimalMin("-90") @DecimalMax("90") Double lat,
         @DecimalMin("-180") @DecimalMax("180") Double lng,
+        String place,
         Double totalCapacity,
         Integer transportSeats) {
 

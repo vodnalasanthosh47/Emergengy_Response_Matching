@@ -34,6 +34,12 @@ public class RecordingPublisher implements MessagePublisher {
     }
 
     /** Messages sent straight to a queue (retry or dead). */
+    /** Requests handed (back) to matching through requests.exchange. */
+    public List<String> requeued() {
+        return sent.stream().filter(s -> s.exchange().equals(Queues.REQUESTS_EXCHANGE))
+                .map(s -> (String) s.body().get("request_id")).toList();
+    }
+
     public List<Sent> toQueue(String queue) {
         return snapshot().stream().filter(s -> s.exchange().equals(Queues.DEFAULT_EXCHANGE) && s.routingKey().equals(queue)).toList();
     }

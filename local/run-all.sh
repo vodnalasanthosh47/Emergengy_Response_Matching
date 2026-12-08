@@ -21,6 +21,10 @@ export LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs   # Spring services
 export LOG_FORMAT=json                         # Coordinator and storage nodes
 PROFILES=()
 [[ -n "${MONITORING:-}" ]] && PROFILES=(--profile monitoring)
+# The snap's `go` launcher can fail under snap-confine; the toolchain inside the snap still works
+if ! go version >/dev/null 2>&1 && [[ -x /snap/go/current/bin/go ]]; then
+  export PATH="/snap/go/current/bin:$PATH"
+fi
 
 step() { printf '\n== %s\n' "$*"; }
 

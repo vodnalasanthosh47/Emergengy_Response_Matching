@@ -82,7 +82,7 @@ public class HandoverService {
             }
             return Optional.of(r);
         });
-        reservations.consumeReservation(resourceId, id);
+        reservations.consumeReservation(resourceId, id, false); // goods leave with the volunteer
 
         RequestStatus status = u.doc().value().getStatus();
         if (u.changed()) {

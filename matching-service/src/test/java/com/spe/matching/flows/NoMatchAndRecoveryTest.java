@@ -26,9 +26,9 @@ class NoMatchAndRecoveryTest extends MatchingFlowTest {
         assertThat(BROKER.notificationCount()).isZero();
     }
 
-    /** The third failure widens the search to 5×5 cells, retries after 2 min, and tells the user. */
+    /** The third failure waits 2 min before the next try: nothing new is likely sooner. */
     @Test
-    void repeatedFailuresWidenTheSearch() {
+    void repeatedFailuresBackOff() {
         String req = world.request("WATER", 30);
         world.patch(req, Map.of("matchAttempts", 2));
 
@@ -36,15 +36,35 @@ class NoMatchAndRecoveryTest extends MatchingFlowTest {
 
         assertThat(world.value(req)).containsEntry("matchAttempts", 3);
         assertThat(BROKER.toQueue(Queues.RETRY_2M)).hasSize(1);
-        assertThat(BROKER.notified("SEARCH_WIDENED")).containsExactly("user." + World.USER_ID);
-        assertThat(BROKER.payloadOf("SEARCH_WIDENED")).containsEntry("approxKm", 25);
+        assertThat(BROKER.notificationCount()).isZero();
+    }
 
-        // the wider search now reaches a warehouse 12 km away
+    /** Nothing in the first ring: the same try widens until it reaches a warehouse 12 km away. */
+    @Test
+    void widensWithinOneTry() {
+        String req = world.request("WATER", 30);
         String warehouse = world.resource(ORG, "WATER", 100, 12, 0);
         world.volunteer("Ravi", 50, 0, 12, 0.5);
+
         matching.process(req);
+
         assertThat(status(req)).isEqualTo("MATCHED");
+        assertThat(world.value(req)).containsEntry("matchAttempts", 0);
         assertThat(world.allocations(req)).extracting(a -> a.get("resource_id")).containsExactly(warehouse);
+        assertThat(BROKER.toQueue(Queues.RETRY_30S)).isEmpty();
+    }
+
+    /** Beyond the widest ring (≈45 km) nothing is offered; the request waits for the next try. */
+    @Test
+    void neverSearchesBeyondTheWidestRing() {
+        String req = world.request("WATER", 30);
+        world.resource(ORG, "WATER", 100, 60, 0);
+        world.volunteer("Ravi", 50, 0, 60, 0.5);
+
+        matching.process(req);
+
+        assertThat(status(req)).isEqualTo("PENDING");
+        assertThat(BROKER.toQueue(Queues.RETRY_30S)).hasSize(1);
     }
 
     @Test

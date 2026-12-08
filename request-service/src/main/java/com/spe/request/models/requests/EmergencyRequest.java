@@ -30,6 +30,8 @@ public class EmergencyRequest extends StoredValue {
     private String userId;
 
     private RequestType type;
+    private String item;     // MEDICINE only: the catalogue id matching filters on
+    private String itemName; // MEDICINE only: what people read, e.g. "Paracetamol 500 mg tablet"
     private FulfilmentMode mode;
     private double quantityRequired;
     private String measuringMetric;
@@ -58,6 +60,15 @@ public class EmergencyRequest extends StoredValue {
     private int matchAttempts;
     private Instant matchingSince;
     private boolean releasePending; // reservations still to settle after CANCELLED / COMPLETED
+    private Instant checkedOutAt;   // DIRECT only: the guest left the shelter and gave the beds back
+    private boolean needsRide;      // DIRECT only: the guest asked for a ride to the shelter
+
+    @JsonProperty("ride_request_id")
+    private String rideRequestId;   // DIRECT: the ride made for this booking, once the bed is held
+
+    @JsonProperty("booking_request_id")
+    private String bookingRequestId; // SERVICE: the shelter booking this ride takes the guest to
+    private boolean checkoutPending; // checked out, beds not yet back on the shelter
     private boolean overdue;
 
     @JsonProperty("pickup_otp")

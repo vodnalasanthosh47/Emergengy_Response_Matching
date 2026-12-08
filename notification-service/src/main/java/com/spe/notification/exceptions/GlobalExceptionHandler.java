@@ -14,7 +14,10 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
-/** Turns every exception a controller lets escape into a JSON error with the right status. */
+/**
+ * Turns every exception a controller lets escape into the standard error body (PublicError) with
+ * the right status.
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -22,14 +25,17 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ErrorResponse> api(ApiException e) {
-        return error(e.getStatus(), e.getMessage());
+        if (e.getStatus().is5xxServerError()) {
+            log.warn("{} {}", e.getStatus().value(), e.getMessage()); // e.g. 503 storage unavailable
+        }
+        return error(e.getStatus(), e.getPublicMessage());
     }
 
     /** A @Valid request body broke a rule, e.g. "email: must be a well-formed email address". */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> invalid(MethodArgumentNotValidException e) {
         String msg = e.getBindingResult().getFieldErrors().stream()
-                .map(f -> f.getField() + ": " + f.getDefaultMessage())
+                .map(f -> f.getField() + " " + f.getDefaultMessage())
                 .sorted()
                 .collect(Collectors.joining("; "));
         return error(HttpStatus.BAD_REQUEST, msg);
@@ -42,7 +48,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ErrorResponse> method(HttpRequestMethodNotSupportedException e) {
-        return error(HttpStatus.METHOD_NOT_ALLOWED, e.getMessage());
+        return error(HttpStatus.METHOD_NOT_ALLOWED, null);
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
@@ -59,10 +65,10 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> unexpected(Exception e) {
         log.error("unhandled error", e);
-        return error(HttpStatus.INTERNAL_SERVER_ERROR, "internal error");
+        return error(HttpStatus.INTERNAL_SERVER_ERROR, null);
     }
 
     private static ResponseEntity<ErrorResponse> error(HttpStatus status, String message) {
-        return ResponseEntity.status(status).body(new ErrorResponse(message));
+        return ResponseEntity.status(status).body(PublicError.of(status.value(), message));
     }
 }

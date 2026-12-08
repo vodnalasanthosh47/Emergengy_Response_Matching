@@ -1,6 +1,6 @@
 import type { ContactDto, RequestDto, RequestStatusDto } from '../api/dto';
-import type { GeoPoint } from './geo';
-import { formatQuantity, REQUEST_TYPES, type FulfilmentMode, type RequestType } from './requestType';
+import { pointFrom, type GeoPoint } from './geo';
+import { formatQuantity, itemLabel, REQUEST_TYPES, type FulfilmentMode, type RequestType } from './requestType';
 import type { Tone } from './tone';
 
 export type RequestStatus = RequestStatusDto;
@@ -18,6 +18,7 @@ export interface ProgressStep {
 export class EmergencyRequest {
   readonly id: string;
   readonly type: RequestType;
+  readonly itemName: string | null;
   readonly mode: FulfilmentMode;
   readonly quantity: number;
   readonly unit: string;
@@ -27,36 +28,52 @@ export class EmergencyRequest {
   readonly createdAt: Date;
   readonly volunteer: ContactDto | null;
   readonly deliveryOtp: string | null;
+  readonly pickupOtp: string | null; // rides only: the passenger gives it to the driver at pickup
   readonly pickupsDone: number;
   readonly pickupsTotal: number;
   readonly overdue: boolean;
+  readonly checkedOutAt: Date | null;
+  readonly needsRide: boolean;
+  readonly rideRequestId: string | null;
+  readonly bookingRequestId: string | null;
+  /** Shelter bookings, once a bed is held: where. */
+  readonly shelter: GeoPoint | null;
 
   constructor(dto: RequestDto) {
     this.id = dto.request_id;
     this.type = dto.type;
+    this.itemName = dto.itemName ?? null;
     this.mode = dto.mode ?? REQUEST_TYPES[dto.type].mode;
     this.quantity = dto.quantityRequired;
     this.unit = dto.measuringMetric;
-    this.location = { lat: dto.location.lat, lng: dto.location.lng };
-    this.destination = dto.destination ? { lat: dto.destination.lat, lng: dto.destination.lng } : null;
+    this.location = pointFrom(dto.location);
+    this.destination = dto.destination ? pointFrom(dto.destination) : null;
     this.status = dto.status;
     this.createdAt = new Date(dto.timeOfRequest ?? dto.updatedAt);
     this.volunteer = dto.volunteer ?? null;
     this.deliveryOtp = dto.delivery_otp ?? null;
+    this.pickupOtp = dto.pickup_otp ?? null;
     this.pickupsTotal = dto.allocations?.length ?? 0;
     this.pickupsDone = dto.allocations?.filter((a) => a.pickedUpAt).length ?? 0;
     this.overdue = Boolean(dto.overdue);
+    this.checkedOutAt = dto.checkedOutAt ? new Date(dto.checkedOutAt) : null;
+    this.needsRide = Boolean(dto.needsRide);
+    this.rideRequestId = dto.ride_request_id ?? null;
+    this.bookingRequestId = dto.booking_request_id ?? null;
+    this.shelter = dto.shelter?.location ? pointFrom(dto.shelter.location) : null;
   }
 
   get title(): string {
-    return `${REQUEST_TYPES[this.type].label} · ${formatQuantity(this.quantity, this.unit)}`;
+    return `${itemLabel(this.type, this.itemName)} · ${formatQuantity(this.quantity, this.unit)}`;
   }
 
   get isSearching(): boolean {
     return ['PENDING', 'MATCHING', 'REQUEUING'].includes(this.status);
   }
 
+  /** Over for good. A shelter stay is not over while the guest is still checked in. */
   get isFinished(): boolean {
+    if (this.canCheckOut) return false;
     return ['COMPLETED', 'CANCELLED', 'UNFULFILLED'].includes(this.status);
   }
 
@@ -74,7 +91,8 @@ export class EmergencyRequest {
       case 'IN_TRANSIT':
         return 'On the way';
       case 'COMPLETED':
-        return this.mode === 'DIRECT' ? 'Checked in' : this.mode === 'SERVICE' ? 'Completed' : 'Delivered';
+        if (this.mode === 'DIRECT') return this.checkedOutAt ? 'Checked out' : 'Checked in';
+        return this.mode === 'SERVICE' ? 'Completed' : 'Delivered';
       case 'UNFULFILLED':
         return 'No match';
       case 'CANCELLED':
@@ -95,19 +113,30 @@ export class EmergencyRequest {
     return this.status === 'ACCEPTED' && this.pickupsDone === 0;
   }
 
+  /** A shelter guest who has checked in and not left yet can give the beds back. */
+  get canCheckOut(): boolean {
+    return this.mode === 'DIRECT' && this.status === 'COMPLETED' && this.checkedOutAt === null;
+  }
+
   get canRetry(): boolean {
     return this.status === 'UNFULFILLED';
   }
 
-  /** Whether the person should have their code ready: someone is coming, or a bed is waiting. */
-  get showsDeliveryCode(): boolean {
-    return this.deliveryOtp !== null && ['MATCHED', 'ACCEPTED', 'IN_TRANSIT'].includes(this.status);
-  }
-
-  get codeHint(): string {
-    if (this.mode === 'DIRECT') return 'Show this code when you arrive at the shelter';
-    if (this.mode === 'SERVICE') return 'Give this code to your driver at the end of the trip';
-    return 'Give this code to the volunteer at drop-off';
+  /**
+   * The one code the person should have ready now, and what it is for: while someone is coming
+   * or a bed is waiting. A ride has two: the pickup code when the driver arrives, then the
+   * delivery code at the destination.
+   */
+  get codeToShow(): { code: string; hint: string } | null {
+    if (!['MATCHED', 'ACCEPTED', 'IN_TRANSIT'].includes(this.status)) return null;
+    if (this.mode === 'SERVICE' && this.status !== 'IN_TRANSIT') {
+      return this.pickupOtp ? { code: this.pickupOtp, hint: 'Give this code to your driver when they pick you up' } : null;
+    }
+    if (!this.deliveryOtp) return null;
+    const hint = this.mode === 'DIRECT' ? 'Show this code when you arrive at the shelter'
+      : this.mode === 'SERVICE' ? 'Give this code to your driver when you arrive'
+      : 'Give this code to the volunteer at drop-off';
+    return { code: this.deliveryOtp, hint };
   }
 
   /** Matched → accepted → on the way → done; shelters skip the middle steps. */

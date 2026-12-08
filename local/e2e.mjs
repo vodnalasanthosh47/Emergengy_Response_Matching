@@ -310,7 +310,7 @@ async function deliveryFlow(people, streams, ws, res) {
 }
 
 async function shelterFlow(people, streams, res) {
-  section('Shelter: booking and check-in');
+  section('Shelter: booking, check-in and check-out');
   const { org, user } = people;
   const created = await newRequest(user, { type: 'SHELTER', quantityRequired: 2, measuringMetric: 'beds' });
   const id = created.data?.request_id;
@@ -321,6 +321,24 @@ async function shelterFlow(people, streams, res) {
   check('check-in listed', hand.data?.handovers?.some((h) => h.request_id === id && h.kind === 'CHECKIN'));
   const checkin = await call(REQUEST, 'POST', `/requests/${encodeURIComponent(id)}/checkin`, { token: org.token, body: { delivery_otp: created.data?.delivery_otp } });
   check('checked in → COMPLETED', checkin.data?.status === 'COMPLETED', JSON.stringify(checkin.data));
+  const bedsIn = (await call(RESOURCE, 'GET', `/resources/${encodeURIComponent(res.shelterId)}`, { token: org.token })).data?.quantityAvailable;
+  const out = await call(REQUEST, 'POST', `/requests/${encodeURIComponent(id)}/checkout`, { token: user.token });
+  const bedsOut = (await call(RESOURCE, 'GET', `/resources/${encodeURIComponent(res.shelterId)}`, { token: org.token })).data?.quantityAvailable;
+  check('guest checks out → both beds back', out.status === 200 && bedsOut === bedsIn + 2, `beds ${bedsIn} → ${bedsOut}`);
+  check('organisation notified GUEST_CHECKED_OUT', Boolean(await streams.org.waitFor((e) => e.data.event === 'GUEST_CHECKED_OUT')));
+
+  // A second guest leaves without checking out: the shelter does it for them.
+  const again = await newRequest(user, { type: 'SHELTER', quantityRequired: 1, measuringMetric: 'beds' });
+  const gid = again.data?.request_id;
+  await waitStatus(user, gid, ['MATCHED']);
+  await call(REQUEST, 'POST', `/requests/${encodeURIComponent(gid)}/checkin`, { token: org.token, body: { delivery_otp: again.data?.delivery_otp } });
+  const guests = await call(REQUEST, 'GET', '/handovers/guests', { token: org.token });
+  check('shelter sees the guest among its current guests', guests.data?.guests?.some((g) => g.request_id === gid && g.beds === 1));
+  const byShelter = await call(REQUEST, 'POST', `/requests/${encodeURIComponent(gid)}/checkout`, { token: org.token });
+  const gone = await call(REQUEST, 'GET', '/handovers/guests', { token: org.token });
+  check('shelter checks out a guest who left → bed back, guest notified',
+    byShelter.status === 200 && !gone.data?.guests?.some((g) => g.request_id === gid)
+      && Boolean(await streams.user.waitFor((e) => e.data.event === 'CHECKED_OUT_BY_SHELTER')));
 }
 
 async function cancelAndReject(people, res) {
@@ -370,10 +388,100 @@ async function transportFlow(people) {
   check('driver matched', matched.data?.status === 'MATCHED' && matched.data?.assigned_volunteer_id === vol.id,
     `status ${matched.data?.status}`);
   await call(REQUEST, 'POST', `/requests/${encodeURIComponent(id)}/respond`, { token: vol.token, body: { action: 'ACCEPT' } });
-  const start = await call(REQUEST, 'POST', `/requests/${encodeURIComponent(id)}/start`, { token: vol.token });
-  check('trip started → IN_TRANSIT', start.data?.status === 'IN_TRANSIT', JSON.stringify(start.data));
+  // The passenger reads the pickup code from their app and gives it to the driver.
+  const seen = await call(REQUEST, 'GET', `/requests/${encodeURIComponent(id)}`, { token: user.token });
+  const driverView = await call(REQUEST, 'GET', `/requests/${encodeURIComponent(id)}`, { token: vol.token });
+  check('only the passenger sees the pickup code', /^\d{6}$/.test(seen.data?.pickup_otp ?? '') && driverView.data?.pickup_otp === undefined);
+  const wrong = await call(REQUEST, 'POST', `/requests/${encodeURIComponent(id)}/start`, { token: vol.token, body: { pickup_otp: '000000' } });
+  check('a wrong pickup code is refused', wrong.status === 400 || seen.data?.pickup_otp === '000000');
+  const start = await call(REQUEST, 'POST', `/requests/${encodeURIComponent(id)}/start`, { token: vol.token, body: { pickup_otp: seen.data?.pickup_otp } });
+  check('trip started with the pickup code → IN_TRANSIT', start.data?.status === 'IN_TRANSIT', JSON.stringify(start.data));
   const done = await call(REQUEST, 'POST', `/requests/${encodeURIComponent(id)}/deliver`, { token: vol.token, body: { delivery_otp: created.data?.delivery_otp } });
   check('arrived → COMPLETED', done.data?.status === 'COMPLETED');
+}
+
+async function supplyWatch(people) {
+  section('New supply: a waiting request matches at once, by medicine');
+  const { org, user } = people;
+  const asked = await newRequest(user, { type: 'MEDICINE', item: 'ors-sachet-who-low-osmolarity', quantityRequired: 10, measuringMetric: 'units' });
+  const id = asked.data?.request_id;
+  check('medicine request names the medicine', asked.status === 201 && (await getRequest(user, id)).data?.itemName === 'ORS sachet (WHO low-osmolarity)');
+  const waiting = await waitFor(async () => {
+    const x = await getRequest(user, id);
+    return x.data?.matchAttempts >= 1 ? x : null;
+  });
+  check('no stock yet → waiting', waiting?.data?.status === 'PENDING', `status ${waiting?.data?.status}`);
+  const failedAt = Date.now();
+
+  const addMedicine = (item) => call(RESOURCE, 'POST', '/resources', {
+    token: org.token,
+    body: { type: 'MEDICINE', item, is_mobile: false, ...near(0.009, 0.001), totalQuantity: 200, measuringMetric: 'units' },
+  });
+  await addMedicine('paracetamol-500-mg-tablet');
+  await sleep(7000); // more than one supply-watch pass
+  check('another medicine is not offered', (await getRequest(user, id)).data?.status === 'PENDING');
+
+  const ors = await addMedicine('ors-sachet-who-low-osmolarity');
+  const added = Date.now();
+  const matched = await waitStatus(user, id, ['MATCHED'], 25000);
+  const tookS = Math.round((Date.now() - added) / 100) / 10;
+  check('the same medicine is matched within seconds of being added',
+    matched.data?.status === 'MATCHED' && matched.data?.allocations?.[0]?.resource_id === ors.data?.resource_id,
+    `status ${matched.data?.status} after ${tookS} s`);
+  check('…before the 30 s retry would have come', matched.data?.status === 'MATCHED' && Date.now() - failedAt < 30000,
+    `${Math.round((Date.now() - failedAt) / 1000)} s after the failed try`);
+  console.log(`        matched ${tookS} s after the stock was added`);
+  await call(REQUEST, 'POST', `/requests/${encodeURIComponent(id)}/cancel`, { token: user.token });
+}
+
+async function shelterRide(people, res) {
+  section('Shelter with a ride: bed first, then a linked ride there');
+  const { org, vol, user } = people;
+  const before = (await call(RESOURCE, 'GET', `/resources/${encodeURIComponent(res.shelterId)}`, { token: org.token })).data;
+  const booked = await newRequest(user, { type: 'SHELTER', quantityRequired: 2, measuringMetric: 'beds', needsRide: true, place: 'My street' });
+  const id = booked.data?.request_id;
+  const held = await waitStatus(user, id, ['MATCHED']);
+  check('bed held', held.data?.status === 'MATCHED');
+  const linked = await waitFor(async () => {
+    const b = await getRequest(user, id);
+    return b.data?.ride_request_id ? b : null;
+  }, { timeoutMs: 15000 });
+  const rideId = linked?.data?.ride_request_id;
+  check('a linked ride is created', Boolean(rideId));
+  const ride = rideId ? await getRequest(user, rideId) : null;
+  check('the ride goes from the guest to the shelter, one seat per bed',
+    ride?.data?.type === 'TRANSPORT' && ride.data.booking_request_id === id && ride.data.quantityRequired === 2
+      && ride.data.destination?.lat === before?.location?.lat && ride.data.destination?.lng === before?.location?.lng,
+    JSON.stringify(ride?.data?.destination));
+  const driven = rideId ? await waitStatus(user, rideId, ['MATCHED'], 25000) : null;
+  check('a driver is matched for the ride', driven?.data?.status === 'MATCHED' && driven.data.assigned_volunteer_id === vol.id,
+    `status ${driven?.data?.status}`);
+
+  await call(REQUEST, 'POST', `/requests/${encodeURIComponent(id)}/cancel`, { token: user.token });
+  const rideAfter = rideId ? await waitStatus(user, rideId, ['CANCELLED'], 10000) : null;
+  check('cancelling the booking cancels the ride', rideAfter?.data?.status === 'CANCELLED', `status ${rideAfter?.data?.status}`);
+  const after = (await call(RESOURCE, 'GET', `/resources/${encodeURIComponent(res.shelterId)}`, { token: org.token })).data;
+  check('the beds are back', after?.quantityAvailable === before?.quantityAvailable, `${before?.quantityAvailable} → ${after?.quantityAvailable}`);
+}
+
+async function removeResources(people) {
+  section('Removing resources');
+  const { org, user } = people;
+  const add = (body) => call(RESOURCE, 'POST', '/resources', { token: org.token, body: { is_mobile: false, ...near(0.009, 0.002), ...body } });
+  const spare = await add({ type: 'FOOD', totalQuantity: 40, measuringMetric: 'kg' });
+  const used = await add({ type: 'FOOD', totalQuantity: 40, measuringMetric: 'kg' });
+  const asked = await newRequest(user, { type: 'FOOD', quantityRequired: 5, measuringMetric: 'kg' });
+  await waitStatus(user, asked.data?.request_id, ['MATCHED'], 25000);
+  const reserved = (await call(RESOURCE, 'GET', '/resources', { token: org.token })).data?.resources
+    ?.find((r) => [spare.data?.resource_id, used.data?.resource_id].includes(r.resource_id) && Object.keys(r.reservations ?? {}).length);
+  const idle = reserved?.resource_id === spare.data?.resource_id ? used.data?.resource_id : spare.data?.resource_id;
+
+  const refused = reserved ? await call(RESOURCE, 'DELETE', `/resources/${encodeURIComponent(reserved.resource_id)}`, { token: org.token }) : null;
+  check('stock promised to a request cannot be removed (409)', refused?.status === 409, `status ${refused?.status}`);
+  const removed = await call(RESOURCE, 'DELETE', `/resources/${encodeURIComponent(idle)}`, { token: org.token });
+  const list = (await call(RESOURCE, 'GET', '/resources', { token: org.token })).data?.resources ?? [];
+  check('unused stock is removed and gone from the inventory', removed.status === 204 && !list.some((r) => r.resource_id === idle));
+  await call(REQUEST, 'POST', `/requests/${encodeURIComponent(asked.data?.request_id)}/cancel`, { token: user.token });
 }
 
 async function forgotPassword(user) {
@@ -412,6 +520,9 @@ async function main() {
   await shelterFlow(people, streams, res);
   await cancelAndReject(people, res);
   await transportFlow(people);
+  await supplyWatch(people);
+  await shelterRide(people, res);
+  await removeResources(people);
   await forgotPassword(people.user);
   ws.close();
   Object.values(streams).forEach((s) => s.close());

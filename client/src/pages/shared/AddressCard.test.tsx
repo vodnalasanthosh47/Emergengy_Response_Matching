@@ -11,7 +11,7 @@ describe('AddressCard', () => {
     const user = userEvent.setup();
     vi.spyOn(geocodingApi, 'reverse').mockResolvedValue(null);
     vi.spyOn(geocodingApi, 'search').mockResolvedValue([
-      { geometry: { coordinates: [77.6245, 12.9352] }, properties: { name: 'Koramangala', city: 'Bengaluru' } },
+      { lat: 12.9352, lng: 77.6245, name: 'Koramangala', detail: 'Bengaluru' },
     ]);
     const save = vi.fn().mockResolvedValue(true);
     render(<AddressCard address={{ lat: 12.84, lng: 77.66 }} save={save} saving={false} error={null} />);

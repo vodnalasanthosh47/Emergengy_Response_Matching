@@ -4,19 +4,30 @@ import org.springframework.http.HttpStatus;
 
 /**
  * An error that already knows its HTTP status. Services throw it; GlobalExceptionHandler turns it
- * into {"error": message} with that status. The factory methods follow the error table (C10).
+ * into the standard error body (PublicError) with that status. The factory methods follow the error table (C10).
  */
 public class ApiException extends RuntimeException {
 
     private final HttpStatus status;
+    private final String publicMessage;
 
     public ApiException(HttpStatus status, String message) {
-        super(message);
+        this(status, message, message);
+    }
+
+    /** detail goes to the logs only; publicMessage (null: a generic one) is what the client sees. */
+    protected ApiException(HttpStatus status, String publicMessage, String detail) {
+        super(detail);
         this.status = status;
+        this.publicMessage = publicMessage;
     }
 
     public HttpStatus getStatus() {
         return status;
+    }
+
+    public String getPublicMessage() {
+        return publicMessage;
     }
 
     public static ApiException badRequest(String message) {

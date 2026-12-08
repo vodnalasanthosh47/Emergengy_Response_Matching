@@ -66,7 +66,7 @@ This document outlines the core functional requirements (FRs) for the distribute
 *   **Steps involved:**
     1. Consume message from queue.
     2. Read the Request. If `status` is anything other than `PENDING` or `MATCHING`, ack and drop (duplicate or stale delivery). If `status="MATCHING"`, a previous attempt crashed mid-way: resume from step 7 using the recorded plan.
-    3. *Search radius:* The ring size `k` widens with `matchAttempts`. Attempts 0–2 use ring 1 (3×3 cells, ≈15 km block); attempts 3–5 use ring 2 (5×5, ≈25 km); attempts 6+ use ring 3 (7×7, ≈35 km).
+    3. *Search radius:* Every attempt widens the ring size `k` from 1 (3×3 cells, ≈15 km block) up to `MAX_SEARCH_RING` (default 4: 9×9 cells, ≈45 km), one ring at a time, and stops at the first ring that yields a complete plan. Nearby help is always preferred, and help further away is found in the same attempt rather than minutes later.
        *Sub-function (resources, `DELIVERY`/`DIRECT`):* Query Coordinator (`POST /internal/query`, FR15) for resources with `indexes.type=request.type`, `indexes.status="AVAILABLE"`, `indexes.geoCell $in` ring `k` around the request. Mobile resources are additionally searched over ring `k+1`. Rank by haversine distance.
         * `DELIVERY`: greedily pick the nearest resources (at most 3) until `quantityRequired` is covered.
         * `DIRECT`: pick the nearest single resource with `quantityAvailable ≥ quantityRequired` (a family is not split across shelters).
@@ -128,10 +128,11 @@ This document outlines the core functional requirements (FRs) for the distribute
         4. Update the Resource: remove `reservations[request_id]` (also on a retried call). The quantity was already deducted from `quantityAvailable` at match time (FR05), so it is not deducted again.
         5. *Sub-function:* Notify the user that the volunteer is en route.
 *   **FR08b: Start Trip (`SERVICE`, Volunteer)**
-    *   **Input:** `request_id`.
+    *   **Input:** `request_id`, `pickup_otp` (read out by the passenger: no organisation is present to confirm the handover, so the passenger's code proves the driver actually picked them up).
     *   **Steps involved:**
-        1. Validate that the request is `ACCEPTED` and the caller is the assigned volunteer.
-        2. Set `status="IN_TRANSIT"`, `inTransitAt`, and notify the user.
+        1. Validate that the request is `ACCEPTED` and the caller is the assigned volunteer (`IN_TRANSIT` already: a retry, return it).
+        2. Validate `pickup_otp` (subject to the OTP lock, like every code).
+        3. Set `status="IN_TRANSIT"`, `inTransitAt`, and notify the user.
 
 ## FR09: Live Location Tracking (System - Notification Service)
 *   **Input:** WebSocket JSON frames `(request_id?, current_lat, current_lng)` from the Volunteer App: rapid frames while on a task, and one frame every 60 s while on duty and idle (`request_id` empty).
@@ -227,7 +228,7 @@ This document outlines the core functional requirements (FRs) for the distribute
 *   **Steps involved:**
     1. Read the Request via the Coordinator (single-shard lookup).
     2. Authorise the caller: the requesting user, the assigned volunteer, or an organisation owning one of the allocated resources. Anyone else gets `403`.
-    3. Return the request without OTPs, except: the user sees `delivery_otp`, and the assigned volunteer sees `pickup_otp`.
+    3. Return the request without OTPs, except: the user sees `delivery_otp` (and, for `SERVICE`, `pickup_otp`), and for `DELIVERY` the assigned volunteer sees `pickup_otp`.
        Every view also carries the assigned volunteer's `{name, contact}`; the assigned volunteer's view adds `pickups` (each allocation with the resource's location and the organisation's name and contact), so the apps never read other records.
     4. For the volunteer task list, read the volunteer's `active_request_ids` and return the view of each request.
     5. For the user's own requests, query every shard on `indexes.user_id` (requests are spread by ID hash), returned with `partial` / `truncated` flags like any scatter-gather query.

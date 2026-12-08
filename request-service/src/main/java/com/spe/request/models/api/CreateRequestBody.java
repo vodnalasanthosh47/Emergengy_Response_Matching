@@ -11,12 +11,19 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 import java.util.Map;
 
-/** POST /requests. destination is required for TRANSPORT and ignored otherwise. */
+/**
+ * POST /requests. destination is required for TRANSPORT and ignored otherwise; item (a medicine's
+ * catalogue id) is required for MEDICINE and not allowed otherwise; needsRide (SHELTER only) asks for a
+ * ride to the shelter once a bed is held.
+ */
 public record CreateRequestBody(
         @NotBlank String type,
         @NotNull @Positive Double quantityRequired,
         @NotBlank String measuringMetric,
         @NotNull @DecimalMin("-90") @DecimalMax("90") Double lat,
         @NotNull @DecimalMin("-180") @DecimalMax("180") Double lng,
+        String place,
         @Size(max = 20) List<Map<String, Object>> details,
-        @Valid Point destination) {}
+        @Valid Point destination,
+        Boolean needsRide,
+        String item) {}

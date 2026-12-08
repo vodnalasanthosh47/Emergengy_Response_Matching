@@ -34,12 +34,13 @@ public class SecurityConfig {
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/actuator/health/**", "/actuator/health", "/actuator/prometheus").permitAll()
                         .requestMatchers(HttpMethod.POST, "/requests", "/requests/*/cancel", "/requests/*/retry").hasRole(AuthUser.USER)
+                        .requestMatchers(HttpMethod.POST, "/requests/*/checkout").hasAnyRole(AuthUser.USER, AuthUser.ORGANISATION)
                         .requestMatchers(HttpMethod.GET, "/requests").hasRole(AuthUser.USER)
                         .requestMatchers(HttpMethod.POST, "/requests/*/respond", "/requests/*/start", "/requests/*/deliver")
                                 .hasRole(AuthUser.VOLUNTEER)
                         .requestMatchers(HttpMethod.GET, "/tasks", "/tasks/history").hasRole(AuthUser.VOLUNTEER)
                         .requestMatchers(HttpMethod.POST, "/requests/*/pickup", "/requests/*/checkin").hasRole(AuthUser.ORGANISATION)
-                        .requestMatchers(HttpMethod.GET, "/handovers", "/handovers/history").hasRole(AuthUser.ORGANISATION)
+                        .requestMatchers(HttpMethod.GET, "/handovers", "/handovers/history", "/handovers/guests").hasRole(AuthUser.ORGANISATION)
                         .anyRequest().authenticated()) // GET /requests/{id}: any party involved (checked in the service)
                 .oauth2ResourceServer(o -> o
                         .jwt(j -> j.jwtAuthenticationConverter(roleConverter()))

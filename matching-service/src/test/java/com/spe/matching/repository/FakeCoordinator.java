@@ -111,13 +111,17 @@ public class FakeCoordinator implements AutoCloseable {
         reply(ex, 200, render(key));
     }
 
-    /** Equality and $in / $gt / $gte on "indexes.<field>", and updatedAt {$lt}, like a real storage node. */
+    /** Equality and $in / $gt / $gte on "indexes.<field>", and updatedAt {$lt, $gt}, like a real storage node. */
     @SuppressWarnings("unchecked")
     private boolean matches(String key, Map<String, Object> filter) {
         Doc doc = docs.get(key);
         Map<String, Object> idx = doc.indexes() == null ? Map.of() : doc.indexes();
         Object lt = filter.get("updatedAt") instanceof Map<?, ?> m ? m.get("$lt") : null;
         if (lt != null && !doc.updatedAt().isBefore(Instant.parse((String) lt))) {
+            return false;
+        }
+        Object gt = filter.get("updatedAt") instanceof Map<?, ?> m ? m.get("$gt") : null;
+        if (gt != null && !doc.updatedAt().isAfter(Instant.parse((String) gt))) {
             return false;
         }
         for (Map.Entry<String, Object> f : filter.entrySet()) {

@@ -1,35 +1,34 @@
 package com.spe.matching.services.domain;
 
 import com.spe.matching.messaging.Queues;
+import java.time.Duration;
 
 /**
- * C7 MATCH_SCHEDULE: the more often a request has failed to match, the wider the search and the
- * longer the wait before the next try.
+ * C7 MATCH_SCHEDULE: how long an unmatched request waits before the next try. Every try searches
+ * outward ring by ring up to the widest area at once (MatchPlanner), so waiting is only for new
+ * stock or volunteers to appear; the wait grows the longer nothing turns up.
  *
  * <pre>
- * attempts 0–2: ring 1 (3×3 cells ≈ 15 km), retry after 30 s
- * attempts 3–5: ring 2 (5×5 cells ≈ 25 km), retry after 2 min
- * attempts 6+ : ring 3 (7×7 cells ≈ 35 km), retry after 5 min
+ * attempts 0–2: retry after 30 s
+ * attempts 3–5: retry after 2 min
+ * attempts 6+ : retry after 5 min
  * </pre>
  *
- * @param ring       how many cells out from the centre to search
+ * New supply nearby cuts the wait short (SupplyWatch).
+ *
  * @param retryQueue the delay queue an unmatched request waits in
+ * @param delay      that queue's message TTL (deploy/rabbitmq/definitions.json)
  */
-public record MatchSchedule(int ring, String retryQueue) {
+public record MatchSchedule(String retryQueue, Duration delay) {
 
-    private static final MatchSchedule NEAR = new MatchSchedule(1, Queues.RETRY_30S);
-    private static final MatchSchedule WIDER = new MatchSchedule(2, Queues.RETRY_2M);
-    private static final MatchSchedule WIDEST = new MatchSchedule(3, Queues.RETRY_5M);
+    private static final MatchSchedule SOON = new MatchSchedule(Queues.RETRY_30S, Duration.ofSeconds(30));
+    private static final MatchSchedule LATER = new MatchSchedule(Queues.RETRY_2M, Duration.ofMinutes(2));
+    private static final MatchSchedule SLOWLY = new MatchSchedule(Queues.RETRY_5M, Duration.ofMinutes(5));
 
     public static MatchSchedule forAttempts(int attempts) {
         if (attempts <= 2) {
-            return NEAR;
+            return SOON;
         }
-        return attempts <= 5 ? WIDER : WIDEST;
-    }
-
-    /** Roughly how far the search reaches, for the user's "search widened" message. */
-    public int approxKm() {
-        return 5 * (2 * ring + 1);
+        return attempts <= 5 ? LATER : SLOWLY;
     }
 }

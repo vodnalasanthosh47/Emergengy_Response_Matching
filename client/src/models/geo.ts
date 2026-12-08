@@ -1,7 +1,13 @@
-/** A point on the map. */
+/** A point on the map, with the name the person chose for it when known. */
 export interface GeoPoint {
   lat: number;
   lng: number;
+  place?: string | null;
+}
+
+/** A point from the API, keeping its chosen name. */
+export function pointFrom(dto: { lat: number; lng: number; place?: string | null }): GeoPoint {
+  return { lat: dto.lat, lng: dto.lng, place: dto.place ?? null };
 }
 
 const EARTH_RADIUS_KM = 6371;
@@ -17,8 +23,4 @@ export function distanceKm(a: GeoPoint, b: GeoPoint): number {
 
 export function formatDistance(km: number): string {
   return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`;
-}
-
-export function formatPoint(p: GeoPoint): string {
-  return `${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}`;
 }

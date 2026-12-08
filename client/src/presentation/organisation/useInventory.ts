@@ -6,7 +6,7 @@ import { useAction } from '../useAction';
 import { useLiveRefresh } from '../LiveUpdates';
 import { useLoader } from '../useLoader';
 
-/** The organisation's stock, filtered by type and status, with activate/deactivate. */
+/** The organisation's stock, filtered by type and status, with activate/deactivate and remove. */
 export function useInventory() {
   const [type, setType] = useState<RequestType | ''>('');
   const [status, setStatus] = useState<ResourceStatus | ''>('');
@@ -22,5 +22,10 @@ export function useInventory() {
     await loaded.reload();
   });
 
-  return { ...loaded, type, setType, status, setStatus, setActive };
+  const remove = useAction(async (id: string) => {
+    await resourcesApi.remove(id);
+    await loaded.reload();
+  });
+
+  return { ...loaded, type, setType, status, setStatus, setActive, remove };
 }

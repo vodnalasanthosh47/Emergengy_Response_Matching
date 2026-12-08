@@ -3,6 +3,7 @@ import { Button } from '../../components/Button';
 import { ChoiceChips } from '../../components/ChoiceChips';
 import { Dialog } from '../../components/Dialog';
 import { LocationSearchField } from '../../components/LocationSearchField';
+import { MedicinePicker } from '../../components/MedicinePicker';
 import { PlaceName } from '../../components/PlaceName';
 import { SelectField } from '../../components/SelectField';
 import { TextField } from '../../components/TextField';
@@ -35,6 +36,9 @@ export function AddResourceDialog({ open, onClose, onAdded }: { open: boolean; o
           onChange={vm.setType}
           options={STOCK_TYPE_LIST.map((t) => ({ value: t, label: REQUEST_TYPES[t].label, icon: <TypeIcon type={t} /> }))}
         />
+        {vm.type === 'MEDICINE' && (
+          <MedicinePicker label="Which medicine or supply?" value={vm.medicine} onChange={vm.setMedicine} error={vm.errors.medicine} />
+        )}
         <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-3">
           <TextField label={vm.type === 'SHELTER' ? 'Beds' : 'Quantity'} type="number" inputMode="decimal" min={0} value={vm.amount} onChange={(e) => vm.setAmount(e.target.value)} error={vm.errors.amount} />
           <SelectField label="Unit" value={vm.unit} onChange={(e) => vm.setUnit(e.target.value)} options={info.units.map((u) => ({ value: u, label: u }))} />

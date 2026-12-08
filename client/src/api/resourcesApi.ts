@@ -11,6 +11,9 @@ export const resourcesApi = {
   setActive: (id: string, active: boolean) =>
     http.put<ResourceDto>(`/resources/${encodeURIComponent(id)}`, { active }),
 
+  /** Takes it out of the inventory for good; refused while stock is reserved or guests are in. */
+  remove: (id: string) => http.delete<void>(`/resources/${encodeURIComponent(id)}`),
+
   move: (id: string, lat: number, lng: number) =>
     http.put<ResourceDto>(`/resources/${encodeURIComponent(id)}`, { lat, lng }),
 };

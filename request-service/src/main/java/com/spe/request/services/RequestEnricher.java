@@ -40,6 +40,19 @@ public class RequestEnricher {
         }
     }
 
+    /** A shelter booking's shelter: {resource_id, location}, or null if the shelter is gone. */
+    public Map<String, Object> shelter(EmergencyRequest r) {
+        String id = r.getAllocations().getFirst().getResourceId();
+        try {
+            Map<String, Object> s = new LinkedHashMap<>();
+            s.put("resource_id", id);
+            s.put("location", storage.get(id, Resource.class).value().getLocation());
+            return s;
+        } catch (NotFoundException e) {
+            return null;
+        }
+    }
+
     /** One entry per allocation: {resource_id, quantity, pickedUpAt, location, organisation {name, contact}}. */
     @SuppressWarnings("unchecked")
     public List<Map<String, Object>> pickups(EmergencyRequest r) {
@@ -51,7 +64,7 @@ public class RequestEnricher {
             p.put("pickedUpAt", a.getPickedUpAt());
             try {
                 Resource res = storage.get(a.getResourceId(), Resource.class).value();
-                p.put("location", res.getExtra().get("location"));
+                p.put("location", res.getLocation());
                 Map<String, Object> org = storage.get(res.getProviderOrgId(), Map.class).value();
                 p.put("organisation", contact((String) org.get("name"), (String) org.get("contact")));
             } catch (NotFoundException e) {

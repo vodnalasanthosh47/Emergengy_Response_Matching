@@ -1,5 +1,6 @@
 package com.spe.request.controllers;
 
+import com.spe.request.models.api.GuestList;
 import com.spe.request.models.api.HandoverList;
 import com.spe.request.models.api.PastHandoverList;
 import com.spe.request.security.AuthUser;
@@ -23,6 +24,12 @@ public class OrganisationController {
     @GetMapping("/handovers")
     public HandoverList handovers(@AuthenticationPrincipal Jwt jwt) {
         return handovers.list(AuthUser.from(jwt));
+    }
+
+    /** Guests checked in at the caller's shelters right now. */
+    @GetMapping("/handovers/guests")
+    public GuestList guests(@AuthenticationPrincipal Jwt jwt) {
+        return handovers.guests(AuthUser.from(jwt));
     }
 
     /** Handovers already done at the caller's resources, newest first. */

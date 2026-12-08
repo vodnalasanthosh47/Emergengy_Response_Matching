@@ -26,6 +26,8 @@ public class Resource extends StoredValue {
     private String providerOrgId;
 
     private RequestType type;
+    private String item;     // MEDICINE only: the catalogue id matching filters on
+    private String itemName; // MEDICINE only: what people read, e.g. "Paracetamol 500 mg tablet"
 
     @JsonProperty("is_mobile")
     private boolean mobile;
@@ -34,7 +36,9 @@ public class Resource extends StoredValue {
     private double totalQuantity;
     private double quantityAvailable;
     private Map<String, Double> reservations = new LinkedHashMap<>(); // request_id → quantity
+    private Map<String, Double> occupants = new LinkedHashMap<>();    // shelters: request_id → beds, guests checked in
     private String measuringMetric;
     private ResourceStatus status;
     private Instant createdAt;
+    private Instant removedAt; // taken out of the inventory; kept for the handover history
 }

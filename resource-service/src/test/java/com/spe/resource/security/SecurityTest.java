@@ -84,11 +84,11 @@ class SecurityTest {
     void missingOrBadTokenIs401Json() throws Exception {
         mvc.perform(get("/test/whoami"))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.error").value("authentication required"))
+                .andExpect(jsonPath("$.error").value("Authentication required."))
                 .andExpect(header().exists("X-Request-Id"));
         getWith("/test/whoami", "not.a.jwt")
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.error").value("invalid or expired token"));
+                .andExpect(jsonPath("$.error").value("Invalid or expired token."));
     }
 
     @Test
@@ -117,7 +117,7 @@ class SecurityTest {
     void organisationOnlyRoutes() throws Exception {
         getWith("/resources/__probe", tokens.issue("volunteer:ab12cd34:v1", "volunteer", 1))
                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.error").value("not allowed for your role"));
+                .andExpect(jsonPath("$.error").value("Not allowed for your role."));
         getWith("/resources/__probe", tokens.issue(ORG, "organisation", 1)).andExpect(status().isOk());
     }
 
@@ -127,7 +127,7 @@ class SecurityTest {
         when(versions.current(ORG)).thenReturn(2L);
         getWith("/test/whoami", tokens.issue(ORG, "organisation", 1))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.error").value("token revoked"));
+                .andExpect(jsonPath("$.error").value("Token revoked."));
         getWith("/test/whoami", tokens.issue(ORG, "organisation", 2)).andExpect(status().isOk());
     }
 
@@ -136,7 +136,7 @@ class SecurityTest {
         doThrow(new NotFoundException("gone")).when(versions).current(anyString());
         getWith("/test/whoami", tokens.issue(ORG, "organisation", 1))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.error").value("account no longer exists"));
+                .andExpect(jsonPath("$.error").value("Account no longer exists."));
 
         // doThrow, not when(): when() would call the mock, which already throws
         doThrow(new UnavailableException("storage unavailable")).when(versions).current(anyString());

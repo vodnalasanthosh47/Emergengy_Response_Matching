@@ -15,12 +15,14 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.springframework.stereotype.Service;
 
 /**
  * An attempt found nothing, or lost a race for the stock (M8). Gives back anything reserved,
- * counts the attempt, and either schedules the next one through a delay queue (searching wider
- * as attempts grow) or, after MATCH_WINDOW of searching, gives up with UNFULFILLED.
+ * counts the attempt, and either schedules the next one through a delay queue (waiting longer as
+ * attempts grow, never more than one message in flight) or, after MATCH_WINDOW of searching,
+ * gives up with UNFULFILLED.
  */
 @Service
 public class NoMatchService {
@@ -57,6 +59,7 @@ public class NoMatchService {
         reservations.releaseAll(req);
 
         Instant now = Times.now(clock);
+        AtomicBoolean scheduleRetry = new AtomicBoolean();
         Updated<EmergencyRequest> done = storage.update(requestId, EmergencyRequest.class, r -> {
             if (r.getStatus() != expected) {
                 return Optional.empty();
@@ -71,6 +74,13 @@ public class NoMatchService {
             }
             boolean windowOver = !now.isBefore(r.getMatchingSince().plus(matchWindow));
             r.setStatus(windowOver ? RequestStatus.UNFULFILLED : RequestStatus.PENDING);
+            // An early try (new supply) while a retry message is still on its way: that message is
+            // the next try, so no second one is sent. Otherwise messages would multiply.
+            boolean retryInFlight = r.getRetryDueAt() != null && r.getRetryDueAt().isAfter(now);
+            scheduleRetry.set(!windowOver && !retryInFlight);
+            if (scheduleRetry.get()) {
+                r.setRetryDueAt(now.plus(MatchSchedule.forAttempts(r.getMatchAttempts()).delay()));
+            }
             return Optional.of(r);
         });
         if (!done.changed()) {
@@ -84,7 +94,9 @@ public class NoMatchService {
             return;
         }
         metrics.noMatch(r);
-        scheduleRetry(r);
+        if (scheduleRetry.get()) {
+            scheduleRetry(r);
+        }
     }
 
     /**
@@ -96,10 +108,5 @@ public class NoMatchService {
         MatchSchedule now = MatchSchedule.forAttempts(r.getMatchAttempts());
         publisher.publish(Queues.DEFAULT_EXCHANGE, now.retryQueue(), Map.of(
                 "request_id", r.getRequestId(), "type", r.getType(), "geoCell", r.getLocation().geoCell()));
-
-        if (now.ring() > MatchSchedule.forAttempts(r.getMatchAttempts() - 1).ring()) {
-            events.notify(EventService.USER, r.getUserId(), "SEARCH_WIDENED",
-                    Map.of("request_id", r.getRequestId(), "approxKm", now.approxKm()));
-        }
     }
 }

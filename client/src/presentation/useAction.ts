@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { errorMessage } from '../api/http';
 
 export interface Action<A extends unknown[]> {
   run: (...args: A) => Promise<boolean>;
@@ -19,7 +20,7 @@ export function useAction<A extends unknown[]>(fn: (...args: A) => Promise<unkno
       await fn(...args);
       return true;
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorMessage(e));
       return false;
     } finally {
       setPending(false);

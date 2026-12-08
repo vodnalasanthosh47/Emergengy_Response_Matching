@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { routes } from './router';
 
-const API_PREFIXES = ['/auth/', '/me', '/resources', '/requests', '/tasks', '/handovers', '/events', '/tracking'];
+const API_PREFIXES = ['/auth/', '/me', '/resources', '/catalogue', '/requests', '/tasks', '/handovers', '/events', '/tracking'];
 
 type Route = { path?: string; children?: Route[] };
 const paths = (rs: Route[]): string[] => rs.flatMap((r) => [...(r.path ? [r.path] : []), ...paths(r.children ?? [])]);

@@ -39,7 +39,12 @@ app:
     match-window: ${MATCH_WINDOW:2h}
     location-stale: ${LOCATION_STALE:15m}
     max-allocations: ${MAX_ALLOCATIONS:3}
+    max-search-ring: ${MAX_SEARCH_RING:4}   # each try widens 1..4 cells out (≈15 to ≈45 km)
     otp-length: ${OTP_LENGTH:6}
+    supply-watch:                        # new stock or volunteers: retry waiting requests nearby at once
+      enabled: ${SUPPLY_WATCH_ENABLED:true}
+      interval: ${SUPPLY_WATCH_INTERVAL:5s}
+      cooldown: ${SUPPLY_WATCH_COOLDOWN:15s}
 
 # Kubernetes probes: /actuator/health/liveness and /actuator/health/readiness.
 # Readiness includes RabbitMQ: a worker with no broker has nothing to do.

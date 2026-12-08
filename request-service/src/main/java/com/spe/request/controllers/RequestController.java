@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** A user's requests: create, list, view, cancel, retry. (View is open to every party involved.) */
+/** A user's requests: create, list, view, cancel, retry, leave a shelter. (View is open to every party involved.) */
 @RestController
 @RequestMapping("/requests")
 public class RequestController {
@@ -56,6 +56,12 @@ public class RequestController {
     @PostMapping("/{id}/cancel")
     public StatusResponse cancel(@AuthenticationPrincipal Jwt jwt, @PathVariable String id) {
         return userActions.cancel(AuthUser.from(jwt), id);
+    }
+
+    /** A shelter guest leaves and gives the beds back. */
+    @PostMapping("/{id}/checkout")
+    public StatusResponse checkout(@AuthenticationPrincipal Jwt jwt, @PathVariable String id) {
+        return userActions.checkout(AuthUser.from(jwt), id);
     }
 
     @PostMapping("/{id}/retry")

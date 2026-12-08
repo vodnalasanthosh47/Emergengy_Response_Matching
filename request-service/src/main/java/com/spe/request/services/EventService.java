@@ -88,6 +88,13 @@ public class EventService {
         notify(AuthUser.USER, req.getUserId(), event, id);
     }
 
+    /** Every organisation whose stock the request used (for a shelter booking: the shelter). */
+    public void notifyOrganisations(EmergencyRequest req, String event) {
+        for (String org : organisationsOf(req)) {
+            notify(AuthUser.ORGANISATION, org, event, req.getRequestId());
+        }
+    }
+
     private Set<String> organisationsOf(EmergencyRequest req) {
         Set<String> orgs = new LinkedHashSet<>();
         for (Allocation a : req.getAllocations()) {

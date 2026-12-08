@@ -1,6 +1,7 @@
 package com.spe.request.controllers;
 
 import com.spe.request.models.api.DeliveryOtpBody;
+import com.spe.request.models.api.StartTripBody;
 import com.spe.request.models.api.RespondBody;
 import com.spe.request.models.api.StatusResponse;
 import com.spe.request.security.AuthUser;
@@ -47,8 +48,8 @@ public class TaskController {
     }
 
     @PostMapping("/requests/{id}/start")
-    public StatusResponse start(@AuthenticationPrincipal Jwt jwt, @PathVariable String id) {
-        return tasks.start(AuthUser.from(jwt), id);
+    public StatusResponse start(@AuthenticationPrincipal Jwt jwt, @PathVariable String id, @Valid @RequestBody StartTripBody body) {
+        return tasks.start(AuthUser.from(jwt), id, body.pickupOtp());
     }
 
     @PostMapping("/requests/{id}/deliver")

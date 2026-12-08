@@ -57,7 +57,7 @@ class DeliveryFlowTest extends EndToEndTest {
         assertThat(BROKER.notified("PICKUP_CONFIRMED")).hasSize(2);
         assertThat(BROKER.notified("EN_ROUTE")).containsExactly("notify.user." + user.id());
 
-        deliver("000000").andExpect(status().isBadRequest()).andExpect(jsonPath("$.error").value("invalid OTP"));
+        deliver("000000").andExpect(status().isBadRequest()).andExpect(jsonPath("$.error").value("Invalid OTP."));
         deliver(deliveryOtp()).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("COMPLETED"));
 
         assertThat(stored(id)).containsEntry("status", "COMPLETED").containsEntry("releasePending", false)

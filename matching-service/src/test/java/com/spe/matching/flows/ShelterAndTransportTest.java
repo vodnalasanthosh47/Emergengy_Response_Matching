@@ -51,12 +51,14 @@ class ShelterAndTransportTest extends MatchingFlowTest {
         matching.process(req);
 
         assertThat(world.value(req)).containsEntry("status", "MATCHED").containsEntry("assigned_volunteer_id", chitra)
-                .containsEntry("volunteerLoad", 40.0).containsEntry("allocations", List.of())
-                .containsEntry("pickup_otp", null);
+                .containsEntry("volunteerLoad", 40.0).containsEntry("allocations", List.of());
+        // the passenger's code for the driver at pickup; the driver is never sent it
+        assertThat((String) world.value(req).get("pickup_otp")).matches("\\d{6}");
         assertThat(world.value(chitra)).containsEntry("currentCapacity", 0.0).containsEntry("available_status", "OCCUPIED");
 
         assertThat(BROKER.notified("TASK_ASSIGNED")).containsExactly("volunteer." + chitra);
-        assertThat(BROKER.payloadOf("TASK_ASSIGNED")).containsEntry("seats", 3.0).containsKey("destination");
+        assertThat(BROKER.payloadOf("TASK_ASSIGNED")).containsEntry("seats", 3.0).containsKey("destination")
+                .doesNotContainKey("pickup_otp");
         assertThat(BROKER.notified("MATCHED")).containsExactly("user." + World.USER_ID);
     }
 

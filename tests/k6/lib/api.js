@@ -128,8 +128,9 @@ export const pickup = (token, id, resourceId, otp) =>
     { tags: { name: 'POST /requests/{id}/pickup' } });
 export const deliver = (token, id, otp) =>
   post(`${REQUEST_URL}/requests/${enc(id)}/deliver`, token, { delivery_otp: otp }, { tags: { name: 'POST /requests/{id}/deliver' } });
-export const startTrip = (token, id) =>
-  post(`${REQUEST_URL}/requests/${enc(id)}/start`, token, undefined, { tags: { name: 'POST /requests/{id}/start' } });
+/** pickupOtp: the code the passenger reads from their app (GET /requests/{id} as the user). */
+export const startTrip = (token, id, pickupOtp) =>
+  post(`${REQUEST_URL}/requests/${enc(id)}/start`, token, { pickup_otp: pickupOtp }, { tags: { name: 'POST /requests/{id}/start' } });
 export const checkin = (token, id, otp) =>
   post(`${REQUEST_URL}/requests/${enc(id)}/checkin`, token, { delivery_otp: otp }, { tags: { name: 'POST /requests/{id}/checkin' } });
 

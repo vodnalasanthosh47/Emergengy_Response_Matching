@@ -6,6 +6,7 @@ import com.spe.request.exceptions.NotFoundException;
 import com.spe.request.models.api.RequestList;
 import com.spe.request.models.records.Resource;
 import com.spe.request.models.records.Volunteer;
+import com.spe.request.models.enums.FulfilmentMode;
 import com.spe.request.models.requests.Allocation;
 import com.spe.request.models.requests.EmergencyRequest;
 import com.spe.request.models.storage.QueryResult;
@@ -94,10 +95,19 @@ public class RequestViewService {
         SECRET_FIELDS.forEach(view::remove);
         view.put("updatedAt", doc.updatedAt());
 
+        boolean ride = r.getMode() == FulfilmentMode.SERVICE;
         if (caller.id().equals(r.getUserId())) {
             view.put("delivery_otp", r.getDeliveryOtp());
+            if (ride) {
+                view.put("pickup_otp", r.getPickupOtp()); // a passenger gives it to the driver at pickup
+            }
+            if (r.getMode() == FulfilmentMode.DIRECT && !r.getAllocations().isEmpty()) {
+                view.put("shelter", enricher.shelter(r)); // where the bed is held
+            }
         } else if (r.assignedTo(caller.id())) {
-            view.put("pickup_otp", r.getPickupOtp());
+            if (!ride) {
+                view.put("pickup_otp", r.getPickupOtp()); // a volunteer shows it at each organisation
+            }
             view.put("pickups", enricher.pickups(r));
         } else if (!(AuthUser.ORGANISATION.equals(caller.role()) && ownsAnyResource(caller, r))) {
             throw ApiException.forbidden("not your request");

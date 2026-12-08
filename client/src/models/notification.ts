@@ -16,6 +16,8 @@ const MESSAGES: Record<string, string> = {
   TASK_WITHDRAWN: 'The volunteer dropped out, so the request is back in the search',
   OVERDUE: 'A delivery is running late',
   BOOKING_EXPIRED: 'A shelter booking expired',
+  GUEST_CHECKED_OUT: 'A guest checked out; their beds are free again',
+  CHECKED_OUT_BY_SHELTER: 'The shelter checked you out',
 };
 
 export interface AppNotification {

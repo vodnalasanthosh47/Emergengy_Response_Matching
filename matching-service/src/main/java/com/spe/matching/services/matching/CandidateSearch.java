@@ -12,7 +12,6 @@ import com.spe.matching.models.storage.QueryResult;
 import com.spe.matching.models.storage.Stored;
 import com.spe.matching.repository.StorageRepository;
 import com.spe.matching.services.domain.Geohash;
-import com.spe.matching.services.domain.MatchSchedule;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -24,8 +23,8 @@ import org.springframework.stereotype.Service;
 
 /**
  * Finds candidates in storage with the basic filters (M4, M6 queries): right type or role,
- * available, enough stock or capacity, inside the search area. The area is a ring of geo cells
- * that widens with the request's failed attempts (MatchSchedule).
+ * available, enough stock or capacity, inside the search area: the cells up to {@code ring} out
+ * from the centre (MatchPlanner widens it one ring at a time).
  */
 @Service
 public class CandidateSearch {
@@ -43,19 +42,21 @@ public class CandidateSearch {
         this.queryLimit = props.storage().queryLimit();
     }
 
-    /** M4: AVAILABLE resources of the request's type with stock left, around the request. */
-    public NearbyResources resources(EmergencyRequest req) {
-        int k = MatchSchedule.forAttempts(req.getMatchAttempts()).ring();
+    /** M4: AVAILABLE resources of the request's type (and medicine) with stock left, around the request. */
+    public NearbyResources resources(EmergencyRequest req, int k) {
         String cell = req.getLocation().geoCell();
         Set<String> inner = Geohash.ring(cell, k);
         Set<String> outer = new LinkedHashSet<>(Geohash.ring(cell, k + 1));
         outer.removeAll(inner);
 
-        Map<String, Object> base = Map.of(
+        Map<String, Object> base = new LinkedHashMap<>(Map.of(
                 "indexes.collection", "resource",
                 "indexes.type", req.getType().name(),
                 "indexes.status", ResourceStatus.AVAILABLE.name(),
-                "indexes.quantityAvailable", Map.of("$gt", 0));
+                "indexes.quantityAvailable", Map.of("$gt", 0)));
+        if (req.getItem() != null) {
+            base.put("indexes.item", req.getItem()); // a medicine: only stock of that exact medicine
+        }
         List<Stored<Resource>> near = query(with(base, "indexes.geoCell", Map.of("$in", inner)), Resource.class, req, "resource");
         List<Stored<Resource>> far = query(with(base, "indexes.geoCell", Map.of("$in", outer)), Resource.class, req, "resource");
         return new NearbyResources(near, far);
@@ -65,8 +66,7 @@ public class CandidateSearch {
      * M6: AVAILABLE volunteers around {@code anchor} who can carry {@code load} kg (a delivery) or
      * seat the party (a transport).
      */
-    public List<Stored<Volunteer>> volunteers(EmergencyRequest req, Location anchor, double load) {
-        int k = MatchSchedule.forAttempts(req.getMatchAttempts()).ring();
+    public List<Stored<Volunteer>> volunteers(EmergencyRequest req, Location anchor, double load, int k) {
         Map<String, Object> filter = new LinkedHashMap<>(Map.of(
                 "indexes.collection", "volunteer",
                 "indexes.status", VolunteerStatus.AVAILABLE.name(),

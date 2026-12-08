@@ -45,7 +45,7 @@ Read alongside `FUNCTIONAL_REQUIREMENTS.md` (the *what*), `SCHEMA.md` (record la
 | `TOMBSTONE_TTL` | 7 days | K10, D7 |
 | `CAS_RETRIES` | 5 | C4 |
 | `QUERY_LIMIT` | 200 (per shard) | M4, M6, Q14, R8 |
-| `MATCH_SCHEDULE` | search ring and retry delay by attempt (C7) | M4, M6, M8 |
+| `MATCH_SCHEDULE` | retry delay by attempt (C7); every attempt widens the ring 1 → `MAX_SEARCH_RING` | M4, M6, M8 |
 | `MATCH_WINDOW` | 2 h of searching before `UNFULFILLED` | M8 |
 | retry queue TTLs | `matching.retry.30s` / `.2m` / `.5m` | M8, M10 |
 | `MAX_MESSAGE_ERRORS` | 5 | M10 |

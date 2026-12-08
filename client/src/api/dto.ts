@@ -12,7 +12,8 @@ export type RequestStatusDto =
 export type ResourceStatusDto = 'AVAILABLE' | 'DEPLETED' | 'INACTIVE';
 export type VolunteerStatusDto = 'AVAILABLE' | 'OCCUPIED' | 'UNAVAILABLE';
 
-export interface LocationDto { lat: number; lng: number; geoCell?: string }
+/** place: the name the person chose for the point (e.g. "Malleshwaram, Bengaluru"), when there is one. */
+export interface LocationDto { lat: number; lng: number; geoCell?: string; place?: string | null }
 export interface ContactDto { name: string | null; contact: string | null }
 
 export interface AuthResponseDto { id: string; token: string }
@@ -25,6 +26,7 @@ export interface RegisterDto {
   password: string;
   lat: number;
   lng: number;
+  place?: string;
   totalCapacity?: number;
   transportSeats?: number;
 }
@@ -53,6 +55,7 @@ export interface UpdateProfileDto {
   contact?: string;
   lat?: number;
   lng?: number;
+  place?: string;
   totalCapacity?: number;
   transportSeats?: number;
   oldPassword?: string;
@@ -63,11 +66,14 @@ export interface ResourceDto {
   resource_id: string;
   provider_org_id: string;
   type: RequestTypeDto;
+  item?: string | null; // MEDICINE only: catalogue id
+  itemName?: string | null; // MEDICINE only: e.g. "Paracetamol 500 mg tablet"
   is_mobile: boolean;
   location: LocationDto;
   totalQuantity: number;
   quantityAvailable: number;
   reservations: Record<string, number>;
+  occupants?: Record<string, number>; // shelters: guests checked in, request_id → beds
   measuringMetric: string;
   status: ResourceStatusDto;
   createdAt: string;
@@ -78,8 +84,10 @@ export interface CreateResourceDto {
   is_mobile: boolean;
   lat: number;
   lng: number;
+  place?: string;
   totalQuantity: number;
   measuringMetric: string;
+  item?: string; // MEDICINE only
 }
 
 
@@ -96,11 +104,13 @@ export interface RequestDto {
   request_id: string;
   user_id: string;
   type: RequestTypeDto;
+  item?: string | null;
+  itemName?: string | null;
   mode: ModeDto;
   quantityRequired: number;
   measuringMetric: string;
   location: LocationDto;
-  destination?: { lat: number; lng: number } | null;
+  destination?: { lat: number; lng: number; place?: string | null } | null;
   details?: Record<string, unknown>[];
   status: RequestStatusDto;
   timeOfRequest: string;
@@ -109,6 +119,11 @@ export interface RequestDto {
   inTransitAt?: string | null;
   completedAt?: string | null;
   cancelledAt?: string | null;
+  checkedOutAt?: string | null; // shelters: when the guest left
+  needsRide?: boolean; // shelters: a ride there was asked for
+  ride_request_id?: string | null; // shelters: the ride made for this booking
+  booking_request_id?: string | null; // rides: the shelter booking this ride goes to
+  shelter?: { resource_id: string; location?: LocationDto | null } | null; // shelters: where the bed is held
   allocations: AllocationDto[];
   assigned_volunteer_id?: string | null;
   volunteerLoad?: number;
@@ -129,8 +144,11 @@ export interface CreateRequestDto {
   measuringMetric: string;
   lat: number;
   lng: number;
+  place?: string;
   details?: Record<string, unknown>[];
-  destination?: { lat: number; lng: number };
+  destination?: { lat: number; lng: number; place?: string };
+  item?: string; // MEDICINE only
+  needsRide?: boolean; // SHELTER only
 }
 
 export interface CreatedRequestDto { request_id: string; delivery_otp: string }
@@ -141,6 +159,7 @@ export interface HandoverDto {
   request_id: string;
   resource_id: string;
   type: RequestTypeDto;
+  itemName?: string | null;
   quantity: number;
   unit: string;
   status: RequestStatusDto;
@@ -157,12 +176,23 @@ export interface PastHandoverDto {
   request_id: string;
   resource_id: string;
   type: RequestTypeDto;
+  itemName?: string | null;
   quantity: number;
   unit: string;
   status: RequestStatusDto;
   volunteer: ContactDto | null;
   at: string;
 }
+
+export interface GuestDto {
+  request_id: string;
+  resource_id: string;
+  beds: number;
+  checkedInAt: string | null;
+  guest: ContactDto | null;
+}
+
+export interface GuestListDto { guests: GuestDto[]; partial: boolean }
 
 export interface PastHandoverListDto { handovers: PastHandoverDto[]; partial: boolean; truncated: boolean }
 
@@ -175,19 +205,39 @@ export interface EventDto {
   at: string;
 }
 
-/** A place from the Photon geocoder (OpenStreetMap data), as GeoJSON. */
-export interface PhotonFeatureDto {
-  geometry: { coordinates: [number, number] }; // [lng, lat]
-  properties: {
-    name?: string;
-    housenumber?: string;
-    street?: string;
-    locality?: string;
-    district?: string;
+/** A place from Nominatim (OpenStreetMap), with format=jsonv2&addressdetails=1. */
+export interface NominatimPlaceDto {
+  lat: string;
+  lon: string;
+  name?: string;
+  address?: {
+    house_number?: string;
+    road?: string;
+    neighbourhood?: string;
+    suburb?: string;
+    city_district?: string;
     city?: string;
+    town?: string;
+    village?: string;
     county?: string;
     state?: string;
-    country?: string;
-    postcode?: string;
   };
 }
+
+/** A place from Geoapify (OpenStreetMap data), with format=json. */
+export interface GeoapifyResultDto {
+  lat: number;
+  lon: number;
+  name?: string;
+  housenumber?: string;
+  street?: string;
+  suburb?: string;
+  district?: string;
+  city?: string;
+  county?: string;
+  state?: string;
+  address_line1?: string;
+}
+
+/** One entry of the fixed medicine list (GET /catalogue/medicines). */
+export interface MedicineDto { id: string; name: string; category: string }

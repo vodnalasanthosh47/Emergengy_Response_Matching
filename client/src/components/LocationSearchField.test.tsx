@@ -8,8 +8,8 @@ import { LocationSearchField } from './LocationSearchField';
 
 vi.mock('./MapView', () => ({ MapView: () => <div>map</div> }));
 
-const KORAMANGALA = { geometry: { coordinates: [77.6245, 12.9352] as [number, number] }, properties: { name: 'Koramangala', city: 'Bengaluru' } };
-const KR_PURAM = { geometry: { coordinates: [77.6974, 13.0075] as [number, number] }, properties: { name: 'KR Puram', city: 'Bengaluru' } };
+const KORAMANGALA = { lat: 12.9352, lng: 77.6245, name: 'Koramangala', detail: 'Bengaluru' };
+const KR_PURAM = { lat: 13.0075, lng: 77.6974, name: 'KR Puram', detail: 'Bengaluru' };
 
 /** The field inside a form that shows what it was given, like the real screens. */
 function Harness({ onChange }: { onChange?: (p: ChosenPlace | null) => void }) {
@@ -60,7 +60,7 @@ describe('LocationSearchField', () => {
       geolocation: { getCurrentPosition: (ok: PositionCallback) => ok({ coords: { latitude: 12.8436, longitude: 77.6634 } } as GeolocationPosition) },
     });
     vi.spyOn(geocodingApi, 'reverse').mockResolvedValue({
-      geometry: { coordinates: [77.6634, 12.8436] }, properties: { name: 'New Hostel', locality: 'Electronics City Phase 1' },
+      lat: 12.8436, lng: 77.6634, name: 'New Hostel', detail: 'Electronics City Phase 1',
     });
     render(<Harness />);
 
@@ -73,9 +73,7 @@ describe('LocationSearchField', () => {
 
   it('offers the account address as "Use my address"', async () => {
     const user = userEvent.setup();
-    vi.spyOn(geocodingApi, 'reverse').mockResolvedValue({
-      geometry: { coordinates: [77.6245, 12.9352] }, properties: { name: 'Koramangala', city: 'Bengaluru' },
-    });
+    vi.spyOn(geocodingApi, 'reverse').mockResolvedValue(KORAMANGALA);
     function WithAddress() {
       const [value, setValue] = useState<ChosenPlace | null>(null);
       return (

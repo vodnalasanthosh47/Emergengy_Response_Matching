@@ -16,6 +16,7 @@ Every record's storage key (`_id`) follows the format `{collection}:{routingToke
 - **ID-hashed collections:** requests are read by ID and arrive in bursts from one disaster area. Volunteers move and write a location snapshot every minute. Users are only ever read by ID. Hashing their IDs spreads that load evenly over the three shards, so a disaster in one region does not overload one shard. Proximity searches over these collections filter on `indexes.geoCell` and always reach all shards (FR15).
 
 - **`homeCell`** *(resources and organisations only)*: Geohash (precision 5, ≈ 4.9 km × 4.9 km) of the entity's location **at creation time**. It is embedded in the key and is **immutable**.
+- **`place`** *(optional, in any `location` or `destination`)*: the name the person chose for the point (e.g. `"Malleshwaram, Bengaluru"`, at most 200 characters), so screens show a name without a geocoder lookup. Left out when no real name was chosen.
 - **`geoCell`** *(every geo entity)*: Geohash (precision 5) of the entity's **current** location. It is a searchable attribute only and may change freely (e.g. a volunteer moving, an organisation updating its base) without moving the record between shards.
 
 Keys never change, whichever scheme is used, so references between records (`assigned_volunteer_id`, `active_request_ids`, etc.) stay valid forever.
@@ -34,8 +35,8 @@ Keys never change, whichever scheme is used, so references between records (`ass
 
 | Collection | Index fields |
 |---|---|
-| `request` | `collection`, `geoCell`, `type`, `status`, `releasePending` (boolean), `user_id` |
-| `resource` | `collection`, `homeCell`, `geoCell`, `type`, `status`, `quantityAvailable` (number), `provider_org_id` |
+| `request` | `collection`, `geoCell`, `type`, `item` (medicines only), `status`, `releasePending` (boolean), `checkoutPending` (boolean), `user_id` |
+| `resource` | `collection`, `homeCell`, `geoCell`, `type`, `item` (medicines only), `status`, `quantityAvailable` (number), `provider_org_id` |
 | `volunteer` | `collection`, `geoCell` (from `current_location`, else `location`), `status` (mirrors `available_status`), `currentCapacity` (number), `transportSeats` (number) |
 | `organisation` | `collection`, `homeCell`, `geoCell` |
 | `user` | `collection`, `geoCell` |
@@ -59,6 +60,8 @@ Each request type has a fixed fulfilment mode, a canonical unit, and (for delive
 - **`DIRECT`**: beds are reserved at a single shelter; the user goes there and the organisation checks them in.
 - **`SERVICE`**: a volunteer with enough `transportSeats` drives the user to their `destination`. A transport task occupies the volunteer's full carrying capacity.
 
+**Medicines name an item.** A `MEDICINE` request or resource must name one entry of the fixed medicine list (`catalogue/medicines.json` in the Resource and Request services, served at `GET /catalogue/medicines`): about 830 medicines and medical supplies, based on the WHO Model List and India's National List of Essential Medicines. Matching only offers stock of the same entry, so a request for insulin is never sent paracetamol. Other types must not name an item.
+
 ---
 
 ## Domain Schemas (Stored inside `value`)
@@ -69,6 +72,7 @@ Each request type has a fixed fulfilment mode, a canonical unit, and (for delive
 - **`request_id`**: String representing the unique request identifier (`request:{uuid[0:8]}:{uuid}`, ID-hash sharded).
 - **`user_id`**: String identifying the requester.
 - **`type`**: String from the type table above.
+- **`item`** / **`itemName`**: `MEDICINE` only. The medicine's catalogue id (what matching filters on) and its name as shown to people, e.g. `"paracetamol-500-mg-tablet"` / `"Paracetamol 500 mg tablet"`.
 - **`mode`**: String (`DELIVERY` / `DIRECT` / `SERVICE`) copied from the type table at creation.
 - **`quantityRequired`**: Float or integer indicating the amount needed, in the canonical unit.
 - **`measuringMetric`**: String holding the canonical unit.
@@ -83,10 +87,12 @@ Each request type has a fixed fulfilment mode, a canonical unit, and (for delive
 - **`rejected_volunteer_ids`**: List of volunteer IDs that rejected, abandoned or timed out on this request; excluded from re-matching.
 - **`matchAttempts`**: Integer counting unsuccessful matching attempts. It selects the search radius and the retry delay: attempts 0–2 search a ≈15 km block and retry after 30 s; 3–5 search ≈25 km and retry after 2 min; 6+ search ≈35 km and retry after 5 min.
 - **`matchingSince`**: ISO-8601 string. When the current search began (creation, or the user's retry). The request becomes `UNFULFILLED` once it has been searching for 2 hours without a match.
+- **`needsRide`** / **`ride_request_id`** *(`DIRECT`)* and **`booking_request_id`** *(`SERVICE`)*: a shelter booking can ask for a ride there. Once its bed is held, the Request Service's ride linker creates a linked `TRANSPORT` request (key derived from the booking's, so never twice): from the guest's `location` to the shelter's, one seat per bed. Cancelling or lapsing the booking cancels the ride (unless already under way); the booking's check-in clock waits while the ride is open and starts when it ends.
+- **`checkedOutAt`** / **`checkoutPending`**: `DIRECT` only. When the guest left the shelter (`POST /requests/{id}/checkout`), and true until their beds are back in the shelter's stock (the maintenance loop finishes an interrupted return).
 - **`releasePending`**: Boolean. True while a `CANCELLED` or `COMPLETED` request still has reservations to settle: release unused stock, consume handed-over stock, free the volunteer. Cleared once settled; the maintenance loop finishes any settlement interrupted by a crash.
 - **`overdue`**: Boolean. Set when an `IN_TRANSIT` request exceeds its expected duration.
 - **`details`**: List of maps containing key-value pairs for any additional specific details.
-- **`pickup_otp`**: String (fixed-length numeric, leading zeros preserved) shown to the volunteer and verified by the organisation at pickup (`DELIVERY` only).
+- **`pickup_otp`**: String (fixed-length numeric, leading zeros preserved), new for every match. `DELIVERY`: shown to the volunteer and verified by the organisation at each pickup. `SERVICE`: shown to the passenger, who gives it to the driver to start the trip. Not used for `DIRECT`.
 - **`delivery_otp`**: String (fixed-length numeric) shown to the requesting user. The volunteer verifies it at drop-off (`DELIVERY`, `SERVICE`); the organisation verifies it at check-in (`DIRECT`).
 - **`otpFailures`**, **`otpLockedUntil`**: Integer and ISO-8601 string. After 5 wrong OTP attempts on a request, OTP verification for that request is locked for 15 minutes.
 
@@ -128,10 +134,13 @@ Common transitions:
 - **`resource_id`**: String representing the unique resource identifier (`resource:{homeCell}:{uuid}`, geohash sharded).
 - **`provider_org_id`**: String identifying the providing organization.
 - **`type`**: String from the type table (`WATER`, `FOOD`, `MEDICINE`, `SHELTER`).
+- **`item`** / **`itemName`**: `MEDICINE` only, as for requests.
 - **`is_mobile`**: Boolean indicating if this is a stationary location (e.g., warehouse) or mobile asset (e.g., water truck). Mobile resources are searched over a wider radius during matching.
 - **`location`**: Object containing `lat` (float), `lng` (float), and `geoCell` (string).
 - **`totalQuantity`**: Float or integer indicating total capacity, in the canonical unit.
 - **`quantityAvailable`**: Float or integer indicating remaining unreserved quantity.
+- **`removedAt`**: When the organisation removed the resource (`DELETE /resources/{id}`, allowed only with no `reservations` and no `occupants`). It is then `INACTIVE`, never matched, and hidden from the inventory; the record stays so its `handover_log` keeps the organisation's history.
+- **`occupants`**: Shelters only. Map of `request_id → beds` for guests checked in and not yet out. Check-in moves the entry here from `reservations` (the beds stay taken); check-out (by the guest, or by the shelter for a guest who left: `GET /handovers/guests` lists them) removes it and adds the beds back to `quantityAvailable`, once.
 - **`reservations`**: Map of `request_id → quantity` currently reserved (not yet picked up or checked in) against this resource. Makes reservation and release idempotent.
 - **`handover_log`**: List of past handovers from this resource, oldest first, at most 100: `{request_id, quantity, at}`. Appended in the same write that consumes the reservation (pickup or check-in), so each handover is logged exactly once.
 - **`measuringMetric`**: String holding the canonical unit.

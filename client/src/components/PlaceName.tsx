@@ -1,4 +1,4 @@
-import { formatPoint, type GeoPoint } from '../models/geo';
+import type { GeoPoint } from '../models/geo';
 import { usePlaceName } from '../presentation/usePlaceName';
 import { cx } from './cx';
 
@@ -10,15 +10,16 @@ interface Props {
 }
 
 /**
- * A stored point shown the way people know it, by name. While the name is looked up, and if
- * none exists, the coordinates are shown instead, so the place is never blank.
+ * A stored point shown the way people know it, by name: the name chosen when it was saved, or
+ * else one looked up from the map. Never raw coordinates.
  */
 export function PlaceName({ point, inline, className }: Props) {
-  const place = usePlaceName(point);
+  const looked = usePlaceName(point.place ? null : point);
+  const place = point.place ? split(point.place) : looked;
   if (!place) {
     return (
-      <span className={cx('text-slate-600', className)} title={place === undefined ? 'Finding the address' : undefined}>
-        {formatPoint(point)}
+      <span className={cx('text-slate-600', className)}>
+        {place === undefined ? 'Finding the address…' : 'Location shown on the map'}
       </span>
     );
   }
@@ -31,4 +32,10 @@ export function PlaceName({ point, inline, className }: Props) {
       <span className="block text-sm text-slate-600">{place.detail}</span>
     </span>
   );
+}
+
+/** "Malleshwaram, Bengaluru, Karnataka" → name "Malleshwaram", detail "Bengaluru, Karnataka". */
+function split(label: string): { name: string; detail: string } {
+  const i = label.indexOf(', ');
+  return i < 0 ? { name: label, detail: '' } : { name: label.slice(0, i), detail: label.slice(i + 2) };
 }

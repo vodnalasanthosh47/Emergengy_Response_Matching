@@ -83,16 +83,25 @@ class SkeletonTest {
     @Test
     void apiExceptionsKeepTheirStatus() throws Exception {
         mvc.perform(get("/test/throw/403").header("Authorization", bearer()))
-                .andExpect(status().isForbidden()).andExpect(jsonPath("$.error").value("not yours"));
-        mvc.perform(get("/test/throw/409").header("Authorization", bearer())).andExpect(status().isConflict());
-        mvc.perform(get("/test/throw/503").header("Authorization", bearer())).andExpect(status().isServiceUnavailable());
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.error").value("Not yours."));
+        mvc.perform(get("/test/throw/409").header("Authorization", bearer()))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("CONFLICT"))
+                .andExpect(jsonPath("$.error").value("Email already registered."));
+    }
+
+    @Test
+    void serverSideFailuresNeverShowTheirCause() throws Exception {
+        mvc.perform(get("/test/throw/503").header("Authorization", bearer()))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.code").value("SERVICE_UNAVAILABLE"))
+                .andExpect(jsonPath("$.error").value("ReliefLink is temporarily unavailable. Please try again in a moment."));
     }
 
     @Test
     void unexpectedErrorsHideInternals() throws Exception {
         mvc.perform(get("/test/throw/500").header("Authorization", bearer()))
                 .andExpect(status().isInternalServerError())
-                .andExpect(jsonPath("$.error").value("internal error"));
+                .andExpect(jsonPath("$.error").value("Something went wrong on our side. Please try again."));
     }
 
     @Test
@@ -101,16 +110,16 @@ class SkeletonTest {
                         .content("{\"name\":\"\",\"email\":\"nope\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value(
-                        "email: must be a well-formed email address; name: must not be blank"));
+                        "Email must be a well-formed email address; name must not be blank."));
         mvc.perform(post("/test/validate").header("Authorization", bearer()).contentType(MediaType.APPLICATION_JSON).content("{oops"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("invalid JSON body"));
+                .andExpect(jsonPath("$.error").value("Invalid JSON body."));
     }
 
     @Test
     void unknownRouteIsJson404() throws Exception {
         mvc.perform(get("/nope").header("Authorization", bearer()))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.error").value("no such endpoint"));
+                .andExpect(jsonPath("$.error").value("No such endpoint."));
     }
 }

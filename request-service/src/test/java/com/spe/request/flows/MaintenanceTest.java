@@ -131,4 +131,20 @@ class MaintenanceTest extends EndToEndTest {
         assertThat(stored(resource)).containsEntry("quantityAvailable", 100.0);
         assertThat(stored(volunteer.id())).containsEntry("currentCapacity", 40.0);
     }
+
+    /** A crash between "checked out" and "beds back": maintenance gives the beds back. */
+    @Test
+    void pendingCheckoutIsFinished() throws Exception {
+        String shelter = fx.resource(fx.organisation(), "SHELTER", 4);
+        String id = createRequest(user, """
+                {"type":"SHELTER","quantityRequired":3,"measuringMetric":"beds","lat":12.9716,"lng":77.5946}""");
+        fx.patch(shelter, Map.of("quantityAvailable", 1.0, "occupants", Map.of(id, 3.0)));
+        fx.patch(id, Map.of("status", "COMPLETED", "checkedOutAt", "2026-11-19T10:00:00Z", "checkoutPending", true,
+                "allocations", List.of(Map.of("resource_id", shelter, "quantity", 3.0, "pickedUpAt", "2026-11-19T09:00:00Z"))));
+
+        later(Duration.ofMinutes(2));
+
+        assertThat(stored(id)).containsEntry("checkoutPending", false);
+        assertThat(stored(shelter)).containsEntry("quantityAvailable", 4.0).containsEntry("occupants", Map.of());
+    }
 }

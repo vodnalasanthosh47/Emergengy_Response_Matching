@@ -29,6 +29,7 @@ public class EmergencyRequest extends StoredValue {
     private String userId;
 
     private RequestType type;
+    private String item; // MEDICINE only: stock must be this same catalogue entry
     private FulfilmentMode mode;
     private double quantityRequired;
     private Location location;
@@ -48,6 +49,8 @@ public class EmergencyRequest extends StoredValue {
 
     private int matchAttempts;
     private Instant matchingSince;
+    private Instant retryDueAt; // when the retry message in flight comes back: one at a time
+    private Instant sweptAt;    // last time SupplyWatch re-queued it early
 
     @JsonProperty("pickup_otp")
     private String pickupOtp;

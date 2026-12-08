@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
-import { ArrowLeftRight, House, LifeBuoy, List, Package, User } from 'lucide-react';
+import { ArrowLeftRight, History, House, LifeBuoy, List, Package, User } from 'lucide-react';
 import { Alert } from '../components/Alert';
 import { AppShell, type NavItem } from '../components/AppShell';
 import { ROLE_INFO, type Role } from '../models/role';
@@ -19,6 +19,7 @@ const NAV: Record<Role, NavItem[]> = {
   ],
   volunteer: [
     { to: '/volunteer', label: 'Home', icon: <House className={ICON} /> },
+    { to: '/history', label: 'History', icon: <History className={ICON} /> },
     { to: '/profile', label: 'Profile', icon: <User className={ICON} /> },
   ],
   organisation: [

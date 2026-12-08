@@ -1,0 +1,62 @@
+{# Settings (ConfigMap) and secrets (Secrets, filled from the Ansible Vault). Secret values are
+   written with to_json so quotes or colons in a password can never break the YAML. #}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: relieflink-config
+  namespace: {{ namespace }}
+data:
+  COORDINATOR_URL: http://coordinator:8080
+  RABBITMQ_HOST: rabbitmq
+  RABBITMQ_PORT: "5672"
+  SHARD_COUNT: "{{ shard_count }}"
+  NODES_PER_SHARD: "{{ nodes_per_shard }}"
+  MATCH_WINDOW: "{{ match_window }}"
+  # One JSON object per log line: Spring (ECS) and Go (slog), collected by Alloy into Loki
+  LOGGING_STRUCTURED_FORMAT_CONSOLE: ecs
+  LOG_FORMAT: json
+  LOGGING_LEVEL_COM_SPE: "{{ log_level }}"
+  MAIL_HOST: "{{ mail_host }}"
+  MAIL_PORT: "{{ mail_port }}"
+  MAIL_SMTP_AUTH: "{{ mail_smtp_auth | string | lower }}"
+  MAIL_STARTTLS: "{{ mail_starttls | string | lower }}"
+  MAIL_FROM: {{ mail_from | to_json }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: relieflink-secrets
+  namespace: {{ namespace }}
+type: Opaque
+stringData:
+  JWT_SECRET: {{ vault_jwt_secret | to_json }}
+  INTERNAL_TOKEN: {{ vault_internal_token | to_json }}
+  RABBITMQ_USERNAME: {{ vault_rabbitmq_username | to_json }}
+  RABBITMQ_PASSWORD: {{ vault_rabbitmq_password | to_json }}
+  MAIL_USERNAME: {{ (vault_mail_username if mail_mode == 'smtp' else '') | to_json }}
+  MAIL_PASSWORD: {{ (vault_mail_password if mail_mode == 'smtp' else '') | to_json }}
+---
+{# RabbitMQ's boot definitions: the shared topology from deploy/rabbitmq/definitions.json, with
+   its local guest user replaced by the Vault's user. A Secret, because it holds a password hash. #}
+{% set definitions = lookup('file', playbook_dir ~ '/../rabbitmq/definitions.json') | from_json %}
+{% set definitions = definitions | combine({
+  'users': [{
+    'name': vault_rabbitmq_username,
+    'password_hash': vault_rabbitmq_password | rabbitmq_password_hash,
+    'hashing_algorithm': 'rabbit_password_hashing_sha256',
+    'tags': ['administrator']
+  }],
+  'permissions': [{
+    'user': vault_rabbitmq_username, 'vhost': '/', 'configure': '.*', 'write': '.*', 'read': '.*'
+  }]
+}) %}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: rabbitmq-definitions
+  namespace: {{ namespace }}
+type: Opaque
+stringData:
+  definitions.json: {{ definitions | to_json | to_json }}
+  20-relieflink.conf: |
+    load_definitions = /etc/rabbitmq/definitions/definitions.json

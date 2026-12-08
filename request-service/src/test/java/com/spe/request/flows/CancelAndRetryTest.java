@@ -47,12 +47,12 @@ class CancelAndRetryTest extends EndToEndTest {
 
         fx.patch(id, Map.of("status", "MATCHING"));
         postAs(user, "/requests/" + id + "/cancel", null).andExpect(status().isConflict())
-                .andExpect(jsonPath("$.error").value("busy, retry shortly"));
+                .andExpect(jsonPath("$.error").value("Busy, retry shortly."));
 
         fx.patch(id, Map.of("status", "ACCEPTED", "allocations", List.of(Map.of("resource_id", "resource:tdr1w:x",
                 "quantity", 5.0, "pickedUpAt", "2026-11-19T10:00:00Z"))));
         postAs(user, "/requests/" + id + "/cancel", null).andExpect(status().isConflict())
-                .andExpect(jsonPath("$.error").value("goods already picked up"));
+                .andExpect(jsonPath("$.error").value("Goods already picked up."));
     }
 
     /** An UNFULFILLED request starts a fresh search, open to everyone again. */

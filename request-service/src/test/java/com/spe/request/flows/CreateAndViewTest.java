@@ -49,17 +49,49 @@ class CreateAndViewTest extends EndToEndTest {
         String transport = """
                 {"type":"TRANSPORT","quantityRequired":2,"measuringMetric":"seats","lat":12.97,"lng":77.59}""";
         postAs(user, "/requests", transport).andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("destination is required for TRANSPORT"));
+                .andExpect(jsonPath("$.error").value("Destination is required for TRANSPORT."));
         String id = createRequest(user, transport.replace("}", ",\"destination\":{\"lat\":13.0,\"lng\":80.2}}"));
         assertThat(stored(id)).containsEntry("mode", "SERVICE").containsEntry("destination", Map.of("lat", 13.0, "lng", 80.2));
 
         postAs(user, "/requests", water(5).replace("WATER", "GOLD")).andExpect(status().isBadRequest());
         postAs(user, "/requests", water(5).replace("\"L\"", "\"kg\"")).andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("unsupported unit for WATER: kg"));
+                .andExpect(jsonPath("$.error").value("Unsupported unit for WATER: kg."));
         postAs(fx.volunteer(10), "/requests", water(5)).andExpect(status().isForbidden());
     }
 
-    /** Each party sees only the OTP it must present; outsiders see nothing. */
+    /** The names people picked are kept, so screens can show them without a geocoder; blank means none. */
+    @Test
+    void placeNamesAreKeptWithThePoints() throws Exception {
+        String id = createRequest(fx.user(), """
+                {"type":"TRANSPORT","quantityRequired":1,"measuringMetric":"seats","lat":12.97,"lng":77.59,
+                 "place":"  Malleshwaram, Bengaluru ","destination":{"lat":13.0,"lng":80.2,"place":"Chennai Central"}}""");
+        assertThat(stored(id).get("location")).isEqualTo(Map.of("lat", 12.97, "lng", 77.59,
+                "geoCell", com.spe.request.services.domain.Geohash.encode(12.97, 77.59), "place", "Malleshwaram, Bengaluru"));
+        assertThat(stored(id)).containsEntry("destination", Map.of("lat", 13.0, "lng", 80.2, "place", "Chennai Central"));
+
+        String blank = createRequest(fx.user(), water(5).replace("}", ",\"place\":\"   \"}"));
+        assertThat(((Map<?, ?>) stored(blank).get("location")).containsKey("place")).isFalse();
+    }
+
+    @Test
+    void medicineRequestsNameACatalogueEntry() throws Exception {
+        Account user = fx.user();
+        String medicine = """
+                {"type":"MEDICINE","quantityRequired":10,"measuringMetric":"units","lat":12.97,"lng":77.59,"item":"ors-sachet-who-low-osmolarity"}""";
+        String id = createRequest(user, medicine);
+        assertThat(stored(id)).containsEntry("item", "ors-sachet-who-low-osmolarity")
+                .containsEntry("itemName", "ORS sachet (WHO low-osmolarity)");
+        assertThat(COORD.docs.get(id).indexes()).containsEntry("item", "ors-sachet-who-low-osmolarity");
+
+        postAs(user, "/requests", medicine.replace(",\"item\":\"ors-sachet-who-low-osmolarity\"", ""))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.error").value("Choose which medicine."));
+        postAs(user, "/requests", medicine.replace("ors-sachet-who-low-osmolarity", "unicorn-tears"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.error").value("That medicine isn't in the list."));
+        postAs(user, "/requests", water(5).replace("}", ",\"item\":\"ors-sachet-who-low-osmolarity\"}"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.error").value("Only medicines name an item."));
+    }
+
+        /** Each party sees only the OTP it must present; outsiders see nothing. */
     @Test
     void viewsAreFilteredByRole() throws Exception {
         Account user = fx.user(), volunteer = fx.volunteer(40), org = fx.organisation();

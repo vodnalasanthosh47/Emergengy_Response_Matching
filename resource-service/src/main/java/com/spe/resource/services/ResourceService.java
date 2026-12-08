@@ -26,7 +26,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.json.JsonMapper;
 
-/** An organisation's stock: register (R6), update (R7), list (R8), view (R9). */
+/** An organisation's stock: register (R6), update (R7), list (R8), view (R9), remove (R10). */
 @Service
 public class ResourceService {
 
@@ -35,12 +35,15 @@ public class ResourceService {
     private final StorageRepository storage;
     private final JsonMapper json;
     private final Clock clock;
+    private final MedicineCatalogue medicines;
     private final int queryLimit;
 
-    public ResourceService(StorageRepository storage, JsonMapper json, Clock clock, AppProperties props) {
+    public ResourceService(StorageRepository storage, JsonMapper json, Clock clock, MedicineCatalogue medicines,
+                           AppProperties props) {
         this.storage = storage;
         this.json = json;
         this.clock = clock;
+        this.medicines = medicines;
         this.queryLimit = props.storage().queryLimit();
     }
 
@@ -48,6 +51,7 @@ public class ResourceService {
     public Map<String, Object> create(AuthUser org, CreateResourceRequest req) {
         RequestType type = resourceType(req.type());
         Quantities.Quantity qty = Quantities.normalise(type, req.totalQuantity(), req.measuringMetric());
+        MedicineCatalogue.Medicine medicine = medicines.itemFor(type, req.item());
         String cell = Geohash.encode(req.lat(), req.lng());
         String id = Keys.newKey(COLLECTION, cell);
 
@@ -55,8 +59,12 @@ public class ResourceService {
         r.setResourceId(id);
         r.setProviderOrgId(org.id());
         r.setType(type);
+        if (medicine != null) {
+            r.setItem(medicine.id());
+            r.setItemName(medicine.name());
+        }
         r.setMobile(req.isMobile());
-        r.setLocation(new Location(req.lat(), req.lng(), cell));
+        r.setLocation(new Location(req.lat(), req.lng(), cell, req.place()));
         r.setTotalQuantity(qty.amount());
         r.setQuantityAvailable(qty.amount());
         r.setMeasuringMetric(qty.unit());
@@ -76,12 +84,15 @@ public class ResourceService {
         }
         return view(storage.update(id, Resource.class, r -> {
             requireOwner(org, r);
+            if (r.getRemovedAt() != null) {
+                throw ApiException.conflict("this resource was removed");
+            }
             boolean changed = applyActive(r, req.active());
             if (req.moves()) {
                 if (!r.isMobile()) {
                     throw ApiException.badRequest("a stationary resource cannot move");
                 }
-                Location loc = new Location(req.lat(), req.lng(), Geohash.encode(req.lat(), req.lng()));
+                Location loc = new Location(req.lat(), req.lng(), Geohash.encode(req.lat(), req.lng()), req.place());
                 if (!loc.equals(r.getLocation())) {
                     r.setLocation(loc);
                     changed = true;
@@ -106,7 +117,34 @@ public class ResourceService {
             filter.put("indexes.type", resourceType(type).name());
         }
         QueryResult<Resource> res = storage.query(filter, queryLimit, Resource.class);
-        return new ResourceList(res.docs().stream().map(this::view).toList(), res.partial(), res.truncated());
+        return new ResourceList(res.docs().stream().filter(d -> d.value().getRemovedAt() == null).map(this::view).toList(),
+                res.partial(), res.truncated());
+    }
+
+    /**
+     * R10. Takes a resource out of the inventory for good, if nothing depends on it now: no stock
+     * reserved for active requests, no guests checked in (otherwise deactivate it, which stops new
+     * matches but honours those). Checked and done in one version-checked write, so a match landing
+     * at the same moment either wins (and removal is refused) or finds it gone. The record stays,
+     * INACTIVE and hidden from the list, so past handovers keep showing in the history.
+     */
+    public void remove(AuthUser org, String id) {
+        requireResourceKey(id);
+        storage.update(id, Resource.class, r -> {
+            requireOwner(org, r);
+            if (r.getRemovedAt() != null) {
+                return Optional.empty();
+            }
+            if (!r.getReservations().isEmpty()) {
+                throw ApiException.conflict("some of it is promised to active requests; deactivate it to stop new ones");
+            }
+            if (!r.getOccupants().isEmpty()) {
+                throw ApiException.conflict("guests are still checked in here; check them out first");
+            }
+            r.setRemovedAt(clock.instant().truncatedTo(ChronoUnit.MILLIS));
+            r.setStatus(ResourceStatus.INACTIVE);
+            return Optional.of(r);
+        });
     }
 
     /** R9. Owner only. */

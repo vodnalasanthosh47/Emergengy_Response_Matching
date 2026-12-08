@@ -23,11 +23,19 @@ describe('http', () => {
   });
 
   it("turns the services' errors into readable messages", async () => {
-    vi.stubGlobal('fetch', reply(409, { error: 'the request is not waiting for a pickup' }));
-    await expect(http.get('/x')).rejects.toMatchObject({ status: 409, message: 'The request is not waiting for a pickup' });
+    vi.stubGlobal('fetch', reply(409, { code: 'CONFLICT', error: 'The request is not waiting for a pickup.' }));
+    await expect(http.get('/x')).rejects.toMatchObject({ status: 409, message: 'The request is not waiting for a pickup.' });
 
     vi.stubGlobal('fetch', reply(503));
-    await expect(http.get('/x')).rejects.toMatchObject({ message: 'The service is busy. Try again in a moment.' });
+    await expect(http.get('/x')).rejects.toMatchObject({ message: 'ReliefLink is temporarily unavailable. Please try again in a moment.' });
+  });
+
+  it('never shows what a server-side failure says', async () => {
+    vi.stubGlobal('fetch', reply(503, { error: 'storage unavailable' }));
+    await expect(http.get('/x')).rejects.toMatchObject({ message: 'ReliefLink is temporarily unavailable. Please try again in a moment.' });
+
+    vi.stubGlobal('fetch', reply(500, { error: 'NullPointerException at Foo.java:12' }));
+    await expect(http.get('/x')).rejects.toMatchObject({ message: 'Something went wrong on our side. Please try again.' });
 
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')));
     const err = (await http.get('/x').catch((e: unknown) => e)) as ApiError;

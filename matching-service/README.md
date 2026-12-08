@@ -33,8 +33,10 @@ For each `request.created` message (from the Request Service, or back from a ret
 
 1. **Read the request.** Only `PENDING` (new attempt) or `MATCHING` (resume a crashed attempt)
    continue; anything else is a duplicate or out of date and is acked and dropped.
-2. **Search** (`CandidateSearch`) with the basic filters, inside a ring of geo cells around the user
-   that widens with failed attempts (3×3 → 5×5 → 7×7 cells, ≈15 → 25 → 35 km):
+2. **Search** (`CandidateSearch`) with the basic filters, inside a ring of geo cells around the user.
+   Each try widens it one ring at a time (3×3 → 5×5 → 7×7 → 9×9 cells, ≈15 → 45 km, up to
+   `MAX_SEARCH_RING`) and stops at the first ring where a whole plan fits, so near help wins and far
+   help is still found at once:
    - resources: right type, `AVAILABLE`, stock left. Mobile ones (trucks) also count from one ring further out;
    - volunteers: `AVAILABLE`, near the first pickup (delivery) or the user (transport), enough
      capacity (delivery) or seats (transport).
@@ -53,8 +55,17 @@ For each `request.created` message (from the Request Service, or back from a ret
 
 **Nothing found, or a reservation lost to someone faster:** whatever was reserved is given back,
 `matchAttempts` goes up, and the request waits in `matching.retry.30s` / `.2m` / `.5m` (by attempt
-count) before coming back. The user hears `SEARCH_WIDENED` when the ring grows, and `UNFULFILLED`
-after 2 hours of searching.
+count) before coming back, in case new stock or volunteers have appeared. The user hears
+`UNFULFILLED` after 2 hours of searching.
+
+**New supply cuts the wait short** (`SupplyWatch`). Every `SUPPLY_WATCH_INTERVAL` (5 s) each
+replica asks storage which stock and volunteers changed since its last look (registered,
+reactivated, moved, restocked, back on duty, capacity freed: every write bumps `updatedAt`) and
+re-queues each `PENDING` request that could use them: within search reach, and for stock the same
+type and medicine. A request is re-queued early at most once per `SUPPLY_WATCH_COOLDOWN` (15 s),
+decided by a version-checked write of `sweptAt`, so several replicas never double it. An early try
+that fails again sends no second retry message (`retryDueAt` says one is already on its way), so
+messages never multiply. Cost: three indexed queries a pass, or one when nothing is waiting.
 
 **After the match** the Request Service takes over: accept, reject (it releases the reservations and
 republishes, and matching then skips that volunteer), pickups, delivery.

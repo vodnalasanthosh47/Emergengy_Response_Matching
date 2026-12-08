@@ -121,7 +121,7 @@ public class AuthService {
         a.setContact(req.contact().trim());
         a.setPasswordHash(passwords.encode(req.password()));
         a.setTokenVersion(1);
-        a.setLocation(new Location(req.lat(), req.lng(), cell));
+        a.setLocation(new Location(req.lat(), req.lng(), cell, req.place()));
         a.setCreatedAt(clock.instant().truncatedTo(ChronoUnit.MILLIS));
     }
 }

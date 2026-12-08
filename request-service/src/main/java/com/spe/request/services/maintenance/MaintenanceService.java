@@ -13,6 +13,8 @@ import com.spe.request.services.EventService;
 import com.spe.request.services.RequestStore;
 import com.spe.request.services.RequeueService;
 import com.spe.request.services.SettlementService;
+import com.spe.request.services.UserRequestService;
+import com.spe.request.services.rides.ShelterRideService;
 import com.spe.request.services.domain.Times;
 import java.time.Clock;
 import java.time.Duration;
@@ -41,17 +43,23 @@ public class MaintenanceService {
     private final RequestStore requests;
     private final RequeueService requeue;
     private final SettlementService settlement;
+    private final UserRequestService userRequests;
+    private final ShelterRideService rides;
     private final EventService events;
     private final Clock clock;
     private final AppProperties.Maintenance cfg;
     private final int queryLimit;
 
     public MaintenanceService(StorageRepository storage, RequestStore requests, RequeueService requeue,
-                              SettlementService settlement, EventService events, Clock clock, AppProperties props) {
+                              SettlementService settlement, UserRequestService userRequests, ShelterRideService rides,
+                              EventService events,
+                              Clock clock, AppProperties props) {
         this.storage = storage;
         this.requests = requests;
         this.requeue = requeue;
         this.settlement = settlement;
+        this.userRequests = userRequests;
+        this.rides = rides;
         this.events = events;
         this.clock = clock;
         this.cfg = props.maintenance();
@@ -68,6 +76,8 @@ public class MaintenanceService {
         step("check-in timeouts", this::checkinTimeouts);
         step("pending settlements", () -> each(query(Map.of("indexes.releasePending", true), cfg.settleAge()),
                 r -> settlement.finishRelease(r.getRequestId())));
+        step("pending checkouts", () -> each(query(Map.of("indexes.checkoutPending", true), cfg.settleAge()),
+                r -> userRequests.finishCheckout(r.getRequestId())));
     }
 
     /** 3. A volunteer who has not accepted within ACCEPT_TIMEOUT loses the task. */
@@ -111,11 +121,14 @@ public class MaintenanceService {
         });
     }
 
-    /** 6. A shelter booking nobody checked into within CHECKIN_TIMEOUT expires; the beds go back. */
+    /**
+     * 6. A shelter booking nobody checked into within CHECKIN_TIMEOUT expires; the beds go back.
+     * With a ride, the clock waits until the ride has ended (the guest may still be on the way).
+     */
     private void checkinTimeouts() {
         Instant cutoff = now().minus(cfg.checkinTimeout());
         each(find(RequestStatus.MATCHED, cfg.checkinTimeout()), r -> {
-            if (r.getMode() != FulfilmentMode.DIRECT || !before(r.getMatchedAt(), cutoff)) {
+            if (r.getMode() != FulfilmentMode.DIRECT || !rides.checkinClockStart(r).map(s -> s.isBefore(cutoff)).orElse(false)) {
                 return;
             }
             Updated<EmergencyRequest> u = requests.update(r.getRequestId(), v -> {
@@ -130,6 +143,9 @@ public class MaintenanceService {
             settlement.finishRelease(r.getRequestId());
             if (u.changed()) {
                 events.notifyParticipants(r, "BOOKING_EXPIRED");
+                if (r.getRideRequestId() != null) {
+                    userRequests.cancelLinked(r.getRideRequestId());
+                }
             }
         });
     }

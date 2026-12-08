@@ -21,9 +21,9 @@ export function useProfile() {
   });
 
   /** A new address: for organisations and volunteers it also moves where matching looks for them. */
-  const saveAddress = useAction(async (lat: number, lng: number) => {
+  const saveAddress = useAction(async (lat: number, lng: number, place?: string) => {
     setSaved(null);
-    await profileApi.update({ lat, lng });
+    await profileApi.update({ lat, lng, place });
     await loaded.reload();
     setSaved('Address saved');
   });

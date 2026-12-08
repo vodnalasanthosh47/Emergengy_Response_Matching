@@ -32,14 +32,16 @@ public class RequestCreationService {
     private final EventService events;
     private final Clock clock;
     private final RequestMetrics metrics;
+    private final MedicineCatalogue medicines;
 
     public RequestCreationService(StorageRepository storage, OtpService otps, EventService events, Clock clock,
-                                  RequestMetrics metrics) {
+                                  RequestMetrics metrics, MedicineCatalogue medicines) {
         this.storage = storage;
         this.otps = otps;
         this.events = events;
         this.clock = clock;
         this.metrics = metrics;
+        this.medicines = medicines;
     }
 
     /**
@@ -53,6 +55,11 @@ public class RequestCreationService {
             throw ApiException.badRequest("destination is required for TRANSPORT");
         }
         Quantities.Quantity qty = Quantities.normalise(type, body.quantityRequired(), body.measuringMetric());
+        MedicineCatalogue.Medicine medicine = medicines.itemFor(type, body.item());
+        boolean needsRide = Boolean.TRUE.equals(body.needsRide());
+        if (needsRide && type.mode() != FulfilmentMode.DIRECT) {
+            throw ApiException.badRequest("only shelter bookings can include a ride");
+        }
         String id = Keys.newIdHashedKey(RequestStore.COLLECTION);
         Instant now = Times.now(clock);
 
@@ -60,11 +67,16 @@ public class RequestCreationService {
         r.setRequestId(id);
         r.setUserId(user.id());
         r.setType(type);
+        if (medicine != null) {
+            r.setItem(medicine.id());
+            r.setItemName(medicine.name());
+        }
         r.setMode(type.mode());
         r.setQuantityRequired(qty.amount());
         r.setMeasuringMetric(qty.unit());
-        r.setLocation(new Location(body.lat(), body.lng(), Geohash.encode(body.lat(), body.lng())));
+        r.setLocation(new Location(body.lat(), body.lng(), Geohash.encode(body.lat(), body.lng()), body.place()));
         r.setDestination(type.mode() == FulfilmentMode.SERVICE ? body.destination() : null);
+        r.setNeedsRide(needsRide);
         r.setDetails(body.details() == null ? new ArrayList<>() : new ArrayList<>(body.details()));
         r.setStatus(RequestStatus.PENDING);
         r.setTimeOfRequest(now);

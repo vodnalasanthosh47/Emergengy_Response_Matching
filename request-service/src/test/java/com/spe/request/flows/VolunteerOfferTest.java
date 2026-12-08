@@ -78,7 +78,7 @@ class VolunteerOfferTest extends EndToEndTest {
         fx.patch(id, Map.of("allocations", List.of(Map.of("resource_id", resource, "quantity", 20.0,
                 "pickedUpAt", "2026-11-19T10:05:00Z"))));
         respond(volunteer, "ABANDON").andExpect(status().isConflict())
-                .andExpect(jsonPath("$.error").value("goods already picked up"));
+                .andExpect(jsonPath("$.error").value("Goods already picked up."));
         assertThat(stored(id)).containsEntry("status", "ACCEPTED");
     }
 }

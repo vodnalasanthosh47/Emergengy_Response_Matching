@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { errorMessage } from '../api/http';
 
 export interface Loaded<T> {
   data: T | null;
@@ -27,7 +28,7 @@ export function useLoader<T>(load: () => Promise<T>, deps: unknown[]): Loaded<T>
         setError(null);
       }
     } catch (e) {
-      if (mine === generation.current) setError((e as Error).message);
+      if (mine === generation.current) setError(errorMessage(e));
     } finally {
       if (mine === generation.current) setLoading(false);
     }

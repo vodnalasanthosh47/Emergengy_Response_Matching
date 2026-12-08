@@ -60,7 +60,7 @@ public class StreamController {
         try {
             return open.get();
         } catch (ApiException e) {
-            errors.write(response, e.getStatus().value(), e.getMessage());
+            errors.write(response, e);
             return null;
         }
     }

@@ -131,7 +131,7 @@ public class ProfileService {
         if (!req.changesLocation()) {
             return false;
         }
-        Location loc = new Location(req.lat(), req.lng(), Geohash.encode(req.lat(), req.lng()));
+        Location loc = new Location(req.lat(), req.lng(), Geohash.encode(req.lat(), req.lng()), req.place());
         if (loc.equals(a.getLocation())) {
             return false;
         }

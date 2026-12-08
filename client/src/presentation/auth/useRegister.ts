@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { authApi } from '../../api/authApi';
-import type { ChosenPlace } from '../../models/place';
+import { savedName, type ChosenPlace } from '../../models/place';
 import { ROLE_INFO, type Role } from '../../models/role';
 import { useSession } from '../SessionContext';
 import { emailError, hasErrors, passwordError, positiveNumberError, requiredError } from '../validation';
+import { errorMessage } from '../../api/http';
 
 export interface RegisterForm {
   name: string;
@@ -57,6 +58,7 @@ export function useRegister(role: Role) {
         password: form.password,
         lat: location.lat,
         lng: location.lng,
+        place: savedName(location),
         ...(role === 'volunteer' && {
           totalCapacity: Number(form.totalCapacity),
           transportSeats: Number(form.transportSeats || 0),
@@ -65,7 +67,7 @@ export function useRegister(role: Role) {
       signIn(res.token);
       return ROLE_INFO[role].home;
     } catch (e) {
-      setFailure((e as Error).message);
+      setFailure(errorMessage(e));
       return null;
     } finally {
       setPending(false);
