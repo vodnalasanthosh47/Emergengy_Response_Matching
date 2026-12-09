@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: coordinator
+  namespace: relieflink
+spec:
+  serviceName: coordinator
+  replicas: 1
+  selector:
+    matchLabels:
+      app: coordinator
+  template:
+    metadata:
+      labels:
+        app: coordinator
+      annotations:
+        prometheus.io/scrape: 'true'
+        prometheus.io/port: '8080'
+        prometheus.io/path: /metrics
+    spec:
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+        runAsNonRoot: true
+        fsGroup: 65532
+      containers:
+      - name: coordinator
+        image: humanoid2005/relieflink-coordinator:latest
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: PORT
+          value: '8080'
+        - name: LOG_FORMAT
+          value: json
+        - name: SHARD_COUNT
+          value: '3'
+        - name: NODES_PER_SHARD
+          value: '2'
+        - name: INTERNAL_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: relieflink-secrets
+              key: INTERNAL_TOKEN
+        ports:
+        - containerPort: 8080
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          periodSeconds: 20
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            memory: 128Mi
+        volumeMounts:
+        - name: state
+          mountPath: /data
+  volumeClaimTemplates:
+  - metadata:
+      name: state
+    spec:
+      accessModes:
+      - ReadWriteOnce
+      resources:
+        requests:
+          storage: 100Mi

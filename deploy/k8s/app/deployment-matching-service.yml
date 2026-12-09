@@ -1,0 +1,107 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: matching-service
+  namespace: relieflink
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: matching-service
+  template:
+    metadata:
+      labels:
+        app: matching-service
+      annotations:
+        prometheus.io/scrape: 'true'
+        prometheus.io/port: '8084'
+        prometheus.io/path: /actuator/prometheus
+    spec:
+      enableServiceLinks: false
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+        runAsNonRoot: true
+      containers:
+      - name: matching-service
+        image: humanoid2005/relieflink-matching-service:latest
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: PORT
+          value: '8084'
+        - name: COORDINATOR_URL
+          value: http://coordinator:8080
+        - name: RABBITMQ_HOST
+          value: rabbitmq
+        - name: MAIL_HOST
+          value: mailpit
+        - name: MAIL_PORT
+          value: '1025'
+        - name: WS_ALLOWED_ORIGINS
+          value: http://relieflink.local
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: relieflink-secrets
+              key: JWT_SECRET
+        - name: INTERNAL_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: relieflink-secrets
+              key: INTERNAL_TOKEN
+        - name: RABBITMQ_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: relieflink-secrets
+              key: RABBITMQ_USERNAME
+        - name: RABBITMQ_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: relieflink-secrets
+              key: RABBITMQ_PASSWORD
+        - name: MAIL_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: relieflink-secrets
+              key: MAIL_USERNAME
+        - name: MAIL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: relieflink-secrets
+              key: MAIL_PASSWORD
+        ports:
+        - containerPort: 8084
+        startupProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8084
+          periodSeconds: 5
+          failureThreshold: 36
+        readinessProbe:
+          httpGet:
+            path: /actuator/health/readiness
+            port: 8084
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8084
+          periodSeconds: 20
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 250m
+            memory: 384Mi
+          limits:
+            memory: 512Mi
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}

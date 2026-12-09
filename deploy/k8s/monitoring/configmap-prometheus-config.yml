@@ -1,0 +1,51 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+  namespace: monitoring
+data:
+  alerts.yml: "# Alert rules for ReliefLink, shared by the local stack and Kubernetes (load them into the\n# kube-prometheus-stack
+    with a PrometheusRule, or mount this file as is).\ngroups:\n  - name: storage\n    rules:\n      - alert: ShardWithoutPrimary\n
+    \       expr: relieflink_shard_has_primary == 0\n        for: 30s\n        labels: { severity: critical }\n        annotations:\n
+    \         summary: \"Shard {{ $labels.shard }} has no primary: its writes fail with 503\"\n          description: \"An
+    election is open. If it stays blocked, see the Coordinator README (force-elect accepts possible data loss).\"\n      -
+    alert: ElectionBlocked\n        expr: relieflink_shard_election_blocked == 1\n        for: 1m\n        labels: { severity:
+    critical }\n        annotations:\n          summary: \"Shard {{ $labels.shard }}: every live node is behind the last acknowledged
+    write\"\n      - alert: StorageNodeDown\n        expr: relieflink_storage_nodes{state=\"DOWN\"} > 0\n        for: 2m\n
+    \       labels: { severity: warning }\n        annotations:\n          summary: \"Shard {{ $labels.shard }} is running
+    without a replica ({{ $value }} node down)\"\n      - alert: CoordinatorDown\n        expr: up{service=\"coordinator\"}
+    == 0\n        for: 30s\n        labels: { severity: critical }\n        annotations:\n          summary: \"The Coordinator
+    is not answering: every service loses storage\"\n\n  - name: services\n    rules:\n      - alert: ServiceDown\n        expr:
+    up == 0\n        for: 1m\n        labels: { severity: critical }\n        annotations:\n          summary: \"{{ $labels.service
+    }} ({{ $labels.instance }}) is not answering scrapes\"\n      - alert: HighErrorRate\n        expr: |\n          sum by
+    (application) (rate(http_server_requests_seconds_count{status=~\"5..\"}[5m]))\n            / sum by (application) (rate(http_server_requests_seconds_count[5m]))
+    > 0.05\n        for: 5m\n        labels: { severity: warning }\n        annotations:\n          summary: \"{{ $labels.application
+    }}: {{ $value | humanizePercentage }} of requests fail with 5xx\"\n      - alert: SlowResponses\n        expr: |\n          histogram_quantile(0.95,
+    sum by (application, le) (rate(http_server_requests_seconds_bucket[5m]))) > 1\n        for: 10m\n        labels: { severity:
+    warning }\n        annotations:\n          summary: \"{{ $labels.application }}: 95% of requests take up to {{ $value
+    | humanizeDuration }}\"\n\n  - name: matching\n    rules:\n      - alert: DeadLetteredRequests\n        expr: rabbitmq_detailed_queue_messages{queue=\"matching.dead\"}
+    > 0\n        labels: { severity: warning }\n        annotations:\n          summary: \"{{ $value }} request(s) failed
+    matching repeatedly and were parked in matching.dead\"\n      - alert: MatchingBacklog\n        expr: rabbitmq_detailed_queue_messages_ready{queue=\"matching.requests\"}
+    > 50\n        for: 5m\n        labels: { severity: warning }\n        annotations:\n          summary: \"{{ $value }}
+    requests waiting for the Matching Service: add replicas?\"\n      - alert: RequestsGoingUnfulfilled\n        expr: sum
+    by (type) (increase(relieflink_match_attempts_total{outcome=\"unfulfilled\"}[1h])) > 0\n        labels: { severity: info
+    }\n        annotations:\n          summary: \"{{ $value }} {{ $labels.type }} request(s) found no help within the match
+    window in the last hour\"\n\n  - name: security\n    rules:\n      - alert: LoginFailureBurst\n        expr: sum(rate(http_server_requests_seconds_count{uri=\"/auth/login\",status=\"401\"}[5m]))
+    > 1\n        for: 2m\n        labels: { severity: warning }\n        annotations:\n          summary: \"More than 1 failed
+    login per second: password guessing?\"\n      - alert: PasswordResetBurst\n        expr: sum(rate(http_server_requests_seconds_count{uri=\"/auth/password/forgot\"}[5m]))
+    > 0.5\n        for: 2m\n        labels: { severity: warning }\n        annotations:\n          summary: \"Unusually many
+    password-reset emails requested\"\n      - alert: CodeGuessing\n        expr: sum(increase(relieflink_otp_rejected_total{reason=\"locked\"}[10m]))
+    > 3\n        labels: { severity: warning }\n        annotations:\n          summary: \"Pickup or delivery codes locked
+    after repeated wrong guesses {{ $value }} times in 10 minutes\"\n"
+  prometheus.yml: "global:\n  scrape_interval: 10s\n  evaluation_interval: 10s\nrule_files:\n  - /etc/prometheus/alerts.yml\nscrape_configs:\n
+    \ # Our pods; the \"service\" label is the pod's app label, as the dashboards expect\n  - job_name: pods\n    kubernetes_sd_configs:\n
+    \     - role: pod\n        namespaces: { names: [relieflink] }\n    relabel_configs:\n      - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]\n
+    \       regex: \"true\"\n        action: keep\n      - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]\n
+    \       target_label: __metrics_path__\n      - source_labels: [__meta_kubernetes_pod_ip, __meta_kubernetes_pod_annotation_prometheus_io_port]\n
+    \       regex: (.+);(.+)\n        replacement: $1:$2\n        target_label: __address__\n      - source_labels: [__meta_kubernetes_pod_label_app]\n
+    \       target_label: service\n      - source_labels: [__meta_kubernetes_pod_name]\n        target_label: pod\n      -
+    source_labels: [__meta_kubernetes_pod_label_app, __meta_kubernetes_pod_name]\n        regex: storage-node;(.+)\n        target_label:
+    node\n  - job_name: rabbitmq\n    static_configs:\n      - targets: [rabbitmq.relieflink:15692]\n        labels: { service:
+    rabbitmq }\n  # Per-queue depths (matching.requests, the retry queues, matching.dead)\n  - job_name: rabbitmq-queues\n
+    \   metrics_path: /metrics/detailed\n    params:\n      family: [queue_coarse_metrics, queue_consumer_count]\n    static_configs:\n
+    \     - targets: [rabbitmq.relieflink:15692]\n        labels: { service: rabbitmq }\n"

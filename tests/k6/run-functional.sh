@@ -7,6 +7,9 @@
 set -uo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
+# Per-test logs go with the other reports (git-ignored; the pipeline archives them)
+LOGS="$(cd "$HERE/../.." && pwd)/secops/reports"
+mkdir -p "$LOGS"
 SKIP="${SKIP:-}"
 # The snap's `k6` launcher can fail under snap-confine; the binary inside the snap still works
 K6=k6
@@ -20,10 +23,10 @@ for test in "$HERE"/functional/*.test.js; do
   if [[ " $SKIP " == *" $name "* ]]; then
     printf '  skip  %s\n' "$name"; continue
   fi
-  if "$K6" run --quiet "$@" "$test" >"/tmp/k6-$name.log" 2>&1; then
+  if "$K6" run --quiet "$@" "$test" >"$LOGS/k6-$name.log" 2>&1; then
     printf '  ok    %s\n' "$name"
   else
-    printf '  FAIL  %s  (log: /tmp/k6-%s.log)\n' "$name" "$name"
+    printf '  FAIL  %s  (log: %s/k6-%s.log)\n' "$name" "$LOGS" "$name"
     failed+=("$name")
   fi
 done

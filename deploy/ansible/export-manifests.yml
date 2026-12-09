@@ -1,0 +1,73 @@
+# Writes the Kubernetes objects deploy.yml applies as plain YAML into deploy/k8s/, one file per
+# object, with every template value filled in. For reading and reviewing only: deploy.yml stays
+# the way to deploy, and secret values are placeholders here (the real ones live in the vault).
+#
+#   ansible-playbook export-manifests.yml
+- name: Export the rendered Kubernetes manifests
+  hosts: local
+  gather_facts: false
+  vars:
+    out_dir: "{{ playbook_dir }}/../k8s"
+    secret_placeholder: "<from the Ansible vault>"
+    # Placeholders for the vault values the templates use
+    rabbitmq_username: relieflink
+    rabbitmq_password_hash: "{{ secret_placeholder }}"
+    grafana_admin_password: "{{ secret_placeholder }}"
+    # role → (namespace, templates), in the order deploy.yml applies them
+    exports:
+      - { role: platform, namespace: "{{ app_namespace }}", templates: [mongodb.yml, rabbitmq.yml, mailpit.yml] }
+      - { role: storage, namespace: "{{ app_namespace }}", templates: [coordinator.yml, storage-nodes.yml] }
+      - { role: app, namespace: "{{ app_namespace }}", templates: [services.yml, client.yml, ingress.yml] }
+      - { role: monitoring, namespace: "{{ monitoring_namespace }}", templates: [prometheus.yml, grafana.yml, ingress.yml] }
+  tasks:
+    - name: Build the RabbitMQ definitions, as the platform role does
+      ansible.builtin.set_fact:
+        rabbitmq_definitions: >-
+          {{ lookup('file', playbook_dir ~ '/../rabbitmq/definitions.json') | from_json
+             | combine({
+                 'users': [{'name': rabbitmq_username, 'password_hash': rabbitmq_password_hash,
+                            'hashing_algorithm': 'rabbit_password_hashing_sha256', 'tags': ['administrator']}],
+                 'permissions': [{'user': rabbitmq_username, 'vhost': '/',
+                                  'configure': '.*', 'write': '.*', 'read': '.*'}]
+               }) }}
+
+    - name: Start from an empty folder, so objects that were removed do not linger
+      ansible.builtin.file:
+        path: "{{ out_dir }}/{{ item }}"
+        state: absent
+      loop: [cluster, secrets, platform, storage, app, monitoring]
+
+    - name: Create the folders
+      ansible.builtin.file:
+        path: "{{ out_dir }}/{{ item }}"
+        state: directory
+        mode: "0755"
+      loop: [cluster, secrets, platform, storage, app, monitoring]
+
+    - name: Write the namespaces (cluster role)
+      ansible.builtin.copy:
+        dest: "{{ out_dir }}/cluster/namespace-{{ item }}.yml"
+        mode: "0644"
+        content: "{{ {'apiVersion': 'v1', 'kind': 'Namespace', 'metadata': {'name': item}} | to_nice_yaml(indent=2, sort_keys=False) }}"
+      loop:
+        - "{{ app_namespace }}"
+        - "{{ monitoring_namespace }}"
+
+    - name: Write the app Secret (secrets role), with placeholder values
+      ansible.builtin.copy:
+        dest: "{{ out_dir }}/secrets/secret-relieflink-secrets.yml"
+        mode: "0644"
+        content: >-
+          {{ {'apiVersion': 'v1', 'kind': 'Secret', 'type': 'Opaque',
+              'metadata': {'name': 'relieflink-secrets', 'namespace': app_namespace},
+              'stringData': dict(['JWT_SECRET', 'INTERNAL_TOKEN', 'RABBITMQ_USERNAME', 'RABBITMQ_PASSWORD',
+                                  'MONGO_USERNAME', 'MONGO_PASSWORD', 'MAIL_USERNAME', 'MAIL_PASSWORD']
+                                 | zip_longest([], fillvalue=secret_placeholder))}
+             | to_nice_yaml(indent=2, sort_keys=False) }}
+
+    - name: Write every object of every template, one file each
+      ansible.builtin.include_tasks: export-template.yml
+      loop: "{{ exports | subelements('templates') }}"
+      loop_control:
+        loop_var: export
+        label: "{{ export.0.role }}/{{ export.1 }}"

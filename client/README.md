@@ -36,7 +36,7 @@ src/
 | all | `/profile` | details, password change, sign out |
 
 No screen path starts with an API prefix (`/auth/`, `/me`, `/resources`, `/requests`, `/tasks`,
-`/handovers`, `/events`, `/tracking`); the ingress sends those to the services, so a reload on
+`/handovers`, `/events`, `/tracking`); nginx proxies those to the services, so a reload on
 such a page would get JSON. `router.test.ts` checks this.
 
 ## Accessibility
@@ -95,8 +95,13 @@ docker run -p 8080:8080 relieflink-client
 
 A Node stage builds the app, then an unprivileged nginx (non-root, port 8080) serves it: hashed
 assets are cached for a year, every other path falls back to `index.html` (client-side routing),
-security headers and a Content-Security-Policy are set, and `/healthz` answers the probes. The
-API is not proxied here; in Kubernetes the ingress routes API paths to the services.
+security headers and a Content-Security-Policy are set, and `/healthz` answers the probes.
+
+The same nginx is the reverse proxy for the API, and the only way into the app: the ingress sends
+everything to it, and it passes the API paths to the cluster-internal services (`resource-service`,
+`request-service`, `notification-service`), with no buffering and long timeouts for the live
+streams and the GPS WebSocket. The service names are resolved when nginx starts, so the image runs
+in the cluster, next to those Services.
 
 ## Test and build
 

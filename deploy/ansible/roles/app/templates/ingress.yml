@@ -1,4 +1,5 @@
-# http://relieflink.local: API paths go to their service, everything else to the client.
+# http://relieflink.local goes to the client only: its nginx serves the app and is the reverse
+# proxy for the API, so the backend Services are never reachable from outside the cluster.
 # Long timeouts and no buffering keep the live streams (/events, /tracking) open.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -14,18 +15,10 @@ spec:
     - host: {{ app_host }}
       http:
         paths:
-{% for path, svc, port in [
-     ('/auth', 'resource-service', 8082), ('/me', 'resource-service', 8082),
-     ('/resources', 'resource-service', 8082), ('/catalogue', 'resource-service', 8082),
-     ('/requests', 'request-service', 8083), ('/tasks', 'request-service', 8083),
-     ('/handovers', 'request-service', 8083),
-     ('/events', 'notification-service', 8085), ('/tracking', 'notification-service', 8085),
-     ('/', 'client', 8080)] %}
-          - path: {{ path }}
+          - path: /
             pathType: Prefix
             backend:
               service:
-                name: {{ svc }}
+                name: client
                 port:
-                  number: {{ port }}
-{% endfor %}
+                  number: 8080

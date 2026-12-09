@@ -61,17 +61,15 @@ public class MatchNotifier {
                 "load", req.getVolunteerLoad(), "pickup_otp", req.getPickupOtp(), "pickups", pickups));
         byOrg.forEach((org, allocations) -> events.notify(EventService.ORGANISATION, org, "PICKUP_SCHEDULED", payload(
                 "request_id", req.getRequestId(), "allocations", allocations, "volunteer", contactOf(vol))));
-        events.notify(EventService.USER, req.getUserId(), "MATCHED", payload(
-                "request_id", req.getRequestId(), "volunteer", contactOf(vol)));
+        // Not who: the volunteer has not accepted yet. The user sees them after ACCEPTED.
+        events.notify(EventService.USER, req.getUserId(), "MATCHED", payload("request_id", req.getRequestId()));
     }
 
     private void transport(EmergencyRequest req) {
-        Volunteer vol = volunteer(req);
         events.notify(EventService.VOLUNTEER, req.getAssignedVolunteerId(), "TASK_ASSIGNED", payload(
                 "request_id", req.getRequestId(), "mode", req.getType().mode(), "pickup", req.getLocation(),
                 "destination", req.getDestination(), "seats", req.getQuantityRequired()));
-        events.notify(EventService.USER, req.getUserId(), "MATCHED", payload(
-                "request_id", req.getRequestId(), "volunteer", contactOf(vol)));
+        events.notify(EventService.USER, req.getUserId(), "MATCHED", payload("request_id", req.getRequestId()));
     }
 
     private void shelter(EmergencyRequest req, Resource shelter) {

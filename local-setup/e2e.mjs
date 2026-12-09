@@ -248,7 +248,7 @@ async function deliveryFlow(people, streams, ws, res) {
   const matched = await waitStatus(user, id, ['MATCHED']);
   check('matched by the Matching Service', matched.data?.status === 'MATCHED', `status ${matched.data?.status}, attempts ${matched.data?.matchAttempts}`);
   check('allocated from the organisation', matched.data?.allocations?.[0]?.resource_id === res.waterId);
-  check('user sees the volunteer', matched.data?.volunteer?.name === 'Ravi Kumar');
+  check('user is not told who until the volunteer accepts', matched.data?.volunteer == null);
 
   check('volunteer notified TASK_ASSIGNED', Boolean(await streams.vol.waitFor((e) => e.data.event === 'TASK_ASSIGNED')));
   check('organisation notified PICKUP_SCHEDULED', Boolean(await streams.org.waitFor((e) => e.data.event === 'PICKUP_SCHEDULED')));
@@ -268,6 +268,8 @@ async function deliveryFlow(people, streams, ws, res) {
   const accept = await call(REQUEST, 'POST', `/requests/${encodeURIComponent(id)}/respond`, { token: vol.token, body: { action: 'ACCEPT' } });
   check('volunteer accepts', accept.data?.status === 'ACCEPTED');
   check('user notified ACCEPTED', Boolean(await streams.user.waitFor((e) => e.data.event === 'ACCEPTED')));
+  const seen = await call(REQUEST, 'GET', `/requests/${encodeURIComponent(id)}`, { token: user.token });
+  check('user sees the volunteer once accepted', seen.data?.volunteer?.name === 'Ravi Kumar');
   hand = await call(REQUEST, 'GET', '/handovers', { token: org.token });
   check('handover now ready', hand.data?.handovers?.find((h) => h.request_id === id)?.ready === true);
 

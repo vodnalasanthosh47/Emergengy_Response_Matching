@@ -62,11 +62,10 @@ Account → Security → generate a token, and:
 SONAR_TOKEN=<your token> secops/scan.sh sonar
 ```
 
-**ZAP against the production image** (what users actually get, not the dev server):
+**ZAP against the deployment** (what users actually get, through the ingress and the client's
+nginx, as the pipeline runs it):
 
 ```bash
-docker build -t relieflink-client client
-docker run -d --rm --name zap-target -p 127.0.0.1:8088:8080 relieflink-client
-ZAP_TARGET=http://host.docker.internal:8088 secops/scan.sh zap
-docker stop zap-target
+ZAP_TARGET=http://relieflink.local \
+ZAP_DOCKER_ARGS="--network minikube --add-host relieflink.local:$(minikube ip)" secops/scan.sh zap
 ```

@@ -3,8 +3,9 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
-// In production the NGINX ingress routes these paths (ARCHITECTURE.md §3). In development the
-// Vite server plays that role, so the app always calls its own origin with relative URLs.
+// In production the client's nginx (nginx.conf) proxies these paths to the services. In
+// development the Vite server plays that role, so the app always calls its own origin with
+// relative URLs.
 const resourceService = process.env.RESOURCE_SERVICE_URL ?? 'http://localhost:8082';
 const requestService = process.env.REQUEST_SERVICE_URL ?? 'http://localhost:8083';
 const notificationService = process.env.NOTIFICATION_SERVICE_URL ?? 'http://localhost:8085';

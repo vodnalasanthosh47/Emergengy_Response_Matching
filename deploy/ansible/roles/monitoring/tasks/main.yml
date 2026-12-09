@@ -6,6 +6,7 @@
   loop:
     - prometheus.yml
     - grafana.yml
+    - ingress.yml
 
 - name: Wait until they are ready
   ansible.builtin.command: kubectl -n {{ monitoring_namespace }} rollout status deployment/{{ item }} --timeout=300s

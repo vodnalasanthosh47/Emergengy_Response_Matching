@@ -135,7 +135,10 @@ class CreateAndViewTest extends EndToEndTest {
                 .andExpect(jsonPath("$.partial").value(false));
     }
 
-    /** The apps never read other records: the view names the volunteer, and tells the volunteer where to collect. */
+    /**
+     * The apps never read other records: the view names the volunteer (to the requester only once
+     * they have accepted), and tells the volunteer where to collect.
+     */
     @Test
     void viewsCarryTheVolunteerAndThePickups() throws Exception {
         Account user = fx.user(), volunteer = fx.volunteer(40), org = fx.organisation();
@@ -144,6 +147,11 @@ class CreateAndViewTest extends EndToEndTest {
         getAs(user, "/requests/" + id).andExpect(jsonPath("$.volunteer").doesNotExist());
 
         fx.match(id, volunteer, 10, Map.of(tank, 10.0));
+        getAs(user, "/requests/" + id).andExpect(jsonPath("$.status").value("MATCHED"))
+                .andExpect(jsonPath("$.volunteer").doesNotExist()); // only offered, not accepted yet
+        getAs(volunteer, "/requests/" + id).andExpect(jsonPath("$.volunteer.name").value("Ravi"));
+
+        postAs(volunteer, "/requests/" + id + "/respond", "{\"action\":\"ACCEPT\"}").andExpect(status().isOk());
         getAs(user, "/requests/" + id).andExpect(jsonPath("$.volunteer.name").value("Ravi"))
                 .andExpect(jsonPath("$.pickups").doesNotExist());
         getAs(volunteer, "/tasks").andExpect(jsonPath("$[0].pickups[0].resource_id").value(tank))

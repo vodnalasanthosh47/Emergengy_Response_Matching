@@ -64,7 +64,8 @@ class DeliveryMatchTest extends MatchingFlowTest {
 
         assertThat(BROKER.notified("PICKUP_SCHEDULED")).containsExactlyInAnyOrder("organisation." + ORG, "organisation." + ORG_2);
         assertThat(BROKER.notified("MATCHED")).containsExactly("user." + World.USER_ID);
-        assertThat(BROKER.payloadOf("MATCHED")).containsEntry("volunteer", Map.of("name", "Ravi", "contact", "+91 90000 00000"));
+        // The user is not told who until the volunteer accepts (the offer may still be turned down)
+        assertThat(BROKER.payloadOf("MATCHED")).containsEntry("request_id", req).doesNotContainKey("volunteer");
         assertThat(BROKER.sent).noneMatch(s -> s.routingKey().startsWith("notify.organisation")
                 && s.body().toString().contains(otp)); // organisations never see the pickup OTP
     }

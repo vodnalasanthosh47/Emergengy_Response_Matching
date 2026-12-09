@@ -1,0 +1,686 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboards
+  namespace: monitoring
+data:
+  relieflink-live.json: "{\n  \"uid\": \"relieflink-live\",\n  \"title\": \"ReliefLink \\u00b7 Live updates & security\",\n
+    \ \"description\": \"Event streams, GPS and push; and the signs of someone attacking logins or codes.\",\n  \"tags\":
+    [\n    \"relieflink\"\n  ],\n  \"schemaVersion\": 41,\n  \"version\": 1,\n  \"editable\": true,\n  \"refresh\": \"10s\",\n
+    \ \"time\": {\n    \"from\": \"now-30m\",\n    \"to\": \"now\"\n  },\n  \"timezone\": \"browser\",\n  \"templating\":
+    {\n    \"list\": []\n  },\n  \"annotations\": {\n    \"list\": []\n  },\n  \"panels\": [\n    {\n      \"type\": \"row\",\n
+    \     \"title\": \"Live updates\",\n      \"id\": 1,\n      \"collapsed\": false,\n      \"gridPos\": {\n        \"x\":
+    0,\n        \"y\": 0,\n        \"w\": 24,\n        \"h\": 1\n      },\n      \"panels\": []\n    },\n    {\n      \"type\":
+    \"stat\",\n      \"title\": \"Event streams open\",\n      \"description\": \"\",\n      \"datasource\": {\n        \"type\":
+    \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n
+    \         \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n
+    \         \"expr\": \"sum(relieflink_streams_open{kind=\\\"events\\\"})\",\n          \"legendFormat\": \"\"\n        }\n
+    \     ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"short\",\n          \"thresholds\":
+    {\n            \"mode\": \"absolute\",\n            \"steps\": [\n              {\n                \"color\": \"green\",\n
+    \               \"value\": null\n              }\n            ]\n          },\n          \"mappings\": []\n        },\n
+    \       \"overrides\": []\n      },\n      \"options\": {\n        \"colorMode\": \"background\",\n        \"graphMode\":
+    \"none\",\n        \"textMode\": \"auto\",\n        \"reduceOptions\": {\n          \"calcs\": [\n            \"lastNotNull\"\n
+    \         ],\n          \"fields\": \"\",\n          \"values\": false\n        }\n      },\n      \"id\": 2,\n      \"gridPos\":
+    {\n        \"x\": 0,\n        \"y\": 1,\n        \"w\": 6,\n        \"h\": 4\n      }\n    },\n    {\n      \"type\":
+    \"stat\",\n      \"title\": \"Tracking streams open\",\n      \"description\": \"\",\n      \"datasource\": {\n        \"type\":
+    \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n
+    \         \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n
+    \         \"expr\": \"sum(relieflink_streams_open{kind=\\\"tracking\\\"})\",\n          \"legendFormat\": \"\"\n        }\n
+    \     ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"short\",\n          \"thresholds\":
+    {\n            \"mode\": \"absolute\",\n            \"steps\": [\n              {\n                \"color\": \"green\",\n
+    \               \"value\": null\n              }\n            ]\n          },\n          \"mappings\": []\n        },\n
+    \       \"overrides\": []\n      },\n      \"options\": {\n        \"colorMode\": \"background\",\n        \"graphMode\":
+    \"none\",\n        \"textMode\": \"auto\",\n        \"reduceOptions\": {\n          \"calcs\": [\n            \"lastNotNull\"\n
+    \         ],\n          \"fields\": \"\",\n          \"values\": false\n        }\n      },\n      \"id\": 3,\n      \"gridPos\":
+    {\n        \"x\": 6,\n        \"y\": 1,\n        \"w\": 6,\n        \"h\": 4\n      }\n    },\n    {\n      \"type\":
+    \"stat\",\n      \"title\": \"GPS sockets open\",\n      \"description\": \"\",\n      \"datasource\": {\n        \"type\":
+    \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n
+    \         \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n
+    \         \"expr\": \"sum(relieflink_gps_sockets)\",\n          \"legendFormat\": \"\"\n        }\n      ],\n      \"fieldConfig\":
+    {\n        \"defaults\": {\n          \"unit\": \"short\",\n          \"thresholds\": {\n            \"mode\": \"absolute\",\n
+    \           \"steps\": [\n              {\n                \"color\": \"green\",\n                \"value\": null\n              }\n
+    \           ]\n          },\n          \"mappings\": []\n        },\n        \"overrides\": []\n      },\n      \"options\":
+    {\n        \"colorMode\": \"background\",\n        \"graphMode\": \"none\",\n        \"textMode\": \"auto\",\n        \"reduceOptions\":
+    {\n          \"calcs\": [\n            \"lastNotNull\"\n          ],\n          \"fields\": \"\",\n          \"values\":
+    false\n        }\n      },\n      \"id\": 4,\n      \"gridPos\": {\n        \"x\": 12,\n        \"y\": 1,\n        \"w\":
+    6,\n        \"h\": 4\n      }\n    },\n    {\n      \"type\": \"stat\",\n      \"title\": \"Push fallbacks (1h)\",\n      \"description\":
+    \"\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"targets\":
+    [\n        {\n          \"refId\": \"A\",\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\":
+    \"prometheus\"\n          },\n          \"expr\": \"sum(increase(relieflink_push_total[1h]))\",\n          \"legendFormat\":
+    \"\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"short\",\n          \"thresholds\":
+    {\n            \"mode\": \"absolute\",\n            \"steps\": [\n              {\n                \"color\": \"green\",\n
+    \               \"value\": null\n              }\n            ]\n          },\n          \"mappings\": []\n        },\n
+    \       \"overrides\": []\n      },\n      \"options\": {\n        \"colorMode\": \"background\",\n        \"graphMode\":
+    \"none\",\n        \"textMode\": \"auto\",\n        \"reduceOptions\": {\n          \"calcs\": [\n            \"lastNotNull\"\n
+    \         ],\n          \"fields\": \"\",\n          \"values\": false\n        }\n      },\n      \"id\": 5,\n      \"gridPos\":
+    {\n        \"x\": 18,\n        \"y\": 1,\n        \"w\": 6,\n        \"h\": 4\n      }\n    },\n    {\n      \"type\":
+    \"timeseries\",\n      \"title\": \"Open streams per replica\",\n      \"description\": \"\",\n      \"datasource\": {\n
+    \       \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\":
+    \"A\",\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n
+    \         \"expr\": \"sum by (instance, kind) (relieflink_streams_open)\",\n          \"legendFormat\": \"{{instance}}
+    {{kind}}\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"short\",\n          \"custom\":
+    {\n            \"fillOpacity\": 5,\n            \"lineWidth\": 2,\n            \"stacking\": {\n              \"mode\":
+    \"none\"\n            }\n          }\n        },\n        \"overrides\": []\n      },\n      \"options\": {\n        \"legend\":
+    {\n          \"displayMode\": \"list\",\n          \"placement\": \"bottom\"\n        },\n        \"tooltip\": {\n          \"mode\":
+    \"multi\"\n        }\n      },\n      \"id\": 6,\n      \"gridPos\": {\n        \"x\": 0,\n        \"y\": 5,\n        \"w\":
+    12,\n        \"h\": 8\n      }\n    },\n    {\n      \"type\": \"timeseries\",\n      \"title\": \"GPS frames per second\",\n
+    \     \"description\": \"\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n
+    \     },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"datasource\": {\n            \"type\":
+    \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n          \"expr\": \"sum by (forwarded) (rate(relieflink_gps_frames_total[$__rate_interval]))\",\n
+    \         \"legendFormat\": \"forwarded={{forwarded}}\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\":
+    {\n          \"unit\": \"short\",\n          \"custom\": {\n            \"fillOpacity\": 15,\n            \"lineWidth\":
+    2,\n            \"stacking\": {\n              \"mode\": \"normal\"\n            }\n          }\n        },\n        \"overrides\":
+    []\n      },\n      \"options\": {\n        \"legend\": {\n          \"displayMode\": \"list\",\n          \"placement\":
+    \"bottom\"\n        },\n        \"tooltip\": {\n          \"mode\": \"multi\"\n        }\n      },\n      \"id\": 7,\n
+    \     \"gridPos\": {\n        \"x\": 12,\n        \"y\": 5,\n        \"w\": 12,\n        \"h\": 8\n      }\n    },\n    {\n
+    \     \"type\": \"timeseries\",\n      \"title\": \"Push fallbacks per minute\",\n      \"description\": \"\",\n      \"datasource\":
+    {\n        \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\":
+    \"A\",\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n
+    \         \"expr\": \"sum by (outcome) (rate(relieflink_push_total[$__rate_interval])) * 60\",\n          \"legendFormat\":
+    \"{{outcome}}\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"short\",\n
+    \         \"custom\": {\n            \"fillOpacity\": 5,\n            \"lineWidth\": 2,\n            \"stacking\": {\n
+    \             \"mode\": \"none\"\n            }\n          }\n        },\n        \"overrides\": []\n      },\n      \"options\":
+    {\n        \"legend\": {\n          \"displayMode\": \"list\",\n          \"placement\": \"bottom\"\n        },\n        \"tooltip\":
+    {\n          \"mode\": \"multi\"\n        }\n      },\n      \"id\": 8,\n      \"gridPos\": {\n        \"x\": 0,\n        \"y\":
+    13,\n        \"w\": 12,\n        \"h\": 8\n      }\n    },\n    {\n      \"type\": \"timeseries\",\n      \"title\": \"Broker
+    messages published / delivered\",\n      \"description\": \"\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n
+    \       \"uid\": \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"datasource\":
+    {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n          \"expr\": \"sum(rate(rabbitmq_global_messages_received_total[$__rate_interval]))\",\n
+    \         \"legendFormat\": \"published\"\n        },\n        {\n          \"refId\": \"B\",\n          \"datasource\":
+    {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n          \"expr\": \"sum(rate(rabbitmq_global_messages_delivered_total[$__rate_interval]))\",\n
+    \         \"legendFormat\": \"delivered\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\":
+    \"short\",\n          \"custom\": {\n            \"fillOpacity\": 5,\n            \"lineWidth\": 2,\n            \"stacking\":
+    {\n              \"mode\": \"none\"\n            }\n          }\n        },\n        \"overrides\": []\n      },\n      \"options\":
+    {\n        \"legend\": {\n          \"displayMode\": \"list\",\n          \"placement\": \"bottom\"\n        },\n        \"tooltip\":
+    {\n          \"mode\": \"multi\"\n        }\n      },\n      \"id\": 9,\n      \"gridPos\": {\n        \"x\": 12,\n        \"y\":
+    13,\n        \"w\": 12,\n        \"h\": 8\n      }\n    },\n    {\n      \"type\": \"row\",\n      \"title\": \"Security
+    signals\",\n      \"id\": 10,\n      \"collapsed\": false,\n      \"gridPos\": {\n        \"x\": 0,\n        \"y\": 21,\n
+    \       \"w\": 24,\n        \"h\": 1\n      },\n      \"panels\": []\n    },\n    {\n      \"type\": \"timeseries\",\n
+    \     \"title\": \"Failed logins per minute\",\n      \"description\": \"\",\n      \"datasource\": {\n        \"type\":
+    \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n
+    \         \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n
+    \         \"expr\": \"sum(rate(http_server_requests_seconds_count{uri=\\\"/auth/login\\\", status=\\\"401\\\"}[$__rate_interval]))
+    * 60\",\n          \"legendFormat\": \"failed logins\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\":
+    {\n          \"unit\": \"short\",\n          \"custom\": {\n            \"fillOpacity\": 5,\n            \"lineWidth\":
+    2,\n            \"stacking\": {\n              \"mode\": \"none\"\n            }\n          }\n        },\n        \"overrides\":
+    []\n      },\n      \"options\": {\n        \"legend\": {\n          \"displayMode\": \"list\",\n          \"placement\":
+    \"bottom\"\n        },\n        \"tooltip\": {\n          \"mode\": \"multi\"\n        }\n      },\n      \"id\": 11,\n
+    \     \"gridPos\": {\n        \"x\": 0,\n        \"y\": 22,\n        \"w\": 8,\n        \"h\": 8\n      }\n    },\n    {\n
+    \     \"type\": \"timeseries\",\n      \"title\": \"Password-reset activity per minute\",\n      \"description\": \"\",\n
+    \     \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"targets\":
+    [\n        {\n          \"refId\": \"A\",\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\":
+    \"prometheus\"\n          },\n          \"expr\": \"sum by (uri, status) (rate(http_server_requests_seconds_count{uri=~\\\"/auth/password/.*\\\"}[$__rate_interval]))
+    * 60\",\n          \"legendFormat\": \"{{uri}} {{status}}\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\":
+    {\n          \"unit\": \"short\",\n          \"custom\": {\n            \"fillOpacity\": 5,\n            \"lineWidth\":
+    2,\n            \"stacking\": {\n              \"mode\": \"none\"\n            }\n          }\n        },\n        \"overrides\":
+    []\n      },\n      \"options\": {\n        \"legend\": {\n          \"displayMode\": \"list\",\n          \"placement\":
+    \"bottom\"\n        },\n        \"tooltip\": {\n          \"mode\": \"multi\"\n        }\n      },\n      \"id\": 12,\n
+    \     \"gridPos\": {\n        \"x\": 8,\n        \"y\": 22,\n        \"w\": 8,\n        \"h\": 8\n      }\n    },\n    {\n
+    \     \"type\": \"timeseries\",\n      \"title\": \"Refused tokens (401/403) per minute\",\n      \"description\": \"\",\n
+    \     \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"targets\":
+    [\n        {\n          \"refId\": \"A\",\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\":
+    \"prometheus\"\n          },\n          \"expr\": \"sum by (application, status) (rate(http_server_requests_seconds_count{status=~\\\"401|403\\\"}[$__rate_interval]))
+    * 60\",\n          \"legendFormat\": \"{{application}} {{status}}\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\":
+    {\n          \"unit\": \"short\",\n          \"custom\": {\n            \"fillOpacity\": 5,\n            \"lineWidth\":
+    2,\n            \"stacking\": {\n              \"mode\": \"none\"\n            }\n          }\n        },\n        \"overrides\":
+    []\n      },\n      \"options\": {\n        \"legend\": {\n          \"displayMode\": \"list\",\n          \"placement\":
+    \"bottom\"\n        },\n        \"tooltip\": {\n          \"mode\": \"multi\"\n        }\n      },\n      \"id\": 13,\n
+    \     \"gridPos\": {\n        \"x\": 16,\n        \"y\": 22,\n        \"w\": 8,\n        \"h\": 8\n      }\n    },\n    {\n
+    \     \"type\": \"table\",\n      \"title\": \"Firing alerts\",\n      \"description\": \"\",\n      \"datasource\": {\n
+    \       \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\":
+    \"A\",\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n
+    \         \"expr\": \"ALERTS{alertstate=\\\"firing\\\"}\",\n          \"format\": \"table\",\n          \"instant\": true\n
+    \       }\n      ],\n      \"options\": {\n        \"showHeader\": true\n      },\n      \"fieldConfig\": {\n        \"defaults\":
+    {},\n        \"overrides\": []\n      },\n      \"transformations\": [\n        {\n          \"id\": \"organize\",\n          \"options\":
+    {\n            \"excludeByName\": {\n              \"Time\": true,\n              \"__name__\": true\n            }\n
+    \         }\n        }\n      ],\n      \"id\": 14,\n      \"gridPos\": {\n        \"x\": 0,\n        \"y\": 30,\n        \"w\":
+    24,\n        \"h\": 6\n      }\n    }\n  ]\n}\n"
+  relieflink-matching.json: "{\n  \"uid\": \"relieflink-matching\",\n  \"title\": \"ReliefLink \\u00b7 Requests & matching\",\n
+    \ \"description\": \"Requests coming in, how matching keeps up, and what happens to them.\",\n  \"tags\": [\n    \"relieflink\"\n
+    \ ],\n  \"schemaVersion\": 41,\n  \"version\": 1,\n  \"editable\": true,\n  \"refresh\": \"10s\",\n  \"time\": {\n    \"from\":
+    \"now-30m\",\n    \"to\": \"now\"\n  },\n  \"timezone\": \"browser\",\n  \"templating\": {\n    \"list\": []\n  },\n  \"annotations\":
+    {\n    \"list\": []\n  },\n  \"panels\": [\n    {\n      \"type\": \"row\",\n      \"title\": \"Now\",\n      \"id\":
+    1,\n      \"collapsed\": false,\n      \"gridPos\": {\n        \"x\": 0,\n        \"y\": 0,\n        \"w\": 24,\n        \"h\":
+    1\n      },\n      \"panels\": []\n    },\n    {\n      \"type\": \"stat\",\n      \"title\": \"Waiting for matching\",\n
+    \     \"description\": \"\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n
+    \     },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"datasource\": {\n            \"type\":
+    \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n          \"expr\": \"sum(rabbitmq_detailed_queue_messages_ready{queue=\\\"matching.requests\\\"})\",\n
+    \         \"legendFormat\": \"\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\":
+    \"short\",\n          \"thresholds\": {\n            \"mode\": \"absolute\",\n            \"steps\": [\n              {\n
+    \               \"color\": \"green\",\n                \"value\": null\n              },\n              {\n                \"color\":
+    \"orange\",\n                \"value\": 20\n              },\n              {\n                \"color\": \"red\",\n                \"value\":
+    50\n              }\n            ]\n          },\n          \"mappings\": []\n        },\n        \"overrides\": []\n
+    \     },\n      \"options\": {\n        \"colorMode\": \"background\",\n        \"graphMode\": \"none\",\n        \"textMode\":
+    \"auto\",\n        \"reduceOptions\": {\n          \"calcs\": [\n            \"lastNotNull\"\n          ],\n          \"fields\":
+    \"\",\n          \"values\": false\n        }\n      },\n      \"id\": 2,\n      \"gridPos\": {\n        \"x\": 0,\n        \"y\":
+    1,\n        \"w\": 4,\n        \"h\": 4\n      }\n    },\n    {\n      \"type\": \"stat\",\n      \"title\": \"Parked
+    for retry\",\n      \"description\": \"\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\":
+    \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"datasource\": {\n
+    \           \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n          \"expr\": \"sum(rabbitmq_detailed_queue_messages{queue=~\\\"matching.retry.*\\\"})\",\n
+    \         \"legendFormat\": \"\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\":
+    \"short\",\n          \"thresholds\": {\n            \"mode\": \"absolute\",\n            \"steps\": [\n              {\n
+    \               \"color\": \"green\",\n                \"value\": null\n              }\n            ]\n          },\n
+    \         \"mappings\": []\n        },\n        \"overrides\": []\n      },\n      \"options\": {\n        \"colorMode\":
+    \"background\",\n        \"graphMode\": \"none\",\n        \"textMode\": \"auto\",\n        \"reduceOptions\": {\n          \"calcs\":
+    [\n            \"lastNotNull\"\n          ],\n          \"fields\": \"\",\n          \"values\": false\n        }\n      },\n
+    \     \"id\": 3,\n      \"gridPos\": {\n        \"x\": 4,\n        \"y\": 1,\n        \"w\": 4,\n        \"h\": 4\n      }\n
+    \   },\n    {\n      \"type\": \"stat\",\n      \"title\": \"Dead-lettered\",\n      \"description\": \"Requests that
+    failed matching repeatedly. Anything here needs a look.\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n
+    \       \"uid\": \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"datasource\":
+    {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n          \"expr\": \"sum(rabbitmq_detailed_queue_messages{queue=\\\"matching.dead\\\"})\",\n
+    \         \"legendFormat\": \"\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\":
+    \"short\",\n          \"thresholds\": {\n            \"mode\": \"absolute\",\n            \"steps\": [\n              {\n
+    \               \"color\": \"green\",\n                \"value\": null\n              },\n              {\n                \"color\":
+    \"red\",\n                \"value\": 1\n              }\n            ]\n          },\n          \"mappings\": []\n        },\n
+    \       \"overrides\": []\n      },\n      \"options\": {\n        \"colorMode\": \"background\",\n        \"graphMode\":
+    \"none\",\n        \"textMode\": \"auto\",\n        \"reduceOptions\": {\n          \"calcs\": [\n            \"lastNotNull\"\n
+    \         ],\n          \"fields\": \"\",\n          \"values\": false\n        }\n      },\n      \"id\": 4,\n      \"gridPos\":
+    {\n        \"x\": 8,\n        \"y\": 1,\n        \"w\": 4,\n        \"h\": 4\n      }\n    },\n    {\n      \"type\":
+    \"stat\",\n      \"title\": \"Matching consumers\",\n      \"description\": \"\",\n      \"datasource\": {\n        \"type\":
+    \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n
+    \         \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n
+    \         \"expr\": \"sum(rabbitmq_detailed_queue_consumers{queue=\\\"matching.requests\\\"})\",\n          \"legendFormat\":
+    \"\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"short\",\n          \"thresholds\":
+    {\n            \"mode\": \"absolute\",\n            \"steps\": [\n              {\n                \"color\": \"red\",\n
+    \               \"value\": null\n              },\n              {\n                \"color\": \"green\",\n                \"value\":
+    1\n              }\n            ]\n          },\n          \"mappings\": []\n        },\n        \"overrides\": []\n      },\n
+    \     \"options\": {\n        \"colorMode\": \"background\",\n        \"graphMode\": \"none\",\n        \"textMode\":
+    \"auto\",\n        \"reduceOptions\": {\n          \"calcs\": [\n            \"lastNotNull\"\n          ],\n          \"fields\":
+    \"\",\n          \"values\": false\n        }\n      },\n      \"id\": 5,\n      \"gridPos\": {\n        \"x\": 12,\n
+    \       \"y\": 1,\n        \"w\": 4,\n        \"h\": 4\n      }\n    },\n    {\n      \"type\": \"stat\",\n      \"title\":
+    \"Time to match p95 (1h)\",\n      \"description\": \"\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n
+    \       \"uid\": \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"datasource\":
+    {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n          \"expr\": \"histogram_quantile(0.95,
+    sum by (le) (rate(relieflink_match_time_seconds_bucket[1h])))\",\n          \"legendFormat\": \"\"\n        }\n      ],\n
+    \     \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"s\",\n          \"thresholds\": {\n            \"mode\":
+    \"absolute\",\n            \"steps\": [\n              {\n                \"color\": \"green\",\n                \"value\":
+    null\n              }\n            ]\n          },\n          \"mappings\": []\n        },\n        \"overrides\": []\n
+    \     },\n      \"options\": {\n        \"colorMode\": \"background\",\n        \"graphMode\": \"none\",\n        \"textMode\":
+    \"auto\",\n        \"reduceOptions\": {\n          \"calcs\": [\n            \"lastNotNull\"\n          ],\n          \"fields\":
+    \"\",\n          \"values\": false\n        }\n      },\n      \"id\": 6,\n      \"gridPos\": {\n        \"x\": 16,\n
+    \       \"y\": 1,\n        \"w\": 4,\n        \"h\": 4\n      }\n    },\n    {\n      \"type\": \"stat\",\n      \"title\":
+    \"Unfulfilled (24h)\",\n      \"description\": \"\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\":
+    \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"datasource\": {\n
+    \           \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n          \"expr\": \"sum(increase(relieflink_match_attempts_total{outcome=\\\"unfulfilled\\\"}[24h]))\",\n
+    \         \"legendFormat\": \"\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\":
+    \"short\",\n          \"thresholds\": {\n            \"mode\": \"absolute\",\n            \"steps\": [\n              {\n
+    \               \"color\": \"green\",\n                \"value\": null\n              },\n              {\n                \"color\":
+    \"orange\",\n                \"value\": 1\n              }\n            ]\n          },\n          \"mappings\": []\n
+    \       },\n        \"overrides\": []\n      },\n      \"options\": {\n        \"colorMode\": \"background\",\n        \"graphMode\":
+    \"none\",\n        \"textMode\": \"auto\",\n        \"reduceOptions\": {\n          \"calcs\": [\n            \"lastNotNull\"\n
+    \         ],\n          \"fields\": \"\",\n          \"values\": false\n        }\n      },\n      \"id\": 7,\n      \"gridPos\":
+    {\n        \"x\": 20,\n        \"y\": 1,\n        \"w\": 4,\n        \"h\": 4\n      }\n    },\n    {\n      \"type\":
+    \"row\",\n      \"title\": \"Flow\",\n      \"id\": 8,\n      \"collapsed\": false,\n      \"gridPos\": {\n        \"x\":
+    0,\n        \"y\": 5,\n        \"w\": 24,\n        \"h\": 1\n      },\n      \"panels\": []\n    },\n    {\n      \"type\":
+    \"timeseries\",\n      \"title\": \"Requests received per minute, by type\",\n      \"description\": \"\",\n      \"datasource\":
+    {\n        \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\":
+    \"A\",\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n
+    \         \"expr\": \"sum by (type) (rate(relieflink_requests_received_total[$__rate_interval])) * 60\",\n          \"legendFormat\":
+    \"{{type}}\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"short\",\n
+    \         \"custom\": {\n            \"fillOpacity\": 15,\n            \"lineWidth\": 2,\n            \"stacking\": {\n
+    \             \"mode\": \"normal\"\n            }\n          }\n        },\n        \"overrides\": []\n      },\n      \"options\":
+    {\n        \"legend\": {\n          \"displayMode\": \"list\",\n          \"placement\": \"bottom\"\n        },\n        \"tooltip\":
+    {\n          \"mode\": \"multi\"\n        }\n      },\n      \"id\": 9,\n      \"gridPos\": {\n        \"x\": 0,\n        \"y\":
+    6,\n        \"w\": 12,\n        \"h\": 8\n      }\n    },\n    {\n      \"type\": \"timeseries\",\n      \"title\": \"Matching
+    attempts per minute, by outcome\",\n      \"description\": \"\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n
+    \       \"uid\": \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"datasource\":
+    {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n          \"expr\": \"sum
+    by (outcome) (rate(relieflink_match_attempts_total[$__rate_interval])) * 60\",\n          \"legendFormat\": \"{{outcome}}\"\n
+    \       }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"short\",\n          \"custom\":
+    {\n            \"fillOpacity\": 15,\n            \"lineWidth\": 2,\n            \"stacking\": {\n              \"mode\":
+    \"normal\"\n            }\n          }\n        },\n        \"overrides\": []\n      },\n      \"options\": {\n        \"legend\":
+    {\n          \"displayMode\": \"list\",\n          \"placement\": \"bottom\"\n        },\n        \"tooltip\": {\n          \"mode\":
+    \"multi\"\n        }\n      },\n      \"id\": 10,\n      \"gridPos\": {\n        \"x\": 12,\n        \"y\": 6,\n        \"w\":
+    12,\n        \"h\": 8\n      }\n    },\n    {\n      \"type\": \"timeseries\",\n      \"title\": \"Time to match\",\n
+    \     \"description\": \"From the start of the search to MATCHED. Requests that needed retries take 30 s, 2 min or 5 min
+    longer.\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"targets\":
+    [\n        {\n          \"refId\": \"A\",\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\":
+    \"prometheus\"\n          },\n          \"expr\": \"histogram_quantile(0.5, sum by (le) (rate(relieflink_match_time_seconds_bucket[$__rate_interval])))\",\n
+    \         \"legendFormat\": \"median\"\n        },\n        {\n          \"refId\": \"B\",\n          \"datasource\":
+    {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n          \"expr\": \"histogram_quantile(0.95,
+    sum by (le) (rate(relieflink_match_time_seconds_bucket[$__rate_interval])))\",\n          \"legendFormat\": \"p95\"\n
+    \       }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"s\",\n          \"custom\":
+    {\n            \"fillOpacity\": 5,\n            \"lineWidth\": 2,\n            \"stacking\": {\n              \"mode\":
+    \"none\"\n            }\n          }\n        },\n        \"overrides\": []\n      },\n      \"options\": {\n        \"legend\":
+    {\n          \"displayMode\": \"list\",\n          \"placement\": \"bottom\"\n        },\n        \"tooltip\": {\n          \"mode\":
+    \"multi\"\n        }\n      },\n      \"id\": 11,\n      \"gridPos\": {\n        \"x\": 0,\n        \"y\": 14,\n        \"w\":
+    12,\n        \"h\": 8\n      }\n    },\n    {\n      \"type\": \"timeseries\",\n      \"title\": \"Matching queues\",\n
+    \     \"description\": \"\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n
+    \     },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"datasource\": {\n            \"type\":
+    \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n          \"expr\": \"sum by (queue) (rabbitmq_detailed_queue_messages{queue=~\\\"matching.*\\\"})\",\n
+    \         \"legendFormat\": \"{{queue}}\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\":
+    \"short\",\n          \"custom\": {\n            \"fillOpacity\": 5,\n            \"lineWidth\": 2,\n            \"stacking\":
+    {\n              \"mode\": \"none\"\n            }\n          }\n        },\n        \"overrides\": []\n      },\n      \"options\":
+    {\n        \"legend\": {\n          \"displayMode\": \"list\",\n          \"placement\": \"bottom\"\n        },\n        \"tooltip\":
+    {\n          \"mode\": \"multi\"\n        }\n      },\n      \"id\": 12,\n      \"gridPos\": {\n        \"x\": 12,\n        \"y\":
+    14,\n        \"w\": 12,\n        \"h\": 8\n      }\n    },\n    {\n      \"type\": \"timeseries\",\n      \"title\": \"Requests
+    finished per minute\",\n      \"description\": \"\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\":
+    \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"datasource\": {\n
+    \           \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n          \"expr\": \"sum by
+    (status) (rate(relieflink_requests_finished_total[$__rate_interval])) * 60\",\n          \"legendFormat\": \"{{status}}\"\n
+    \       }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"short\",\n          \"custom\":
+    {\n            \"fillOpacity\": 15,\n            \"lineWidth\": 2,\n            \"stacking\": {\n              \"mode\":
+    \"normal\"\n            }\n          }\n        },\n        \"overrides\": []\n      },\n      \"options\": {\n        \"legend\":
+    {\n          \"displayMode\": \"list\",\n          \"placement\": \"bottom\"\n        },\n        \"tooltip\": {\n          \"mode\":
+    \"multi\"\n        }\n      },\n      \"id\": 13,\n      \"gridPos\": {\n        \"x\": 0,\n        \"y\": 22,\n        \"w\":
+    12,\n        \"h\": 8\n      }\n    },\n    {\n      \"type\": \"timeseries\",\n      \"title\": \"Refused pickup and
+    delivery codes per minute\",\n      \"description\": \"\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n
+    \       \"uid\": \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"datasource\":
+    {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n          \"expr\": \"sum
+    by (code, reason) (rate(relieflink_otp_rejected_total[$__rate_interval])) * 60\",\n          \"legendFormat\": \"{{code}}
+    {{reason}}\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"short\",\n
+    \         \"custom\": {\n            \"fillOpacity\": 5,\n            \"lineWidth\": 2,\n            \"stacking\": {\n
+    \             \"mode\": \"none\"\n            }\n          }\n        },\n        \"overrides\": []\n      },\n      \"options\":
+    {\n        \"legend\": {\n          \"displayMode\": \"list\",\n          \"placement\": \"bottom\"\n        },\n        \"tooltip\":
+    {\n          \"mode\": \"multi\"\n        }\n      },\n      \"id\": 14,\n      \"gridPos\": {\n        \"x\": 12,\n        \"y\":
+    22,\n        \"w\": 12,\n        \"h\": 8\n      }\n    }\n  ]\n}\n"
+  relieflink-services.json: "{\n  \"uid\": \"relieflink-services\",\n  \"title\": \"ReliefLink \\u00b7 Services\",\n  \"description\":
+    \"Is every service up, how busy is it, how often does it fail and how fast does it answer.\",\n  \"tags\": [\n    \"relieflink\"\n
+    \ ],\n  \"schemaVersion\": 41,\n  \"version\": 1,\n  \"editable\": true,\n  \"refresh\": \"10s\",\n  \"time\": {\n    \"from\":
+    \"now-30m\",\n    \"to\": \"now\"\n  },\n  \"timezone\": \"browser\",\n  \"templating\": {\n    \"list\": []\n  },\n  \"annotations\":
+    {\n    \"list\": []\n  },\n  \"panels\": [\n    {\n      \"type\": \"row\",\n      \"title\": \"Up\",\n      \"id\": 1,\n
+    \     \"collapsed\": false,\n      \"gridPos\": {\n        \"x\": 0,\n        \"y\": 0,\n        \"w\": 24,\n        \"h\":
+    1\n      },\n      \"panels\": []\n    },\n    {\n      \"type\": \"stat\",\n      \"title\": \"resource-service\",\n
+    \     \"description\": \"\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n
+    \     },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"datasource\": {\n            \"type\":
+    \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n          \"expr\": \"min(up{service=\\\"resource-service\\\"})\",\n
+    \         \"legendFormat\": \"resource-service\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\":
+    {\n          \"unit\": \"short\",\n          \"thresholds\": {\n            \"mode\": \"absolute\",\n            \"steps\":
+    [\n              {\n                \"color\": \"red\",\n                \"value\": null\n              },\n              {\n
+    \               \"color\": \"green\",\n                \"value\": 1\n              }\n            ]\n          },\n          \"mappings\":
+    [\n            {\n              \"type\": \"value\",\n              \"options\": {\n                \"0\": {\n                  \"text\":
+    \"DOWN\",\n                  \"color\": \"red\"\n                },\n                \"1\": {\n                  \"text\":
+    \"UP\",\n                  \"color\": \"green\"\n                }\n              }\n            }\n          ]\n        },\n
+    \       \"overrides\": []\n      },\n      \"options\": {\n        \"colorMode\": \"background\",\n        \"graphMode\":
+    \"none\",\n        \"textMode\": \"auto\",\n        \"reduceOptions\": {\n          \"calcs\": [\n            \"lastNotNull\"\n
+    \         ],\n          \"fields\": \"\",\n          \"values\": false\n        }\n      },\n      \"id\": 2,\n      \"gridPos\":
+    {\n        \"x\": 0,\n        \"y\": 1,\n        \"w\": 3,\n        \"h\": 3\n      }\n    },\n    {\n      \"type\":
+    \"stat\",\n      \"title\": \"request-service\",\n      \"description\": \"\",\n      \"datasource\": {\n        \"type\":
+    \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n
+    \         \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n
+    \         \"expr\": \"min(up{service=\\\"request-service\\\"})\",\n          \"legendFormat\": \"request-service\"\n        }\n
+    \     ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"short\",\n          \"thresholds\":
+    {\n            \"mode\": \"absolute\",\n            \"steps\": [\n              {\n                \"color\": \"red\",\n
+    \               \"value\": null\n              },\n              {\n                \"color\": \"green\",\n                \"value\":
+    1\n              }\n            ]\n          },\n          \"mappings\": [\n            {\n              \"type\": \"value\",\n
+    \             \"options\": {\n                \"0\": {\n                  \"text\": \"DOWN\",\n                  \"color\":
+    \"red\"\n                },\n                \"1\": {\n                  \"text\": \"UP\",\n                  \"color\":
+    \"green\"\n                }\n              }\n            }\n          ]\n        },\n        \"overrides\": []\n      },\n
+    \     \"options\": {\n        \"colorMode\": \"background\",\n        \"graphMode\": \"none\",\n        \"textMode\":
+    \"auto\",\n        \"reduceOptions\": {\n          \"calcs\": [\n            \"lastNotNull\"\n          ],\n          \"fields\":
+    \"\",\n          \"values\": false\n        }\n      },\n      \"id\": 3,\n      \"gridPos\": {\n        \"x\": 3,\n        \"y\":
+    1,\n        \"w\": 3,\n        \"h\": 3\n      }\n    },\n    {\n      \"type\": \"stat\",\n      \"title\": \"matching-service\",\n
+    \     \"description\": \"\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n
+    \     },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"datasource\": {\n            \"type\":
+    \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n          \"expr\": \"min(up{service=\\\"matching-service\\\"})\",\n
+    \         \"legendFormat\": \"matching-service\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\":
+    {\n          \"unit\": \"short\",\n          \"thresholds\": {\n            \"mode\": \"absolute\",\n            \"steps\":
+    [\n              {\n                \"color\": \"red\",\n                \"value\": null\n              },\n              {\n
+    \               \"color\": \"green\",\n                \"value\": 1\n              }\n            ]\n          },\n          \"mappings\":
+    [\n            {\n              \"type\": \"value\",\n              \"options\": {\n                \"0\": {\n                  \"text\":
+    \"DOWN\",\n                  \"color\": \"red\"\n                },\n                \"1\": {\n                  \"text\":
+    \"UP\",\n                  \"color\": \"green\"\n                }\n              }\n            }\n          ]\n        },\n
+    \       \"overrides\": []\n      },\n      \"options\": {\n        \"colorMode\": \"background\",\n        \"graphMode\":
+    \"none\",\n        \"textMode\": \"auto\",\n        \"reduceOptions\": {\n          \"calcs\": [\n            \"lastNotNull\"\n
+    \         ],\n          \"fields\": \"\",\n          \"values\": false\n        }\n      },\n      \"id\": 4,\n      \"gridPos\":
+    {\n        \"x\": 6,\n        \"y\": 1,\n        \"w\": 3,\n        \"h\": 3\n      }\n    },\n    {\n      \"type\":
+    \"stat\",\n      \"title\": \"notification-service\",\n      \"description\": \"\",\n      \"datasource\": {\n        \"type\":
+    \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n
+    \         \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n
+    \         \"expr\": \"min(up{service=\\\"notification-service\\\"})\",\n          \"legendFormat\": \"notification-service\"\n
+    \       }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"short\",\n          \"thresholds\":
+    {\n            \"mode\": \"absolute\",\n            \"steps\": [\n              {\n                \"color\": \"red\",\n
+    \               \"value\": null\n              },\n              {\n                \"color\": \"green\",\n                \"value\":
+    1\n              }\n            ]\n          },\n          \"mappings\": [\n            {\n              \"type\": \"value\",\n
+    \             \"options\": {\n                \"0\": {\n                  \"text\": \"DOWN\",\n                  \"color\":
+    \"red\"\n                },\n                \"1\": {\n                  \"text\": \"UP\",\n                  \"color\":
+    \"green\"\n                }\n              }\n            }\n          ]\n        },\n        \"overrides\": []\n      },\n
+    \     \"options\": {\n        \"colorMode\": \"background\",\n        \"graphMode\": \"none\",\n        \"textMode\":
+    \"auto\",\n        \"reduceOptions\": {\n          \"calcs\": [\n            \"lastNotNull\"\n          ],\n          \"fields\":
+    \"\",\n          \"values\": false\n        }\n      },\n      \"id\": 5,\n      \"gridPos\": {\n        \"x\": 9,\n        \"y\":
+    1,\n        \"w\": 3,\n        \"h\": 3\n      }\n    },\n    {\n      \"type\": \"stat\",\n      \"title\": \"coordinator\",\n
+    \     \"description\": \"\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n
+    \     },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"datasource\": {\n            \"type\":
+    \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n          \"expr\": \"min(up{service=\\\"coordinator\\\"})\",\n
+    \         \"legendFormat\": \"coordinator\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n
+    \         \"unit\": \"short\",\n          \"thresholds\": {\n            \"mode\": \"absolute\",\n            \"steps\":
+    [\n              {\n                \"color\": \"red\",\n                \"value\": null\n              },\n              {\n
+    \               \"color\": \"green\",\n                \"value\": 1\n              }\n            ]\n          },\n          \"mappings\":
+    [\n            {\n              \"type\": \"value\",\n              \"options\": {\n                \"0\": {\n                  \"text\":
+    \"DOWN\",\n                  \"color\": \"red\"\n                },\n                \"1\": {\n                  \"text\":
+    \"UP\",\n                  \"color\": \"green\"\n                }\n              }\n            }\n          ]\n        },\n
+    \       \"overrides\": []\n      },\n      \"options\": {\n        \"colorMode\": \"background\",\n        \"graphMode\":
+    \"none\",\n        \"textMode\": \"auto\",\n        \"reduceOptions\": {\n          \"calcs\": [\n            \"lastNotNull\"\n
+    \         ],\n          \"fields\": \"\",\n          \"values\": false\n        }\n      },\n      \"id\": 6,\n      \"gridPos\":
+    {\n        \"x\": 12,\n        \"y\": 1,\n        \"w\": 3,\n        \"h\": 3\n      }\n    },\n    {\n      \"type\":
+    \"stat\",\n      \"title\": \"rabbitmq\",\n      \"description\": \"\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n
+    \       \"uid\": \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"datasource\":
+    {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n          \"expr\": \"min(up{service=\\\"rabbitmq\\\"})\",\n
+    \         \"legendFormat\": \"rabbitmq\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\":
+    \"short\",\n          \"thresholds\": {\n            \"mode\": \"absolute\",\n            \"steps\": [\n              {\n
+    \               \"color\": \"red\",\n                \"value\": null\n              },\n              {\n                \"color\":
+    \"green\",\n                \"value\": 1\n              }\n            ]\n          },\n          \"mappings\": [\n            {\n
+    \             \"type\": \"value\",\n              \"options\": {\n                \"0\": {\n                  \"text\":
+    \"DOWN\",\n                  \"color\": \"red\"\n                },\n                \"1\": {\n                  \"text\":
+    \"UP\",\n                  \"color\": \"green\"\n                }\n              }\n            }\n          ]\n        },\n
+    \       \"overrides\": []\n      },\n      \"options\": {\n        \"colorMode\": \"background\",\n        \"graphMode\":
+    \"none\",\n        \"textMode\": \"auto\",\n        \"reduceOptions\": {\n          \"calcs\": [\n            \"lastNotNull\"\n
+    \         ],\n          \"fields\": \"\",\n          \"values\": false\n        }\n      },\n      \"id\": 7,\n      \"gridPos\":
+    {\n        \"x\": 15,\n        \"y\": 1,\n        \"w\": 3,\n        \"h\": 3\n      }\n    },\n    {\n      \"type\":
+    \"stat\",\n      \"title\": \"mongodb\",\n      \"description\": \"\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n
+    \       \"uid\": \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"datasource\":
+    {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n          \"expr\": \"min(up{service=\\\"mongodb\\\"})\",\n
+    \         \"legendFormat\": \"mongodb\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\":
+    \"short\",\n          \"thresholds\": {\n            \"mode\": \"absolute\",\n            \"steps\": [\n              {\n
+    \               \"color\": \"red\",\n                \"value\": null\n              },\n              {\n                \"color\":
+    \"green\",\n                \"value\": 1\n              }\n            ]\n          },\n          \"mappings\": [\n            {\n
+    \             \"type\": \"value\",\n              \"options\": {\n                \"0\": {\n                  \"text\":
+    \"DOWN\",\n                  \"color\": \"red\"\n                },\n                \"1\": {\n                  \"text\":
+    \"UP\",\n                  \"color\": \"green\"\n                }\n              }\n            }\n          ]\n        },\n
+    \       \"overrides\": []\n      },\n      \"options\": {\n        \"colorMode\": \"background\",\n        \"graphMode\":
+    \"none\",\n        \"textMode\": \"auto\",\n        \"reduceOptions\": {\n          \"calcs\": [\n            \"lastNotNull\"\n
+    \         ],\n          \"fields\": \"\",\n          \"values\": false\n        }\n      },\n      \"id\": 8,\n      \"gridPos\":
+    {\n        \"x\": 18,\n        \"y\": 1,\n        \"w\": 3,\n        \"h\": 3\n      }\n    },\n    {\n      \"type\":
+    \"stat\",\n      \"title\": \"storage nodes up\",\n      \"description\": \"\",\n      \"datasource\": {\n        \"type\":
+    \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n
+    \         \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n
+    \         \"expr\": \"sum(up{service=\\\"storage-node\\\"})\",\n          \"legendFormat\": \"\"\n        }\n      ],\n
+    \     \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"short\",\n          \"thresholds\": {\n            \"mode\":
+    \"absolute\",\n            \"steps\": [\n              {\n                \"color\": \"red\",\n                \"value\":
+    null\n              },\n              {\n                \"color\": \"orange\",\n                \"value\": 4\n              },\n
+    \             {\n                \"color\": \"green\",\n                \"value\": 6\n              }\n            ]\n
+    \         },\n          \"mappings\": []\n        },\n        \"overrides\": []\n      },\n      \"options\": {\n        \"colorMode\":
+    \"background\",\n        \"graphMode\": \"none\",\n        \"textMode\": \"auto\",\n        \"reduceOptions\": {\n          \"calcs\":
+    [\n            \"lastNotNull\"\n          ],\n          \"fields\": \"\",\n          \"values\": false\n        }\n      },\n
+    \     \"id\": 9,\n      \"gridPos\": {\n        \"x\": 21,\n        \"y\": 1,\n        \"w\": 3,\n        \"h\": 3\n      }\n
+    \   },\n    {\n      \"type\": \"row\",\n      \"title\": \"Spring services: traffic, errors, latency\",\n      \"id\":
+    10,\n      \"collapsed\": false,\n      \"gridPos\": {\n        \"x\": 0,\n        \"y\": 4,\n        \"w\": 24,\n        \"h\":
+    1\n      },\n      \"panels\": []\n    },\n    {\n      \"type\": \"timeseries\",\n      \"title\": \"Requests per second\",\n
+    \     \"description\": \"\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n
+    \     },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"datasource\": {\n            \"type\":
+    \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n          \"expr\": \"sum by (application) (rate(http_server_requests_seconds_count[$__rate_interval]))\",\n
+    \         \"legendFormat\": \"{{application}}\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\":
+    {\n          \"unit\": \"reqps\",\n          \"custom\": {\n            \"fillOpacity\": 5,\n            \"lineWidth\":
+    2,\n            \"stacking\": {\n              \"mode\": \"none\"\n            }\n          }\n        },\n        \"overrides\":
+    []\n      },\n      \"options\": {\n        \"legend\": {\n          \"displayMode\": \"list\",\n          \"placement\":
+    \"bottom\"\n        },\n        \"tooltip\": {\n          \"mode\": \"multi\"\n        }\n      },\n      \"id\": 11,\n
+    \     \"gridPos\": {\n        \"x\": 0,\n        \"y\": 5,\n        \"w\": 8,\n        \"h\": 8\n      }\n    },\n    {\n
+    \     \"type\": \"timeseries\",\n      \"title\": \"Server errors (5xx) per second\",\n      \"description\": \"\",\n
+    \     \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"targets\":
+    [\n        {\n          \"refId\": \"A\",\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\":
+    \"prometheus\"\n          },\n          \"expr\": \"sum by (application) (rate(http_server_requests_seconds_count{status=~\\\"5..\\\"}[$__rate_interval]))\",\n
+    \         \"legendFormat\": \"{{application}}\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\":
+    {\n          \"unit\": \"reqps\",\n          \"custom\": {\n            \"fillOpacity\": 5,\n            \"lineWidth\":
+    2,\n            \"stacking\": {\n              \"mode\": \"none\"\n            }\n          }\n        },\n        \"overrides\":
+    []\n      },\n      \"options\": {\n        \"legend\": {\n          \"displayMode\": \"list\",\n          \"placement\":
+    \"bottom\"\n        },\n        \"tooltip\": {\n          \"mode\": \"multi\"\n        }\n      },\n      \"id\": 12,\n
+    \     \"gridPos\": {\n        \"x\": 8,\n        \"y\": 5,\n        \"w\": 8,\n        \"h\": 8\n      }\n    },\n    {\n
+    \     \"type\": \"timeseries\",\n      \"title\": \"Latency p95\",\n      \"description\": \"\",\n      \"datasource\":
+    {\n        \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\":
+    \"A\",\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n
+    \         \"expr\": \"histogram_quantile(0.95, sum by (application, le) (rate(http_server_requests_seconds_bucket[$__rate_interval])))\",\n
+    \         \"legendFormat\": \"{{application}}\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\":
+    {\n          \"unit\": \"s\",\n          \"custom\": {\n            \"fillOpacity\": 5,\n            \"lineWidth\": 2,\n
+    \           \"stacking\": {\n              \"mode\": \"none\"\n            }\n          }\n        },\n        \"overrides\":
+    []\n      },\n      \"options\": {\n        \"legend\": {\n          \"displayMode\": \"list\",\n          \"placement\":
+    \"bottom\"\n        },\n        \"tooltip\": {\n          \"mode\": \"multi\"\n        }\n      },\n      \"id\": 13,\n
+    \     \"gridPos\": {\n        \"x\": 16,\n        \"y\": 5,\n        \"w\": 8,\n        \"h\": 8\n      }\n    },\n    {\n
+    \     \"type\": \"timeseries\",\n      \"title\": \"Client errors (4xx) per second, by endpoint\",\n      \"description\":
+    \"Expected in small numbers (wrong codes, expired tokens); a sudden rise on /auth is worth a look.\",\n      \"datasource\":
+    {\n        \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\":
+    \"A\",\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n
+    \         \"expr\": \"sum by (application, uri, status) (rate(http_server_requests_seconds_count{status=~\\\"4..\\\"}[$__rate_interval]))
+    > 0\",\n          \"legendFormat\": \"{{application}} {{uri}} {{status}}\"\n        }\n      ],\n      \"fieldConfig\":
+    {\n        \"defaults\": {\n          \"unit\": \"reqps\",\n          \"custom\": {\n            \"fillOpacity\": 5,\n
+    \           \"lineWidth\": 2,\n            \"stacking\": {\n              \"mode\": \"none\"\n            }\n          }\n
+    \       },\n        \"overrides\": []\n      },\n      \"options\": {\n        \"legend\": {\n          \"displayMode\":
+    \"list\",\n          \"placement\": \"bottom\"\n        },\n        \"tooltip\": {\n          \"mode\": \"multi\"\n        }\n
+    \     },\n      \"id\": 14,\n      \"gridPos\": {\n        \"x\": 0,\n        \"y\": 13,\n        \"w\": 12,\n        \"h\":
+    8\n      }\n    },\n    {\n      \"type\": \"timeseries\",\n      \"title\": \"Slowest endpoints (p95)\",\n      \"description\":
+    \"\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"targets\":
+    [\n        {\n          \"refId\": \"A\",\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\":
+    \"prometheus\"\n          },\n          \"expr\": \"topk(8, histogram_quantile(0.95, sum by (application, uri, le) (rate(http_server_requests_seconds_bucket[$__rate_interval]))))\",\n
+    \         \"legendFormat\": \"{{application}} {{uri}}\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\":
+    {\n          \"unit\": \"s\",\n          \"custom\": {\n            \"fillOpacity\": 5,\n            \"lineWidth\": 2,\n
+    \           \"stacking\": {\n              \"mode\": \"none\"\n            }\n          }\n        },\n        \"overrides\":
+    []\n      },\n      \"options\": {\n        \"legend\": {\n          \"displayMode\": \"list\",\n          \"placement\":
+    \"bottom\"\n        },\n        \"tooltip\": {\n          \"mode\": \"multi\"\n        }\n      },\n      \"id\": 15,\n
+    \     \"gridPos\": {\n        \"x\": 12,\n        \"y\": 13,\n        \"w\": 12,\n        \"h\": 8\n      }\n    },\n
+    \   {\n      \"type\": \"row\",\n      \"title\": \"JVM\",\n      \"id\": 16,\n      \"collapsed\": false,\n      \"gridPos\":
+    {\n        \"x\": 0,\n        \"y\": 21,\n        \"w\": 24,\n        \"h\": 1\n      },\n      \"panels\": []\n    },\n
+    \   {\n      \"type\": \"timeseries\",\n      \"title\": \"Heap used\",\n      \"description\": \"\",\n      \"datasource\":
+    {\n        \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\":
+    \"A\",\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n
+    \         \"expr\": \"sum by (application) (jvm_memory_used_bytes{area=\\\"heap\\\"})\",\n          \"legendFormat\":
+    \"{{application}}\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"bytes\",\n
+    \         \"custom\": {\n            \"fillOpacity\": 5,\n            \"lineWidth\": 2,\n            \"stacking\": {\n
+    \             \"mode\": \"none\"\n            }\n          }\n        },\n        \"overrides\": []\n      },\n      \"options\":
+    {\n        \"legend\": {\n          \"displayMode\": \"list\",\n          \"placement\": \"bottom\"\n        },\n        \"tooltip\":
+    {\n          \"mode\": \"multi\"\n        }\n      },\n      \"id\": 17,\n      \"gridPos\": {\n        \"x\": 0,\n        \"y\":
+    22,\n        \"w\": 8,\n        \"h\": 7\n      }\n    },\n    {\n      \"type\": \"timeseries\",\n      \"title\": \"CPU\",\n
+    \     \"description\": \"\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n
+    \     },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"datasource\": {\n            \"type\":
+    \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n          \"expr\": \"process_cpu_usage\",\n          \"legendFormat\":
+    \"{{application}}\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"percentunit\",\n
+    \         \"custom\": {\n            \"fillOpacity\": 5,\n            \"lineWidth\": 2,\n            \"stacking\": {\n
+    \             \"mode\": \"none\"\n            }\n          }\n        },\n        \"overrides\": []\n      },\n      \"options\":
+    {\n        \"legend\": {\n          \"displayMode\": \"list\",\n          \"placement\": \"bottom\"\n        },\n        \"tooltip\":
+    {\n          \"mode\": \"multi\"\n        }\n      },\n      \"id\": 18,\n      \"gridPos\": {\n        \"x\": 8,\n        \"y\":
+    22,\n        \"w\": 8,\n        \"h\": 7\n      }\n    },\n    {\n      \"type\": \"timeseries\",\n      \"title\": \"Live
+    threads\",\n      \"description\": \"\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\":
+    \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"datasource\": {\n
+    \           \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n          \"expr\": \"jvm_threads_live_threads\",\n
+    \         \"legendFormat\": \"{{application}}\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\":
+    {\n          \"unit\": \"short\",\n          \"custom\": {\n            \"fillOpacity\": 5,\n            \"lineWidth\":
+    2,\n            \"stacking\": {\n              \"mode\": \"none\"\n            }\n          }\n        },\n        \"overrides\":
+    []\n      },\n      \"options\": {\n        \"legend\": {\n          \"displayMode\": \"list\",\n          \"placement\":
+    \"bottom\"\n        },\n        \"tooltip\": {\n          \"mode\": \"multi\"\n        }\n      },\n      \"id\": 19,\n
+    \     \"gridPos\": {\n        \"x\": 16,\n        \"y\": 22,\n        \"w\": 8,\n        \"h\": 7\n      }\n    },\n    {\n
+    \     \"type\": \"row\",\n      \"title\": \"Go services\",\n      \"id\": 20,\n      \"collapsed\": false,\n      \"gridPos\":
+    {\n        \"x\": 0,\n        \"y\": 29,\n        \"w\": 24,\n        \"h\": 1\n      },\n      \"panels\": []\n    },\n
+    \   {\n      \"type\": \"timeseries\",\n      \"title\": \"Coordinator and storage nodes: requests per second\",\n      \"description\":
+    \"\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"targets\":
+    [\n        {\n          \"refId\": \"A\",\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\":
+    \"prometheus\"\n          },\n          \"expr\": \"sum by (service) (rate(relieflink_http_requests_total[$__rate_interval]))\",\n
+    \         \"legendFormat\": \"{{service}}\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n
+    \         \"unit\": \"reqps\",\n          \"custom\": {\n            \"fillOpacity\": 5,\n            \"lineWidth\": 2,\n
+    \           \"stacking\": {\n              \"mode\": \"none\"\n            }\n          }\n        },\n        \"overrides\":
+    []\n      },\n      \"options\": {\n        \"legend\": {\n          \"displayMode\": \"list\",\n          \"placement\":
+    \"bottom\"\n        },\n        \"tooltip\": {\n          \"mode\": \"multi\"\n        }\n      },\n      \"id\": 21,\n
+    \     \"gridPos\": {\n        \"x\": 0,\n        \"y\": 30,\n        \"w\": 12,\n        \"h\": 8\n      }\n    },\n    {\n
+    \     \"type\": \"timeseries\",\n      \"title\": \"Coordinator and storage nodes: latency p95\",\n      \"description\":
+    \"\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"targets\":
+    [\n        {\n          \"refId\": \"A\",\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\":
+    \"prometheus\"\n          },\n          \"expr\": \"histogram_quantile(0.95, sum by (service, le) (rate(relieflink_http_request_duration_seconds_bucket[$__rate_interval])))\",\n
+    \         \"legendFormat\": \"{{service}}\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n
+    \         \"unit\": \"s\",\n          \"custom\": {\n            \"fillOpacity\": 5,\n            \"lineWidth\": 2,\n
+    \           \"stacking\": {\n              \"mode\": \"none\"\n            }\n          }\n        },\n        \"overrides\":
+    []\n      },\n      \"options\": {\n        \"legend\": {\n          \"displayMode\": \"list\",\n          \"placement\":
+    \"bottom\"\n        },\n        \"tooltip\": {\n          \"mode\": \"multi\"\n        }\n      },\n      \"id\": 22,\n
+    \     \"gridPos\": {\n        \"x\": 12,\n        \"y\": 30,\n        \"w\": 12,\n        \"h\": 8\n      }\n    }\n  ]\n}\n"
+  relieflink-storage.json: "{\n  \"uid\": \"relieflink-storage\",\n  \"title\": \"ReliefLink \\u00b7 Storage tier\",\n  \"description\":
+    \"Shards, primaries, failovers and the Coordinator. Kill a primary and watch it here.\",\n  \"tags\": [\n    \"relieflink\"\n
+    \ ],\n  \"schemaVersion\": 41,\n  \"version\": 1,\n  \"editable\": true,\n  \"refresh\": \"10s\",\n  \"time\": {\n    \"from\":
+    \"now-30m\",\n    \"to\": \"now\"\n  },\n  \"timezone\": \"browser\",\n  \"templating\": {\n    \"list\": []\n  },\n  \"annotations\":
+    {\n    \"list\": []\n  },\n  \"panels\": [\n    {\n      \"type\": \"row\",\n      \"title\": \"Shards\",\n      \"id\":
+    1,\n      \"collapsed\": false,\n      \"gridPos\": {\n        \"x\": 0,\n        \"y\": 0,\n        \"w\": 24,\n        \"h\":
+    1\n      },\n      \"panels\": []\n    },\n    {\n      \"type\": \"stat\",\n      \"title\": \"Shard 0 primary\",\n      \"description\":
+    \"The node taking this shard's writes. Empty means no primary: writes fail with 503.\",\n      \"datasource\": {\n        \"type\":
+    \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n
+    \         \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n
+    \         \"expr\": \"max(relieflink_storage_node_is_primary{shard=\\\"0\\\"} == 1) by (node)\",\n          \"legendFormat\":
+    \"{{node}}\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"short\",\n
+    \         \"thresholds\": {\n            \"mode\": \"absolute\",\n            \"steps\": [\n              {\n                \"color\":
+    \"green\",\n                \"value\": null\n              }\n            ]\n          },\n          \"mappings\": []\n
+    \       },\n        \"overrides\": []\n      },\n      \"options\": {\n        \"colorMode\": \"background\",\n        \"graphMode\":
+    \"none\",\n        \"textMode\": \"name\",\n        \"reduceOptions\": {\n          \"calcs\": [\n            \"lastNotNull\"\n
+    \         ],\n          \"fields\": \"\",\n          \"values\": false\n        }\n      },\n      \"id\": 2,\n      \"gridPos\":
+    {\n        \"x\": 0,\n        \"y\": 1,\n        \"w\": 4,\n        \"h\": 4\n      }\n    },\n    {\n      \"type\":
+    \"stat\",\n      \"title\": \"Shard 1 primary\",\n      \"description\": \"The node taking this shard's writes. Empty
+    means no primary: writes fail with 503.\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\":
+    \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"datasource\": {\n
+    \           \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n          \"expr\": \"max(relieflink_storage_node_is_primary{shard=\\\"1\\\"}
+    == 1) by (node)\",\n          \"legendFormat\": \"{{node}}\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\":
+    {\n          \"unit\": \"short\",\n          \"thresholds\": {\n            \"mode\": \"absolute\",\n            \"steps\":
+    [\n              {\n                \"color\": \"green\",\n                \"value\": null\n              }\n            ]\n
+    \         },\n          \"mappings\": []\n        },\n        \"overrides\": []\n      },\n      \"options\": {\n        \"colorMode\":
+    \"background\",\n        \"graphMode\": \"none\",\n        \"textMode\": \"name\",\n        \"reduceOptions\": {\n          \"calcs\":
+    [\n            \"lastNotNull\"\n          ],\n          \"fields\": \"\",\n          \"values\": false\n        }\n      },\n
+    \     \"id\": 3,\n      \"gridPos\": {\n        \"x\": 4,\n        \"y\": 1,\n        \"w\": 4,\n        \"h\": 4\n      }\n
+    \   },\n    {\n      \"type\": \"stat\",\n      \"title\": \"Shard 2 primary\",\n      \"description\": \"The node taking
+    this shard's writes. Empty means no primary: writes fail with 503.\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n
+    \       \"uid\": \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"datasource\":
+    {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n          \"expr\": \"max(relieflink_storage_node_is_primary{shard=\\\"2\\\"}
+    == 1) by (node)\",\n          \"legendFormat\": \"{{node}}\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\":
+    {\n          \"unit\": \"short\",\n          \"thresholds\": {\n            \"mode\": \"absolute\",\n            \"steps\":
+    [\n              {\n                \"color\": \"green\",\n                \"value\": null\n              }\n            ]\n
+    \         },\n          \"mappings\": []\n        },\n        \"overrides\": []\n      },\n      \"options\": {\n        \"colorMode\":
+    \"background\",\n        \"graphMode\": \"none\",\n        \"textMode\": \"name\",\n        \"reduceOptions\": {\n          \"calcs\":
+    [\n            \"lastNotNull\"\n          ],\n          \"fields\": \"\",\n          \"values\": false\n        }\n      },\n
+    \     \"id\": 4,\n      \"gridPos\": {\n        \"x\": 8,\n        \"y\": 1,\n        \"w\": 4,\n        \"h\": 4\n      }\n
+    \   },\n    {\n      \"type\": \"stat\",\n      \"title\": \"Shard 0 writable\",\n      \"description\": \"\",\n      \"datasource\":
+    {\n        \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\":
+    \"A\",\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n
+    \         \"expr\": \"relieflink_shard_has_primary{shard=\\\"0\\\"}\",\n          \"legendFormat\": \"\"\n        }\n
+    \     ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"short\",\n          \"thresholds\":
+    {\n            \"mode\": \"absolute\",\n            \"steps\": [\n              {\n                \"color\": \"red\",\n
+    \               \"value\": null\n              },\n              {\n                \"color\": \"green\",\n                \"value\":
+    1\n              }\n            ]\n          },\n          \"mappings\": [\n            {\n              \"type\": \"value\",\n
+    \             \"options\": {\n                \"0\": {\n                  \"text\": \"NO PRIMARY\",\n                  \"color\":
+    \"red\"\n                },\n                \"1\": {\n                  \"text\": \"OK\",\n                  \"color\":
+    \"green\"\n                }\n              }\n            }\n          ]\n        },\n        \"overrides\": []\n      },\n
+    \     \"options\": {\n        \"colorMode\": \"background\",\n        \"graphMode\": \"none\",\n        \"textMode\":
+    \"auto\",\n        \"reduceOptions\": {\n          \"calcs\": [\n            \"lastNotNull\"\n          ],\n          \"fields\":
+    \"\",\n          \"values\": false\n        }\n      },\n      \"id\": 5,\n      \"gridPos\": {\n        \"x\": 12,\n
+    \       \"y\": 1,\n        \"w\": 4,\n        \"h\": 4\n      }\n    },\n    {\n      \"type\": \"stat\",\n      \"title\":
+    \"Shard 1 writable\",\n      \"description\": \"\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\":
+    \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"datasource\": {\n
+    \           \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n          \"expr\": \"relieflink_shard_has_primary{shard=\\\"1\\\"}\",\n
+    \         \"legendFormat\": \"\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\":
+    \"short\",\n          \"thresholds\": {\n            \"mode\": \"absolute\",\n            \"steps\": [\n              {\n
+    \               \"color\": \"red\",\n                \"value\": null\n              },\n              {\n                \"color\":
+    \"green\",\n                \"value\": 1\n              }\n            ]\n          },\n          \"mappings\": [\n            {\n
+    \             \"type\": \"value\",\n              \"options\": {\n                \"0\": {\n                  \"text\":
+    \"NO PRIMARY\",\n                  \"color\": \"red\"\n                },\n                \"1\": {\n                  \"text\":
+    \"OK\",\n                  \"color\": \"green\"\n                }\n              }\n            }\n          ]\n        },\n
+    \       \"overrides\": []\n      },\n      \"options\": {\n        \"colorMode\": \"background\",\n        \"graphMode\":
+    \"none\",\n        \"textMode\": \"auto\",\n        \"reduceOptions\": {\n          \"calcs\": [\n            \"lastNotNull\"\n
+    \         ],\n          \"fields\": \"\",\n          \"values\": false\n        }\n      },\n      \"id\": 6,\n      \"gridPos\":
+    {\n        \"x\": 16,\n        \"y\": 1,\n        \"w\": 4,\n        \"h\": 4\n      }\n    },\n    {\n      \"type\":
+    \"stat\",\n      \"title\": \"Shard 2 writable\",\n      \"description\": \"\",\n      \"datasource\": {\n        \"type\":
+    \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n
+    \         \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n
+    \         \"expr\": \"relieflink_shard_has_primary{shard=\\\"2\\\"}\",\n          \"legendFormat\": \"\"\n        }\n
+    \     ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"short\",\n          \"thresholds\":
+    {\n            \"mode\": \"absolute\",\n            \"steps\": [\n              {\n                \"color\": \"red\",\n
+    \               \"value\": null\n              },\n              {\n                \"color\": \"green\",\n                \"value\":
+    1\n              }\n            ]\n          },\n          \"mappings\": [\n            {\n              \"type\": \"value\",\n
+    \             \"options\": {\n                \"0\": {\n                  \"text\": \"NO PRIMARY\",\n                  \"color\":
+    \"red\"\n                },\n                \"1\": {\n                  \"text\": \"OK\",\n                  \"color\":
+    \"green\"\n                }\n              }\n            }\n          ]\n        },\n        \"overrides\": []\n      },\n
+    \     \"options\": {\n        \"colorMode\": \"background\",\n        \"graphMode\": \"none\",\n        \"textMode\":
+    \"auto\",\n        \"reduceOptions\": {\n          \"calcs\": [\n            \"lastNotNull\"\n          ],\n          \"fields\":
+    \"\",\n          \"values\": false\n        }\n      },\n      \"id\": 7,\n      \"gridPos\": {\n        \"x\": 20,\n
+    \       \"y\": 1,\n        \"w\": 4,\n        \"h\": 4\n      }\n    },\n    {\n      \"type\": \"timeseries\",\n      \"title\":
+    \"Term per shard\",\n      \"description\": \"Goes up on every failover or lost replica.\",\n      \"datasource\": {\n
+    \       \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\":
+    \"A\",\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n
+    \         \"expr\": \"relieflink_shard_term\",\n          \"legendFormat\": \"shard {{shard}}\"\n        }\n      ],\n
+    \     \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"short\",\n          \"custom\": {\n            \"fillOpacity\":
+    5,\n            \"lineWidth\": 2,\n            \"stacking\": {\n              \"mode\": \"none\"\n            }\n          }\n
+    \       },\n        \"overrides\": []\n      },\n      \"options\": {\n        \"legend\": {\n          \"displayMode\":
+    \"list\",\n          \"placement\": \"bottom\"\n        },\n        \"tooltip\": {\n          \"mode\": \"multi\"\n        }\n
+    \     },\n      \"id\": 8,\n      \"gridPos\": {\n        \"x\": 0,\n        \"y\": 5,\n        \"w\": 12,\n        \"h\":
+    8\n      }\n    },\n    {\n      \"type\": \"timeseries\",\n      \"title\": \"Nodes by state\",\n      \"description\":
+    \"\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"targets\":
+    [\n        {\n          \"refId\": \"A\",\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\":
+    \"prometheus\"\n          },\n          \"expr\": \"sum by (state) (relieflink_storage_nodes)\",\n          \"legendFormat\":
+    \"{{state}}\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"short\",\n
+    \         \"custom\": {\n            \"fillOpacity\": 15,\n            \"lineWidth\": 2,\n            \"stacking\": {\n
+    \             \"mode\": \"normal\"\n            }\n          }\n        },\n        \"overrides\": []\n      },\n      \"options\":
+    {\n        \"legend\": {\n          \"displayMode\": \"list\",\n          \"placement\": \"bottom\"\n        },\n        \"tooltip\":
+    {\n          \"mode\": \"multi\"\n        }\n      },\n      \"id\": 9,\n      \"gridPos\": {\n        \"x\": 12,\n        \"y\":
+    5,\n        \"w\": 12,\n        \"h\": 8\n      }\n    },\n    {\n      \"type\": \"table\",\n      \"title\": \"Nodes\",\n
+    \     \"description\": \"1 = this shard's primary\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\":
+    \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"datasource\": {\n
+    \           \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n          \"expr\": \"relieflink_storage_node_is_primary\",\n
+    \         \"format\": \"table\",\n          \"instant\": true\n        }\n      ],\n      \"options\": {\n        \"showHeader\":
+    true\n      },\n      \"fieldConfig\": {\n        \"defaults\": {},\n        \"overrides\": []\n      },\n      \"transformations\":
+    [\n        {\n          \"id\": \"organize\",\n          \"options\": {\n            \"excludeByName\": {\n              \"Time\":
+    true,\n              \"__name__\": true\n            }\n          }\n        }\n      ],\n      \"id\": 10,\n      \"gridPos\":
+    {\n        \"x\": 0,\n        \"y\": 13,\n        \"w\": 8,\n        \"h\": 8\n      }\n    },\n    {\n      \"type\":
+    \"timeseries\",\n      \"title\": \"Elections open or blocked\",\n      \"description\": \"\",\n      \"datasource\":
+    {\n        \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\":
+    \"A\",\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n
+    \         \"expr\": \"relieflink_shard_election_open\",\n          \"legendFormat\": \"open, shard {{shard}}\"\n        },\n
+    \       {\n          \"refId\": \"B\",\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\":
+    \"prometheus\"\n          },\n          \"expr\": \"relieflink_shard_election_blocked\",\n          \"legendFormat\":
+    \"blocked, shard {{shard}}\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\":
+    \"short\",\n          \"custom\": {\n            \"fillOpacity\": 5,\n            \"lineWidth\": 2,\n            \"stacking\":
+    {\n              \"mode\": \"none\"\n            }\n          }\n        },\n        \"overrides\": []\n      },\n      \"options\":
+    {\n        \"legend\": {\n          \"displayMode\": \"list\",\n          \"placement\": \"bottom\"\n        },\n        \"tooltip\":
+    {\n          \"mode\": \"multi\"\n        }\n      },\n      \"id\": 11,\n      \"gridPos\": {\n        \"x\": 8,\n        \"y\":
+    13,\n        \"w\": 16,\n        \"h\": 8\n      }\n    },\n    {\n      \"type\": \"row\",\n      \"title\": \"Coordinator\",\n
+    \     \"id\": 12,\n      \"collapsed\": false,\n      \"gridPos\": {\n        \"x\": 0,\n        \"y\": 21,\n        \"w\":
+    24,\n        \"h\": 1\n      },\n      \"panels\": []\n    },\n    {\n      \"type\": \"timeseries\",\n      \"title\":
+    \"Operations per second\",\n      \"description\": \"\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n
+    \       \"uid\": \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"datasource\":
+    {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n          \"expr\": \"sum
+    by (route) (rate(relieflink_http_requests_total{service=\\\"coordinator\\\", route=~\\\".*(data|query).*\\\"}[$__rate_interval]))\",\n
+    \         \"legendFormat\": \"{{route}}\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\":
+    \"reqps\",\n          \"custom\": {\n            \"fillOpacity\": 5,\n            \"lineWidth\": 2,\n            \"stacking\":
+    {\n              \"mode\": \"none\"\n            }\n          }\n        },\n        \"overrides\": []\n      },\n      \"options\":
+    {\n        \"legend\": {\n          \"displayMode\": \"list\",\n          \"placement\": \"bottom\"\n        },\n        \"tooltip\":
+    {\n          \"mode\": \"multi\"\n        }\n      },\n      \"id\": 13,\n      \"gridPos\": {\n        \"x\": 0,\n        \"y\":
+    22,\n        \"w\": 12,\n        \"h\": 8\n      }\n    },\n    {\n      \"type\": \"timeseries\",\n      \"title\": \"Latency
+    p95 by operation\",\n      \"description\": \"\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\":
+    \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"datasource\": {\n
+    \           \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n          \"expr\": \"histogram_quantile(0.95,
+    sum by (route, le) (rate(relieflink_http_request_duration_seconds_bucket{service=\\\"coordinator\\\", route=~\\\".*(data|query).*\\\"}[$__rate_interval])))\",\n
+    \         \"legendFormat\": \"{{route}}\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\":
+    \"s\",\n          \"custom\": {\n            \"fillOpacity\": 5,\n            \"lineWidth\": 2,\n            \"stacking\":
+    {\n              \"mode\": \"none\"\n            }\n          }\n        },\n        \"overrides\": []\n      },\n      \"options\":
+    {\n        \"legend\": {\n          \"displayMode\": \"list\",\n          \"placement\": \"bottom\"\n        },\n        \"tooltip\":
+    {\n          \"mode\": \"multi\"\n        }\n      },\n      \"id\": 14,\n      \"gridPos\": {\n        \"x\": 12,\n        \"y\":
+    22,\n        \"w\": 12,\n        \"h\": 8\n      }\n    },\n    {\n      \"type\": \"timeseries\",\n      \"title\": \"Refused
+    and failed operations\",\n      \"description\": \"409: a compare-and-set lost to a newer write (normal under contention).
+    503: no primary for the shard.\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n
+    \     },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"datasource\": {\n            \"type\":
+    \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n          \"expr\": \"sum by (route, code) (rate(relieflink_http_requests_total{service=\\\"coordinator\\\",
+    code=~\\\"409|5..\\\"}[$__rate_interval]))\",\n          \"legendFormat\": \"{{route}} {{code}}\"\n        }\n      ],\n
+    \     \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"reqps\",\n          \"custom\": {\n            \"fillOpacity\":
+    5,\n            \"lineWidth\": 2,\n            \"stacking\": {\n              \"mode\": \"none\"\n            }\n          }\n
+    \       },\n        \"overrides\": []\n      },\n      \"options\": {\n        \"legend\": {\n          \"displayMode\":
+    \"list\",\n          \"placement\": \"bottom\"\n        },\n        \"tooltip\": {\n          \"mode\": \"multi\"\n        }\n
+    \     },\n      \"id\": 15,\n      \"gridPos\": {\n        \"x\": 0,\n        \"y\": 30,\n        \"w\": 12,\n        \"h\":
+    8\n      }\n    },\n    {\n      \"type\": \"timeseries\",\n      \"title\": \"Storage node operations per second\",\n
+    \     \"description\": \"\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n
+    \     },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"datasource\": {\n            \"type\":
+    \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n          \"expr\": \"sum by (node) (rate(relieflink_http_requests_total{service=\\\"storage-node\\\"}[$__rate_interval]))\",\n
+    \         \"legendFormat\": \"{{node}}\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\":
+    \"reqps\",\n          \"custom\": {\n            \"fillOpacity\": 5,\n            \"lineWidth\": 2,\n            \"stacking\":
+    {\n              \"mode\": \"none\"\n            }\n          }\n        },\n        \"overrides\": []\n      },\n      \"options\":
+    {\n        \"legend\": {\n          \"displayMode\": \"list\",\n          \"placement\": \"bottom\"\n        },\n        \"tooltip\":
+    {\n          \"mode\": \"multi\"\n        }\n      },\n      \"id\": 16,\n      \"gridPos\": {\n        \"x\": 12,\n        \"y\":
+    30,\n        \"w\": 12,\n        \"h\": 8\n      }\n    },\n    {\n      \"type\": \"row\",\n      \"title\": \"MongoDB\",\n
+    \     \"id\": 17,\n      \"collapsed\": false,\n      \"gridPos\": {\n        \"x\": 0,\n        \"y\": 38,\n        \"w\":
+    24,\n        \"h\": 1\n      },\n      \"panels\": []\n    },\n    {\n      \"type\": \"timeseries\",\n      \"title\":
+    \"Operations per second\",\n      \"description\": \"\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n
+    \       \"uid\": \"prometheus\"\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"datasource\":
+    {\n            \"type\": \"prometheus\",\n            \"uid\": \"prometheus\"\n          },\n          \"expr\": \"sum
+    by (legacy_op_type) (rate(mongodb_op_counters_total[$__rate_interval]))\",\n          \"legendFormat\": \"{{legacy_op_type}}\"\n
+    \       }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"ops\",\n          \"custom\":
+    {\n            \"fillOpacity\": 5,\n            \"lineWidth\": 2,\n            \"stacking\": {\n              \"mode\":
+    \"none\"\n            }\n          }\n        },\n        \"overrides\": []\n      },\n      \"options\": {\n        \"legend\":
+    {\n          \"displayMode\": \"list\",\n          \"placement\": \"bottom\"\n        },\n        \"tooltip\": {\n          \"mode\":
+    \"multi\"\n        }\n      },\n      \"id\": 18,\n      \"gridPos\": {\n        \"x\": 0,\n        \"y\": 39,\n        \"w\":
+    12,\n        \"h\": 7\n      }\n    },\n    {\n      \"type\": \"timeseries\",\n      \"title\": \"Connections\",\n      \"description\":
+    \"\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\": \"prometheus\"\n      },\n      \"targets\":
+    [\n        {\n          \"refId\": \"A\",\n          \"datasource\": {\n            \"type\": \"prometheus\",\n            \"uid\":
+    \"prometheus\"\n          },\n          \"expr\": \"mongodb_connections{state=\\\"current\\\"}\",\n          \"legendFormat\":
+    \"current\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"short\",\n
+    \         \"custom\": {\n            \"fillOpacity\": 5,\n            \"lineWidth\": 2,\n            \"stacking\": {\n
+    \             \"mode\": \"none\"\n            }\n          }\n        },\n        \"overrides\": []\n      },\n      \"options\":
+    {\n        \"legend\": {\n          \"displayMode\": \"list\",\n          \"placement\": \"bottom\"\n        },\n        \"tooltip\":
+    {\n          \"mode\": \"multi\"\n        }\n      },\n      \"id\": 19,\n      \"gridPos\": {\n        \"x\": 12,\n        \"y\":
+    39,\n        \"w\": 12,\n        \"h\": 7\n      }\n    }\n  ]\n}\n"

@@ -1,0 +1,20 @@
+# Used by export-manifests.yml: renders one role template and writes each object in it to
+# deploy/k8s/<role>/<kind>-<name>.yml, with the namespace filled in where the role would set it.
+- name: Render {{ export.0.role }}/{{ export.1 }}
+  ansible.builtin.set_fact:
+    rendered: >-
+      {{ lookup('template', 'roles/' ~ export.0.role ~ '/templates/' ~ export.1)
+         | from_yaml_all | select | list }}
+
+- name: Write the objects of {{ export.0.role }}/{{ export.1 }}
+  ansible.builtin.copy:
+    dest: "{{ out_dir }}/{{ export.0.role }}/{{ obj.kind | lower }}-{{ obj.metadata.name }}.yml"
+    mode: "0644"
+    content: >-
+      {{ obj | combine({'metadata': {'namespace': obj.metadata.namespace | default(export.0.namespace)}},
+                       recursive=True)
+             | to_nice_yaml(indent=2, sort_keys=False, width=120) }}
+  loop: "{{ rendered }}"
+  loop_control:
+    loop_var: obj
+    label: "{{ obj.kind }}/{{ obj.metadata.name }}"

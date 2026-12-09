@@ -75,6 +75,8 @@ spec:
             - name: GF_SECURITY_ADMIN_PASSWORD
               valueFrom:
                 secretKeyRef: { name: grafana, key: admin-password }
+            - name: GF_SERVER_ROOT_URL          # its address behind the ingress, for links
+              value: "http://{{ grafana_host }}"
             - name: GF_AUTH_ANONYMOUS_ENABLED   # dashboards open read-only without logging in
               value: "true"
             - name: GF_AUTH_ANONYMOUS_ORG_ROLE

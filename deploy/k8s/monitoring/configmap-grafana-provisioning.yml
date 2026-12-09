@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-provisioning
+  namespace: monitoring
+data:
+  datasources.yml: "apiVersion: 1\ndatasources:\n  - name: Prometheus\n    uid: prometheus\n    type: prometheus\n    url:
+    http://prometheus:9090\n    isDefault: true\n"
+  dashboards.yml: "apiVersion: 1\nproviders:\n  - name: relieflink\n    folder: ReliefLink\n    type: file\n    options:\n
+    \     path: /var/lib/grafana/dashboards\n"

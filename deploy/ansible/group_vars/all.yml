@@ -10,6 +10,8 @@ nodes_per_shard: 2
 
 # The app
 app_host: relieflink.local
+grafana_host: grafana.relieflink.local
+prometheus_host: prometheus.relieflink.local
 app_replicas: 2          # pods per service (the autoscaler can add more)
 app_max_replicas: 4
 spring_services:
