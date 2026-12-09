@@ -41,7 +41,8 @@ scan_go() {
   for m in "${GO_MODULES[@]}"; do
     step "$m: gosec"
     # The report (every finding, for SonarQube) never fails; the second run fails on medium and above.
-    (cd "$ROOT/$m" && "$GOBIN/gosec" -quiet -no-fail -fmt=sonarqube -out=gosec-report.json ./... \
+    # No -quiet on the report run: with it, gosec writes no file at all when it finds nothing.
+    (cd "$ROOT/$m" && "$GOBIN/gosec" -no-fail -fmt=sonarqube -out=gosec-report.json ./... >/dev/null \
       && "$GOBIN/gosec" -quiet -severity=medium -confidence=medium ./...) || fail "$m gosec"
     step "$m: govulncheck (known vulnerabilities this code can reach)"
     (cd "$ROOT/$m" && "$GOBIN/govulncheck" ./... | tee "$REPORTS/$m-govulncheck.txt" | tail -3) || fail "$m govulncheck"
