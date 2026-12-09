@@ -62,9 +62,11 @@ scan_sonar() {
   done
   for dir in "${GO_MODULES[@]}" client; do
     step "$dir → SonarQube"
-    # As the calling user, so its work folder (.scannerwork) stays removable by that user.
+    # As the calling user, so nothing it writes is owned by someone else. The image's own
+    # /tmp/.scannerwork belongs to its user (1000), so the scanner gets a fresh work folder.
     docker run --rm --network host -u "$(id -u):$(id -g)" -v "$ROOT/$dir:/usr/src" -e SONAR_HOST_URL="$SONAR_HOST_URL" \
-      -e SONAR_TOKEN="$SONAR_TOKEN" -e SONAR_USER_HOME=/tmp/.sonar "$SCANNER_IMAGE" -Dsonar.qualitygate.wait=true || fail "$dir quality gate"
+      -e SONAR_TOKEN="$SONAR_TOKEN" -e SONAR_USER_HOME=/tmp/.sonar "$SCANNER_IMAGE" -Dsonar.qualitygate.wait=true \
+      -Dsonar.working.directory=/tmp/scannerwork || fail "$dir quality gate"
   done
   echo "   results: $SONAR_HOST_URL/projects"
 }
