@@ -9,7 +9,7 @@ A check fails the build when it finds something above its threshold.
 | Static analysis (SAST) | **SonarQube** | All 7 projects: bugs, vulnerabilities, security hotspots, code smells, test coverage | the project's quality gate (default "Sonar way": no new bugs or vulnerabilities, reviewed hotspots, 80% coverage on new code) |
 | Go security rules | **gosec** | The Coordinator and storage node: unchecked errors, timeouts, file permissions, integer overflow, log injection, ... | any finding of medium severity or above (all findings also go to SonarQube) |
 | Go vulnerable dependencies | **govulncheck** | Go modules, only vulnerabilities the code can actually reach | any reachable vulnerability |
-| Java vulnerable dependencies (SCA) | **OWASP Dependency-Check** | Every library of the 4 Spring services, against the NVD | any CVSS 7.0 or higher |
+| Image vulnerabilities (incl. Java libraries) | **Trivy** (`deploy/images.sh scan`) | Every image: OS packages and every library inside it, e.g. all jars of the 4 Spring services | a HIGH or CRITICAL vulnerability that has a fix (accepted ones, with reason and expiry, in `trivyignore.yaml`) |
 | Client vulnerable dependencies | **npm audit** | The client's npm packages | high or critical |
 | Dynamic scan (DAST) | **OWASP ZAP** baseline | The running client: headers, CSP, cookies, information leaks | any FAIL rule (passive scan: it browses, it does not attack) |
 | Bill of materials | CycloneDX (Spring Boot) | Every library in each service jar, `META-INF/sbom/application.cdx.json` | (record kept with each build) |
@@ -34,7 +34,7 @@ The first runs found real problems, all fixed:
   Headers now live in `client/security-headers.conf`.
 
 Findings accepted on purpose are listed with their reason in `zap-rules.tsv` (ZAP) and
-`dependency-check-suppressions.xml` (Dependency-Check, empty so far).
+`trivyignore.yaml` (Trivy, each with an expiry date).
 
 ## Run locally
 
@@ -42,7 +42,6 @@ Findings accepted on purpose are listed with their reason in `zap-rules.tsv` (ZA
 tests/run-tests.sh        # all tests with coverage (SonarQube reads it); not a security check itself
 secops/scan.sh            # Go and client checks (no servers needed)
 secops/scan.sh go         # gosec + govulncheck
-secops/scan.sh java       # OWASP Dependency-Check (slow on its first run)
 secops/scan.sh client     # npm audit
 secops/scan.sh sonar      # all 7 projects into SonarQube, waiting for each quality gate
 secops/scan.sh zap        # ZAP baseline against the running app (ZAP_TARGET, default the dev server)
@@ -62,10 +61,6 @@ Account → Security → generate a token, and:
 ```bash
 SONAR_TOKEN=<your token> secops/scan.sh sonar
 ```
-
-**Dependency-Check** downloads the whole NVD database on its first run. Without an API key that
-takes hours; with one, a few minutes. Get a free key at https://nvd.nist.gov/developers/request-an-api-key,
-then `export NVD_API_KEY=...` (never commit it) and `secops/scan.sh java`.
 
 **ZAP against the production image** (what users actually get, not the dev server):
 

@@ -23,7 +23,6 @@
         <sonar.projectKey>relieflink-request-service</sonar.projectKey>
         <sonar.projectName>ReliefLink Request Service</sonar.projectName>
         <jacoco.version>0.8.13</jacoco.version>
-        <dependency-check.version>12.1.3</dependency-check.version>
     </properties>
 
     <dependencies>
@@ -114,27 +113,6 @@
                         </goals>
                     </execution>
                 </executions>
-            </plugin>
-            <!-- OWASP Dependency-Check: mvn dependency-check:check fails on any CVSS >= 7 finding.
-                 Not bound to the build: its vulnerability database update is slow, so the pipeline
-                 runs it as its own stage. Set NVD_API_KEY (free from nvd.nist.gov) to speed it up. -->
-            <plugin>
-                <groupId>org.owasp</groupId>
-                <artifactId>dependency-check-maven</artifactId>
-                <version>${dependency-check.version}</version>
-                <configuration>
-                    <failBuildOnCVSS>7</failBuildOnCVSS>
-                    <formats>
-                        <format>HTML</format>
-                        <format>JSON</format>
-                    </formats>
-                    <nvdApiKeyEnvironmentVariable>NVD_API_KEY</nvdApiKeyEnvironmentVariable>
-                    <suppressionFiles>
-                        <suppressionFile>${project.basedir}/../secops/dependency-check-suppressions.xml</suppressionFile>
-                    </suppressionFiles>
-                    <ossindexAnalyzerEnabled>false</ossindexAnalyzerEnabled>
-                    <retireJsAnalyzerEnabled>false</retireJsAnalyzerEnabled>
-                </configuration>
             </plugin>
         </plugins>
     </build>

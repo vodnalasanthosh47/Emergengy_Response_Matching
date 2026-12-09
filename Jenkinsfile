@@ -5,7 +5,6 @@
 // Jenkins credentials (Manage Jenkins → Credentials):
 //   dockerhub           Username with password: humanoid2005 + a Docker Hub access token
 //   sonar-token         Secret text: a SonarQube token      (only when SONAR is ticked)
-//   nvd-api-key         Secret text: an NVD API key          (only when DEPENDENCY_CHECK is ticked)
 //   kubeconfig          Secret file: kubeconfig for the cluster, certificates embedded
 //   ansible-vault-pass  Secret file: the password of deploy/ansible/secrets.yml
 pipeline {
@@ -22,8 +21,6 @@ pipeline {
     parameters {
         booleanParam(name: 'SONAR', defaultValue: true,
                 description: 'Send the code to SonarQube (localhost:9000) and fail on its quality gates')
-        booleanParam(name: 'DEPENDENCY_CHECK', defaultValue: false,
-                description: 'OWASP Dependency-Check on the Java libraries (slow on its first run)')
         booleanParam(name: 'PUSH_IMAGES', defaultValue: true,
                 description: 'Push the images to Docker Hub')
         booleanParam(name: 'DEPLOY', defaultValue: true,
@@ -97,14 +94,6 @@ pipeline {
                 stage('Client: npm audit') {
                     steps {
                         sh 'secops/scan.sh client'
-                    }
-                }
-                stage('Java: OWASP Dependency-Check') {
-                    when { expression { params.DEPENDENCY_CHECK } }
-                    steps {
-                        withCredentials([string(credentialsId: 'nvd-api-key', variable: 'NVD_API_KEY')]) {
-                            sh 'secops/scan.sh java'
-                        }
                     }
                 }
             }
@@ -199,7 +188,7 @@ pipeline {
     post {
         always {
             junit allowEmptyResults: true, testResults: '*/target/surefire-reports/*.xml'
-            archiveArtifacts allowEmptyArchive: true, artifacts: 'secops/reports/**, */target/dependency-check-report.html'
+            archiveArtifacts allowEmptyArchive: true, artifacts: 'secops/reports/**'
             sh 'deploy/images.sh clean "$IMAGE_TAG" || true'
         }
     }

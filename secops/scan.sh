@@ -4,7 +4,6 @@
 #
 #   secops/scan.sh            # go + client (no servers needed)
 #   secops/scan.sh go         # gosec (medium and above fail) + govulncheck
-#   secops/scan.sh java       # OWASP Dependency-Check (CVSS 7 and above fail; NVD_API_KEY speeds it up)
 #   secops/scan.sh client     # npm audit (high and above fail)
 #   secops/scan.sh sonar      # sends everything to SonarQube and checks its quality gates;
 #                             # run tests/run-tests.sh first, for the coverage it reports
@@ -49,14 +48,6 @@ scan_go() {
   done
 }
 
-scan_java() {
-  for s in "${SPRING_SERVICES[@]}"; do
-    step "$s: OWASP Dependency-Check (CVSS 7 and above fail)"
-    (cd "$ROOT/$s" && mvn -B -q org.owasp:dependency-check-maven:check) || fail "$s dependency-check"
-    cp "$ROOT/$s/target/dependency-check-report.html" "$REPORTS/$s-dependency-check.html" 2>/dev/null
-  done
-}
-
 scan_client() {
   step "client: npm audit (high and above fail)"
   (cd "$ROOT/client" && npm audit --audit-level=high) || fail "client npm audit"
@@ -93,11 +84,10 @@ scan_zap() {
 case "${1:-all}" in
   all) scan_go; scan_client ;;
   go) scan_go ;;
-  java) scan_java ;;
   client) scan_client ;;
   sonar) scan_sonar ;;
   zap) scan_zap ;;
-  *) echo "usage: $0 [all|go|java|client|sonar|zap]" >&2; exit 2 ;;
+  *) echo "usage: $0 [all|go|client|sonar|zap]" >&2; exit 2 ;;
 esac
 
 echo
