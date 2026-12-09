@@ -9,7 +9,7 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/coordinator .
 # copied over owned by the nonroot user (UID 65532), who must be able to write to it.
 RUN mkdir -p /out/data
 
-FROM gcr.io/distroless/static-debian12:nonroot
+FROM gcr.io/distroless/static-debian13:nonroot
 COPY --from=build /out/coordinator /coordinator
 COPY --from=build --chown=65532:65532 /out/data /data
 # Mount a persistent volume here in Kubernetes, or every restart forgets lastAckTerm.

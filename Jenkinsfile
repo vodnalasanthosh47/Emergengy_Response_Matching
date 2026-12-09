@@ -1,91 +1,87 @@
-// ReliefLink CI pipeline: build and test everything, then the security gates.
+// ReliefLink CI/CD: check out, run every test, run the security checks, build, scan and push the
+// Docker images, deploy them to Kubernetes with Ansible, then test the running deployment
+// (end-to-end and k6 suites, OWASP ZAP).
 //
-//   1. Checkout
-//   2. Build and test (parallel): Spring services (JaCoCo coverage), Go services (coverage),
-//      client (Vitest coverage, production build)
-//   3. Security scans (parallel): gosec + govulncheck (Go), npm audit (client),
-//      OWASP Dependency-Check (Spring services)
-//   4. SonarQube analysis of all 7 projects, each waiting for its quality gate
-//   5. Docker images (needs Docker on the agent; BUILD_IMAGES)
-//   6. OWASP ZAP baseline scan of the production client image (needs Docker)
-//   7. Deploy to a test namespace: added with the Kubernetes manifests
-//
-// Jenkins setup (secops/README.md has the details): plugins Pipeline, Git, Credentials Binding,
-// SonarQube Scanner; a SonarQube server named "sonarqube" and a scanner tool named
-// "sonar-scanner" (Manage Jenkins → System / Tools); a Secret-text credential "nvd-api-key".
-// The agent needs JDK 21, Maven, Go and Node 20 on its PATH.
-
+// Jenkins credentials (Manage Jenkins → Credentials):
+//   dockerhub           Username with password: humanoid2005 + a Docker Hub access token
+//   sonar-token         Secret text: a SonarQube token      (only when SONAR is ticked)
+//   nvd-api-key         Secret text: an NVD API key          (only when DEPENDENCY_CHECK is ticked)
+//   kubeconfig          Secret file: kubeconfig for the cluster, certificates embedded
+//   ansible-vault-pass  Secret file: the password of deploy/ansible/secrets.yml
 pipeline {
     agent any
 
-    parameters {
-        booleanParam(name: 'DEPENDENCY_CHECK', defaultValue: true,
-                description: 'OWASP Dependency-Check (slow on its first run while it downloads the NVD database)')
-        booleanParam(name: 'SONAR', defaultValue: true, description: 'SonarQube analysis and quality gates')
-        booleanParam(name: 'BUILD_IMAGES', defaultValue: false,
-                description: 'Build the Docker images and run the ZAP scan (the agent needs Docker)')
+    options {
+        skipDefaultCheckout(true) // the Checkout stage does it, so it shows in the stage view
+        timestamps()
+        disableConcurrentBuilds()
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+        timeout(time: 90, unit: 'MINUTES')
     }
 
-    options {
-        timeout(time: 90, unit: 'MINUTES')
-        buildDiscarder(logRotator(numToKeepStr: '20'))
-        disableConcurrentBuilds()
+    parameters {
+        booleanParam(name: 'SONAR', defaultValue: true,
+                description: 'Send the code to SonarQube (localhost:9000) and fail on its quality gates')
+        booleanParam(name: 'DEPENDENCY_CHECK', defaultValue: false,
+                description: 'OWASP Dependency-Check on the Java libraries (slow on its first run)')
+        booleanParam(name: 'PUSH_IMAGES', defaultValue: true,
+                description: 'Push the images to Docker Hub')
+        booleanParam(name: 'DEPLOY', defaultValue: true,
+                description: 'Deploy the pushed images to Kubernetes and test the deployment')
     }
 
     environment {
-        SPRING_SERVICES = 'resource-service request-service matching-service notification-service'
-        GO_MODULES = 'storage-coordinator-service storage-node'
-        // Go tools and caches inside the workspace: the jenkins user has no Go setup of its own
-        GOPATH = "${WORKSPACE}/.go"
-        GOCACHE = "${WORKSPACE}/.go/cache"
-        GOBIN = "${WORKSPACE}/.go/bin"
-        GOSEC_VERSION = 'v2.30.0'
-        GOVULNCHECK_VERSION = 'v1.10.0'
-        SONAR_MAVEN = 'org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar'
-        IMAGE_TAG = "${env.GIT_COMMIT ? env.GIT_COMMIT.take(8) : env.BUILD_NUMBER}"
-        ZAP_IMAGE = 'zaproxy/zap-stable:2.16.1'
+        // Go is a snap; its binary is used directly, as the snap launcher refuses non-login users.
+        PATH = "/snap/go/current/bin:${env.PATH}"
+        IMAGE_TAG = "${env.BUILD_NUMBER}"
+        APP_HOST = 'relieflink.local' // app_host in deploy/ansible/group_vars/all.yml
     }
 
     stages {
         stage('Checkout') {
             steps {
                 checkout scm
-                sh 'mkdir -p secops/reports'
+                sh 'git log -1 --format="Building %h: %s (%an)"'
             }
         }
 
-        stage('Build and test') {
+        // Every test that needs no running system: unit tests, the Go HTTP tests (tests/) and the
+        // Spring Boot integration tests. Their coverage feeds SonarQube. The end-to-end and k6 tests
+        // need the whole app and run after the deploy.
+        stage('Test') {
             parallel {
-                stage('Spring services') {
+                stage('Go') {
                     steps {
-                        sh '''
-                            for s in $SPRING_SERVICES; do
-                              echo "== $s"
-                              (cd "$s" && mvn -B -ntp verify)
-                            done
-                        '''
-                    }
-                    post {
-                        always { junit allowEmptyResults: true, testResults: '*/target/surefire-reports/*.xml' }
+                        sh 'tests/run-tests.sh go'
                     }
                 }
-                stage('Go services') {
+                // One branch per Spring service: four Maven builds side by side
+                stage('Resource Service') {
                     steps {
-                        sh '''
-                            for m in $GO_MODULES; do
-                              echo "== $m"
-                              (cd "$m" && go vet ./... && go test -coverprofile=coverage.out -coverpkg=./... ./...)
-                            done
-                        '''
+                        sh 'tests/run-tests.sh java resource-service'
+                    }
+                }
+                stage('Request Service') {
+                    steps {
+                        sh 'tests/run-tests.sh java request-service'
+                    }
+                }
+                stage('Matching Service') {
+                    steps {
+                        sh 'tests/run-tests.sh java matching-service'
+                    }
+                }
+                stage('Notification Service') {
+                    steps {
+                        sh 'tests/run-tests.sh java notification-service'
                     }
                 }
                 stage('Client') {
                     steps {
                         dir('client') {
                             sh 'npm ci --no-audit --no-fund'
-                            sh 'npm run test:coverage'
-                            sh 'npm run build'
                         }
+                        sh 'tests/run-tests.sh client'
                     }
                 }
             }
@@ -93,106 +89,118 @@ pipeline {
 
         stage('Security scans') {
             parallel {
-                stage('gosec and govulncheck') {
+                stage('Go: gosec, govulncheck') {
                     steps {
-                        sh '''
-                            go install github.com/securego/gosec/v2/cmd/gosec@$GOSEC_VERSION
-                            go install golang.org/x/vuln/cmd/govulncheck@$GOVULNCHECK_VERSION
-                            for m in $GO_MODULES; do
-                              echo "== $m"
-                              cd "$m"
-                              # every finding into the SonarQube report; medium and above fail the build
-                              "$GOBIN/gosec" -quiet -no-fail -fmt=sonarqube -out=gosec-report.json ./...
-                              "$GOBIN/gosec" -quiet -severity=medium -confidence=medium ./...
-                              "$GOBIN/govulncheck" ./... | tee "../secops/reports/$m-govulncheck.txt"
-                              cd ..
-                            done
-                        '''
+                        sh 'secops/scan.sh go'
                     }
                 }
-                stage('npm audit') {
+                stage('Client: npm audit') {
                     steps {
-                        dir('client') { sh 'npm audit --audit-level=high' }
+                        sh 'secops/scan.sh client'
                     }
                 }
-                stage('OWASP Dependency-Check') {
+                stage('Java: OWASP Dependency-Check') {
                     when { expression { params.DEPENDENCY_CHECK } }
                     steps {
                         withCredentials([string(credentialsId: 'nvd-api-key', variable: 'NVD_API_KEY')]) {
-                            sh '''
-                                for s in $SPRING_SERVICES; do
-                                  echo "== $s"
-                                  (cd "$s" && mvn -B -ntp org.owasp:dependency-check-maven:check)
-                                done
-                            '''
-                        }
-                    }
-                    post {
-                        always {
-                            archiveArtifacts allowEmptyArchive: true,
-                                    artifacts: '*/target/dependency-check-report.html, */target/dependency-check-report.json'
+                            sh 'secops/scan.sh java'
                         }
                     }
                 }
             }
         }
 
-        stage('SonarQube') {
+        stage('SonarQube quality gates') {
             when { expression { params.SONAR } }
             steps {
-                // sonar.qualitygate.wait: each analysis waits for its project's gate and fails the
-                // build if the gate fails, so no webhook is needed and every project is checked.
-                withSonarQubeEnv('sonarqube') {
+                withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
+                    sh 'secops/scan.sh sonar'
+                }
+            }
+        }
+
+        // One parallel branch per image (the list comes from deploy/images.sh)
+        stage('Build images') {
+            steps {
+                script {
+                    def branches = [:]
+                    for (name in sh(script: 'deploy/images.sh names', returnStdout: true).trim().split('\n')) {
+                        def image = name
+                        branches[image] = { sh "deploy/images.sh build \"\$IMAGE_TAG\" ${image}" }
+                    }
+                    parallel branches
+                }
+            }
+        }
+
+        stage('Scan images (Trivy)') {
+            steps {
+                sh 'deploy/images.sh scan "$IMAGE_TAG"'
+            }
+        }
+
+        stage('Push images') {
+            when { expression { params.PUSH_IMAGES } }
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub',
+                        usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_TOKEN')]) {
                     sh '''
-                        for s in $SPRING_SERVICES; do
-                          (cd "$s" && mvn -B -ntp -DskipTests "$SONAR_MAVEN" -Dsonar.qualitygate.wait=true)
-                        done
+                        echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USER" --password-stdin
+                        deploy/images.sh push "$IMAGE_TAG"
                     '''
-                    script {
-                        def scanner = tool 'sonar-scanner'
-                        for (project in ['storage-coordinator-service', 'storage-node', 'client']) {
-                            dir(project) { sh "${scanner}/bin/sonar-scanner -Dsonar.qualitygate.wait=true" }
-                        }
+                }
+            }
+            post {
+                always {
+                    sh 'docker logout'
+                }
+            }
+        }
+
+        // The cluster pulls this build's images from Docker Hub, so deploying needs the push.
+        stage('Deploy to Kubernetes (Ansible)') {
+            when { expression { params.PUSH_IMAGES && params.DEPLOY } }
+            steps {
+                withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG'),
+                                 file(credentialsId: 'ansible-vault-pass', variable: 'ANSIBLE_VAULT_PASSWORD_FILE')]) {
+                    dir('deploy/ansible') {
+                        sh 'ansible-playbook deploy.yml -e image_tag="$IMAGE_TAG"'
                     }
                 }
             }
         }
 
-        stage('Docker images') {
-            when { expression { params.BUILD_IMAGES } }
+        stage('Test the deployment (e2e, k6)') {
+            when { expression { params.PUSH_IMAGES && params.DEPLOY } }
             steps {
-                sh '''
-                    for s in $SPRING_SERVICES $GO_MODULES client; do
-                      docker build -t "relieflink-$s:$IMAGE_TAG" "$s"
-                    done
-                '''
+                withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG')]) {
+                    sh 'tests/run-cluster-tests.sh'
+                }
             }
         }
 
-        stage('OWASP ZAP') {
-            when { expression { params.BUILD_IMAGES } }
+        // ZAP runs on minikube's Docker network and reaches the app through the ingress, as a
+        // browser would; the node's address comes from the kubeconfig.
+        stage('OWASP ZAP scan') {
+            when { expression { params.PUSH_IMAGES && params.DEPLOY } }
             steps {
-                // Passive baseline scan of the production client (nginx, its headers and CSP). Once the
-                // test namespace exists, point it at the deployed app instead.
-                sh '''
-                    docker rm -f "zap-target-$BUILD_NUMBER" 2>/dev/null || true
-                    docker run -d --name "zap-target-$BUILD_NUMBER" "relieflink-client:$IMAGE_TAG"
-                    target_ip="$(docker inspect -f '{{.NetworkSettings.IPAddress}}' "zap-target-$BUILD_NUMBER")"
-                    chmod a+w secops/reports
-                    docker run --rm -v "$PWD/secops:/zap/wrk:rw" "$ZAP_IMAGE" zap-baseline.py \
-                      -t "http://$target_ip:8080" -c zap-rules.tsv \
-                      -r reports/zap-report.html -J reports/zap-report.json -I
-                '''
-            }
-            post {
-                always { sh 'docker rm -f "zap-target-$BUILD_NUMBER" 2>/dev/null || true' }
+                withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG')]) {
+                    sh '''
+                        NODE_IP=$(kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}' | sed 's#.*//##; s#:.*##')
+                        ZAP_TARGET="http://$APP_HOST" \
+                        ZAP_DOCKER_ARGS="--network minikube --add-host $APP_HOST:$NODE_IP" \
+                            secops/scan.sh zap
+                    '''
+                }
             }
         }
     }
 
     post {
         always {
-            archiveArtifacts allowEmptyArchive: true, artifacts: 'secops/reports/**, */target/classes/META-INF/sbom/*.json'
+            junit allowEmptyResults: true, testResults: '*/target/surefire-reports/*.xml'
+            archiveArtifacts allowEmptyArchive: true, artifacts: 'secops/reports/**, */target/dependency-check-report.html'
+            sh 'deploy/images.sh clean "$IMAGE_TAG" || true'
         }
     }
 }

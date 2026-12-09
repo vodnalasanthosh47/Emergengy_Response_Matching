@@ -1,0 +1,9 @@
+# Vulnerabilities the image scan (deploy/images.sh scan) accepts for now. Each entry says why and
+# expires: after expired_at the scan fails on it again, so nothing stays ignored by accident.
+vulnerabilities:
+  - id: CVE-2026-136270
+    statement: >
+      glibc in the distroless Java base image (Debian 13, fixed in 2.41-12+deb13u6, published
+      2026-12-08); distroless has not been rebuilt yet and has no package manager to upgrade with.
+      Needs an attacker to set OUTPUT_CHARSET in the container's environment, which nothing can.
+    expired_at: 2026-12-31

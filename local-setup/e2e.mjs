@@ -6,12 +6,14 @@
 //
 // Each run registers fresh accounts, so it can be repeated against the same data.
 
-const RESOURCE = 'http://localhost:8082';
-const REQUEST = 'http://localhost:8083';
-const NOTIFY = 'http://localhost:8085';
-const COORD = 'http://localhost:8091';
-const MAILPIT = 'http://localhost:8025';
-const INTERNAL_TOKEN = 'local-dev-token';
+// Defaults are the local run; tests/run-cluster-tests.sh points them at the cluster.
+const env = process.env;
+const RESOURCE = env.RESOURCE_URL ?? 'http://localhost:8082';
+const REQUEST = env.REQUEST_URL ?? 'http://localhost:8083';
+const NOTIFY = env.NOTIFY_URL ?? 'http://localhost:8085';
+const COORD = env.COORDINATOR_URL ?? 'http://localhost:8091';
+const MAILPIT = env.MAILPIT_URL ?? 'http://localhost:8025';
+const INTERNAL_TOKEN = env.INTERNAL_TOKEN ?? 'local-dev-token';
 
 // Each run happens in its own random place (somewhere in India), so the stock and volunteers
 // left by earlier runs are never the nearest match. Everything in a run is within a couple of km.
@@ -220,7 +222,7 @@ async function streamsAndTickets(people) {
 async function gpsSocket(vol) {
   section('Volunteer GPS socket and position snapshot');
   const t = await ticket(vol.token, 'gps');
-  const ws = new WebSocket(`ws://localhost:8085/tracking/ws?ticket=${encodeURIComponent(t)}`);
+  const ws = new WebSocket(`${NOTIFY.replace(/^http/, 'ws')}/tracking/ws?ticket=${encodeURIComponent(t)}`);
   const opened = await new Promise((resolve) => {
     ws.onopen = () => resolve(true);
     ws.onerror = () => resolve(false);

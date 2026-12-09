@@ -1,9 +1,0 @@
-# The test environment: what the pipeline deploys first, then runs k6 and ZAP against.
-namespace: relieflink-test
-ingress_host: relieflink-test.local
-replicas: 1
-hpa_max_replicas: 2
-mail_mode: mailpit
-log_level: INFO
-# Short match window so the k6 no-match test can see UNFULFILLED (-e SHORT_MATCH_WINDOW=1)
-match_window: 20s

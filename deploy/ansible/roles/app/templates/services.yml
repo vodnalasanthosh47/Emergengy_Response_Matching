@@ -1,0 +1,105 @@
+# The four Spring services. Each reads only the settings it needs and ignores the rest.
+{% for svc in spring_services %}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ svc.name }}
+spec:
+  selector:
+    app: {{ svc.name }}
+  ports:
+    - port: {{ svc.port }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ svc.name }}
+spec:
+  replicas: {{ app_replicas }}
+  selector:
+    matchLabels:
+      app: {{ svc.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ svc.name }}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "{{ svc.port }}"
+        prometheus.io/path: /actuator/prometheus
+    spec:
+      # No Docker-link variables: the rabbitmq Service would otherwise set RABBITMQ_PORT to
+      # "tcp://<ip>:5672", which overrides the port the services read from that same name.
+      enableServiceLinks: false
+      securityContext:
+        runAsUser: 65532          # the image's nonroot user
+        runAsGroup: 65532
+        runAsNonRoot: true
+      containers:
+        - name: {{ svc.name }}
+          image: "{{ image_registry }}/relieflink-{{ svc.name }}:{{ image_tag }}"
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: PORT
+              value: "{{ svc.port }}"
+            - name: COORDINATOR_URL
+              value: http://coordinator:8080
+            - name: RABBITMQ_HOST
+              value: rabbitmq
+            - name: MAIL_HOST
+              value: mailpit
+            - name: MAIL_PORT
+              value: "1025"
+            - name: WS_ALLOWED_ORIGINS
+              value: "http://{{ app_host }}"
+{% for key in ['JWT_SECRET', 'INTERNAL_TOKEN', 'RABBITMQ_USERNAME', 'RABBITMQ_PASSWORD', 'MAIL_USERNAME', 'MAIL_PASSWORD'] %}
+            - name: {{ key }}
+              valueFrom:
+                secretKeyRef: { name: relieflink-secrets, key: {{ key }} }
+{% endfor %}
+          ports:
+            - containerPort: {{ svc.port }}
+          startupProbe:               # the JVM can take a minute to start on a busy laptop
+            httpGet: { path: /actuator/health/liveness, port: {{ svc.port }} }
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: {{ svc.port }} }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: {{ svc.port }} }
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { cpu: 250m, memory: 384Mi }
+            limits: { memory: 512Mi }
+          volumeMounts:
+            - name: tmp               # Spring/Tomcat's scratch space (the rest of the disk is read-only)
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ svc.name }}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ svc.name }}
+  minReplicas: {{ app_replicas }}
+  maxReplicas: {{ app_max_replicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+{% endfor %}

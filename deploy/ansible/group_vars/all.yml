@@ -1,0 +1,19 @@
+# Namespaces the deploy creates
+app_namespace: relieflink
+monitoring_namespace: monitoring
+
+# Images (Jenkins passes the build number: -e image_tag=42)
+image_registry: humanoid2005
+image_tag: latest
+shard_count: 3
+nodes_per_shard: 2
+
+# The app
+app_host: relieflink.local
+app_replicas: 2          # pods per service (the autoscaler can add more)
+app_max_replicas: 4
+spring_services:
+  - { name: resource-service, port: 8082 }
+  - { name: request-service, port: 8083 }
+  - { name: matching-service, port: 8084 }
+  - { name: notification-service, port: 8085 }

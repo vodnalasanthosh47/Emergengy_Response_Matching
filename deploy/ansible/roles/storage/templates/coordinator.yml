@@ -1,0 +1,77 @@
+# Tracks the storage nodes, elects each shard's primary and routes reads and writes.
+# One replica; its state file (terms per shard) lives on a volume so restarts keep it.
+apiVersion: v1
+kind: Service
+metadata:
+  name: coordinator
+spec:
+  selector:
+    app: coordinator
+  ports:
+    - port: 8080
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: coordinator
+spec:
+  serviceName: coordinator
+  replicas: 1
+  selector:
+    matchLabels:
+      app: coordinator
+  template:
+    metadata:
+      labels:
+        app: coordinator
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: /metrics
+    spec:
+      securityContext:
+        runAsUser: 65532          # the image's nonroot user
+        runAsGroup: 65532
+        runAsNonRoot: true
+        fsGroup: 65532            # so it can write the state file
+      containers:
+        - name: coordinator
+          image: "{{ image_registry }}/relieflink-coordinator:{{ image_tag }}"
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: PORT
+              value: "8080"
+            - name: LOG_FORMAT
+              value: json
+            - name: SHARD_COUNT
+              value: "{{ shard_count }}"
+            - name: NODES_PER_SHARD
+              value: "{{ nodes_per_shard }}"
+            - name: INTERNAL_TOKEN
+              valueFrom:
+                secretKeyRef: { name: relieflink-secrets, key: INTERNAL_TOKEN }
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet: { path: /health, port: 8080 }
+          livenessProbe:
+            httpGet: { path: /health, port: 8080 }
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 128Mi }
+          volumeMounts:
+            - name: state
+              mountPath: /data
+  volumeClaimTemplates:
+    - metadata:
+        name: state
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 100Mi

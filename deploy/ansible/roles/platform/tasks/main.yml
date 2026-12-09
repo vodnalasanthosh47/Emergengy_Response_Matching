@@ -1,0 +1,29 @@
+- name: Build the RabbitMQ definitions (topology from deploy/rabbitmq, user from the vault)
+  ansible.builtin.set_fact:
+    rabbitmq_definitions: >-
+      {{ lookup('file', playbook_dir ~ '/../rabbitmq/definitions.json') | from_json
+         | combine({
+             'users': [{'name': rabbitmq_username, 'password_hash': rabbitmq_password_hash,
+                        'hashing_algorithm': 'rabbit_password_hashing_sha256', 'tags': ['administrator']}],
+             'permissions': [{'user': rabbitmq_username, 'vhost': '/',
+                              'configure': '.*', 'write': '.*', 'read': '.*'}]
+           }) }}
+  no_log: true
+
+- name: Deploy MongoDB, RabbitMQ and Mailpit
+  kubernetes.core.k8s:
+    state: present
+    namespace: "{{ app_namespace }}"
+    template: "{{ item }}"
+  loop:
+    - mongodb.yml
+    - rabbitmq.yml
+    - mailpit.yml
+
+- name: Wait until they are ready
+  ansible.builtin.command: kubectl -n {{ app_namespace }} rollout status {{ item }} --timeout=300s
+  loop:
+    - statefulset/mongodb
+    - statefulset/rabbitmq
+    - deployment/mailpit
+  changed_when: false

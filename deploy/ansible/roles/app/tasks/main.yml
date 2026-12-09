@@ -1,0 +1,14 @@
+- name: Deploy the services, the client and the ingress
+  kubernetes.core.k8s:
+    state: present
+    namespace: "{{ app_namespace }}"
+    template: "{{ item }}"
+  loop:
+    - services.yml
+    - client.yml
+    - ingress.yml
+
+- name: Wait until every pod is ready
+  ansible.builtin.command: kubectl -n {{ app_namespace }} rollout status deployment/{{ item }} --timeout=420s
+  loop: "{{ spring_services | map(attribute='name') | list + ['client'] }}"
+  changed_when: false

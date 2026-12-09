@@ -1,0 +1,19 @@
+- name: Check the cluster is reachable
+  kubernetes.core.k8s_cluster_info:
+  register: cluster
+
+- name: Show the Kubernetes version
+  ansible.builtin.debug:
+    msg: "Connected to Kubernetes {{ cluster.version.server.kubernetes.gitVersion }}"
+
+- name: Create the namespaces
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: "{{ item }}"
+  loop:
+    - "{{ app_namespace }}"
+    - "{{ monitoring_namespace }}"

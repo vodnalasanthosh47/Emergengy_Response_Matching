@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The Resource and Request services each ship catalogue/medicines.json. When both are checked out
- * side by side (local builds, Jenkins), they must be byte-for-byte the same, or stock and requests
+ * side by side (every build), they must be byte-for-byte the same, or stock and requests
  * could name medicines the other side doesn't know.
  */
 class MedicineCatalogueSyncTest {

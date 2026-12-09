@@ -6,7 +6,7 @@ RUN mvn -B -q dependency:go-offline   # cached until pom.xml changes
 COPY src ./src
 RUN mvn -B -q -DskipTests package
 
-FROM gcr.io/distroless/java21-debian12:nonroot
+FROM gcr.io/distroless/java21-debian13:nonroot
 COPY --from=build /src/target/notification-service-0.1.0.jar /app/notification-service.jar
 # One JSON object per log line (with the X-Request-Id), for the log pipeline.
 ENV LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs

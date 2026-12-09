@@ -1,0 +1,15 @@
+- name: Deploy Prometheus and Grafana
+  kubernetes.core.k8s:
+    state: present
+    namespace: "{{ monitoring_namespace }}"
+    template: "{{ item }}"
+  loop:
+    - prometheus.yml
+    - grafana.yml
+
+- name: Wait until they are ready
+  ansible.builtin.command: kubectl -n {{ monitoring_namespace }} rollout status deployment/{{ item }} --timeout=300s
+  loop:
+    - prometheus
+    - grafana
+  changed_when: false

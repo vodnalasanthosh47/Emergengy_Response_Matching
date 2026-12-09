@@ -1,0 +1,24 @@
+- name: Deploy the Coordinator and the storage nodes
+  kubernetes.core.k8s:
+    state: present
+    namespace: "{{ app_namespace }}"
+    template: "{{ item }}"
+  loop:
+    - coordinator.yml
+    - storage-nodes.yml
+
+- name: Wait until their pods are ready
+  ansible.builtin.command: kubectl -n {{ app_namespace }} rollout status statefulset/{{ item }} --timeout=300s
+  loop: "{{ ['coordinator'] + range(shard_count) | map('string') | map('regex_replace', '^', 'storage-') | list }}"
+  changed_when: false
+
+- name: Wait until every shard has elected a primary
+  ansible.builtin.command: >-
+    kubectl get --raw /api/v1/namespaces/{{ app_namespace }}/services/coordinator:8080/proxy/metrics
+  register: coordinator_metrics
+  until: >-
+    coordinator_metrics.stdout_lines | select('match', '^relieflink_shard_has_primary.* 1$') | list | length
+    == shard_count
+  retries: 30
+  delay: 5
+  changed_when: false

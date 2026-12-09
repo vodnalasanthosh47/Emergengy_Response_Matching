@@ -1,0 +1,91 @@
+# One StatefulSet per shard: pods storage-<shard>-0, storage-<shard>-1, ... Each pod keeps its
+# data in its own MongoDB database and registers with the Coordinator at its stable DNS name.
+{% for shard in range(shard_count) %}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: storage-{{ shard }}
+spec:
+  clusterIP: None                 # headless: gives each pod its own DNS name
+  publishNotReadyAddresses: true  # reachable by the Coordinator while it is still starting
+  selector:
+    app: storage-node
+    shard: "{{ shard }}"
+  ports:
+    - port: 8081
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: storage-{{ shard }}
+spec:
+  serviceName: storage-{{ shard }}
+  replicas: {{ nodes_per_shard }}
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels:
+      app: storage-node
+      shard: "{{ shard }}"
+  template:
+    metadata:
+      labels:
+        app: storage-node
+        shard: "{{ shard }}"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8081"
+        prometheus.io/path: /metrics
+    spec:
+      securityContext:
+        runAsUser: 65532          # the image's nonroot user
+        runAsGroup: 65532
+        runAsNonRoot: true
+      containers:
+        - name: storage-node
+          image: "{{ image_registry }}/relieflink-storage-node:{{ image_tag }}"
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef: { fieldPath: metadata.name }
+            - name: MONGO_USERNAME
+              valueFrom:
+                secretKeyRef: { name: relieflink-secrets, key: MONGO_USERNAME }
+            - name: MONGO_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: relieflink-secrets, key: MONGO_PASSWORD }
+            - name: INTERNAL_TOKEN
+              valueFrom:
+                secretKeyRef: { name: relieflink-secrets, key: INTERNAL_TOKEN }
+            - name: PORT
+              value: "8081"
+            - name: SHARD_ID
+              value: "{{ shard }}"
+            - name: NODE_ID
+              value: $(POD_NAME)
+            - name: NODE_ADDRESS
+              value: http://$(POD_NAME).storage-{{ shard }}:8081
+            - name: COORDINATOR_URL
+              value: http://coordinator:8080
+            - name: MONGO_URI
+              value: mongodb://$(MONGO_USERNAME):$(MONGO_PASSWORD)@mongodb:27017/?authSource=admin
+            - name: MONGO_DB
+              value: $(POD_NAME)
+            - name: LOG_FORMAT
+              value: json
+          ports:
+            - containerPort: 8081
+          readinessProbe:
+            httpGet: { path: /health, port: 8081 }
+          livenessProbe:
+            httpGet: { path: /health, port: 8081 }
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 128Mi }
+{% endfor %}

@@ -1,17 +1,20 @@
 #!/usr/bin/env bash
-# Runs the security checks locally, the same ones the Jenkins pipeline runs. Reports go to
+# Runs the security checks locally. Reports go to
 # secops/reports/. Exits non-zero if any check fails its threshold.
 #
-#   secops/scan.sh            # go + java + client (no servers needed)
-#   secops/scan.sh go         # gosec (medium and above fail) + govulncheck, with test coverage
-#   secops/scan.sh java       # tests + JaCoCo coverage; DEPENDENCY_CHECK=1 adds OWASP Dependency-Check
-#   secops/scan.sh client     # tests with coverage + npm audit (high and above fail)
-#   secops/scan.sh sonar      # sends everything to SonarQube and checks its quality gates
+#   secops/scan.sh            # go + client (no servers needed)
+#   secops/scan.sh go         # gosec (medium and above fail) + govulncheck
+#   secops/scan.sh java       # OWASP Dependency-Check (CVSS 7 and above fail; NVD_API_KEY speeds it up)
+#   secops/scan.sh client     # npm audit (high and above fail)
+#   secops/scan.sh sonar      # sends everything to SonarQube and checks its quality gates;
+#                             # run tests/run-tests.sh first, for the coverage it reports
 #   secops/scan.sh zap        # OWASP ZAP baseline scan of the running app
 #
-# sonar needs SonarQube running (docker compose -f local/infra.compose.yml --profile secops up -d)
+# sonar needs SonarQube running (docker compose -f local-setup/infra.compose.yml --profile secops up -d sonarqube)
 # and SONAR_TOKEN (create one at http://localhost:9000 → My Account → Security).
-# zap needs the app running (local/run-all.sh); ZAP_TARGET defaults to the client dev server.
+# zap needs the app running (local-setup/run-all.sh); ZAP_TARGET defaults to the client dev server.
+# ZAP_DOCKER_ARGS adds docker run options, e.g. to reach minikube's ingress:
+#   ZAP_TARGET=http://relieflink.local ZAP_DOCKER_ARGS="--network minikube --add-host relieflink.local:192.168.49.2"
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -37,8 +40,6 @@ need_go_tools() {
 scan_go() {
   need_go_tools
   for m in "${GO_MODULES[@]}"; do
-    step "$m: tests with coverage"
-    (cd "$ROOT/$m" && go test -coverprofile=coverage.out -coverpkg=./... ./... >/dev/null) || fail "$m tests"
     step "$m: gosec"
     # The report (every finding, for SonarQube) never fails; the second run fails on medium and above.
     (cd "$ROOT/$m" && "$GOBIN/gosec" -quiet -no-fail -fmt=sonarqube -out=gosec-report.json ./... \
@@ -50,19 +51,13 @@ scan_go() {
 
 scan_java() {
   for s in "${SPRING_SERVICES[@]}"; do
-    step "$s: tests with coverage"
-    (cd "$ROOT/$s" && mvn -B -q verify >"$REPORTS/$s-build.log" 2>&1) || fail "$s tests (see $REPORTS/$s-build.log)"
-    if [[ -n "${DEPENDENCY_CHECK:-}" ]]; then
-      step "$s: OWASP Dependency-Check (CVSS 7 and above fail)"
-      (cd "$ROOT/$s" && mvn -B -q org.owasp:dependency-check-maven:check) || fail "$s dependency-check"
-      cp "$ROOT/$s/target/dependency-check-report.html" "$REPORTS/$s-dependency-check.html" 2>/dev/null
-    fi
+    step "$s: OWASP Dependency-Check (CVSS 7 and above fail)"
+    (cd "$ROOT/$s" && mvn -B -q org.owasp:dependency-check-maven:check) || fail "$s dependency-check"
+    cp "$ROOT/$s/target/dependency-check-report.html" "$REPORTS/$s-dependency-check.html" 2>/dev/null
   done
 }
 
 scan_client() {
-  step "client: tests with coverage"
-  (cd "$ROOT/client" && npm run -s test:coverage >"$REPORTS/client-tests.log" 2>&1) || fail "client tests"
   step "client: npm audit (high and above fail)"
   (cd "$ROOT/client" && npm audit --audit-level=high) || fail "client npm audit"
 }
@@ -76,8 +71,9 @@ scan_sonar() {
   done
   for dir in "${GO_MODULES[@]}" client; do
     step "$dir → SonarQube"
-    docker run --rm --network host -v "$ROOT/$dir:/usr/src" -e SONAR_HOST_URL="$SONAR_HOST_URL" \
-      -e SONAR_TOKEN="$SONAR_TOKEN" "$SCANNER_IMAGE" -Dsonar.qualitygate.wait=true || fail "$dir quality gate"
+    # As the calling user, so its work folder (.scannerwork) stays removable by that user.
+    docker run --rm --network host -u "$(id -u):$(id -g)" -v "$ROOT/$dir:/usr/src" -e SONAR_HOST_URL="$SONAR_HOST_URL" \
+      -e SONAR_TOKEN="$SONAR_TOKEN" -e SONAR_USER_HOME=/tmp/.sonar "$SCANNER_IMAGE" -Dsonar.qualitygate.wait=true || fail "$dir quality gate"
   done
   echo "   results: $SONAR_HOST_URL/projects"
 }
@@ -87,14 +83,15 @@ scan_zap() {
   step "OWASP ZAP baseline scan of $target"
   # Passive scan only: it browses the app and reports what it sees (headers, cookies, leaks);
   # it does not attack. Rules listed in zap-rules.tsv are ignored or downgraded, with reasons.
-  docker run --rm --add-host host.docker.internal:host-gateway -v "$ROOT/secops:/zap/wrk:rw" -u "$(id -u)" \
+  # shellcheck disable=SC2086 # ZAP_DOCKER_ARGS is a list of options
+  docker run --rm --add-host host.docker.internal:host-gateway ${ZAP_DOCKER_ARGS:-} -v "$ROOT/secops:/zap/wrk:rw" -u "$(id -u)" \
     "$ZAP_IMAGE" zap-baseline.py -t "$target" -c zap-rules.tsv -r reports/zap-report.html -J reports/zap-report.json -I \
     || fail "zap baseline"
   echo "   report: $REPORTS/zap-report.html"
 }
 
 case "${1:-all}" in
-  all) scan_go; scan_java; scan_client ;;
+  all) scan_go; scan_client ;;
   go) scan_go ;;
   java) scan_java ;;
   client) scan_client ;;
