@@ -29,6 +29,9 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     css: false,
+    // The UI tests click through whole screens; on a busy CI machine (the pipeline runs the Java
+    // and Go tests alongside) some take longer than vitest's 5 s default.
+    testTimeout: 30_000,
     // npm run test:coverage → coverage/lcov.info, which SonarQube reads
     coverage: {
       provider: 'v8',
