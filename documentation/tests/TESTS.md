@@ -124,7 +124,7 @@ while something breaks:
 | `pod-restart.sh` | rolling restart of a Deployment, or deleting one pod |
 | `autoscaling.sh` | runs `stress` and logs each HPA's replicas and CPU every 15 s |
 
-Commands, settings and the results of a first run: [`tests/k6/README.md`](../tests/k6/README.md).
+Commands, settings and the results of a first run: [`tests/k6/README.md`](../../tests/k6/README.md).
 
 ## Running them
 

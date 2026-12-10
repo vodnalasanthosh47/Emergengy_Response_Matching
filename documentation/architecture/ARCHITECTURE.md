@@ -12,7 +12,7 @@ The system follows a Mediator pattern for data storage and a Publish-Subscribe p
 4. **Data Mediation Layer:** A single Coordinator Service acts as the gateway to the storage layer, hiding all sharding and replication logic from the upstream business services.
 5. **Storage Layer:** Distributed MongoDB storage nodes deployed as StatefulSets: 3 shards, each with one primary and at least one replica, partitioned by `crc32(routing token) mod 3`. The token is the immutable `homeCell` geohash for resources and organisations, and an ID hash for requests, volunteers and users.
 
-![Architecture diagram](ARCHITECTURE_DIAGRAM.svg)
+![ReliefLink architecture](architecture.svg)
 
 ```mermaid
 flowchart LR
@@ -45,7 +45,6 @@ flowchart LR
     S0 & S1 & S2 -.->|register / heartbeat| COORD
 ```
 
-> `ARCHITECTURE_DIAGRAM.svg` and the Mermaid diagram above reflect the current design. `ARCHITECTURE_DIAGRAM.png` is the original hand-drawn sketch, kept for reference only.
 
 ---
 

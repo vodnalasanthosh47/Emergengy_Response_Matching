@@ -58,7 +58,7 @@ All fixed:
 | Services | storage and internal APIs require an **internal token**; Prometheus may only list pods in one namespace (least-privilege Role) |
 | App | JWT with roles on every endpoint, bcrypt-hashed passwords, older tokens revoked on a password change, short-lived stream tickets for SSE and WebSocket, pickup and delivery codes locked after repeated wrong guesses, a volunteer's identity hidden until they accept |
 | Browser | strict CSP, `X-Frame-Options: DENY`, `nosniff`, Referrer-Policy, Permissions-Policy, COOP/CORP |
-| Monitoring | security alerts for login-failure bursts, password-reset bursts and code guessing (see [MONITORING.md](MONITORING.md)) |
+| Monitoring | security alerts for login-failure bursts, password-reset bursts and code guessing (see [MONITORING.md](../deployment/MONITORING.md)) |
 
 ## Run locally
 
@@ -82,4 +82,4 @@ deploy/images.sh build dev && deploy/images.sh scan dev    # Trivy
 ZAP_TARGET=http://relieflink.local ZAP_DOCKER_ARGS="--network minikube --add-host relieflink.local:$(minikube ip)" secops/scan.sh zap
 ```
 
-Details per tool: [`secops/README.md`](../secops/README.md).
+Details per tool: [`secops/README.md`](../../secops/README.md).

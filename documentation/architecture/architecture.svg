@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1540 800" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-mq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c2410c"/>
+    </marker>
+    <style>
+      .title { font-size: 26px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 14px; fill: #64748b; }
+      .h { font-size: 16px; font-weight: 700; fill: #0f172a; }
+      .t { font-size: 12.5px; fill: #334155; }
+      .s { font-size: 11.5px; fill: #64748b; }
+      .lbl { font-size: 11.5px; fill: #475569; }
+      .lbl-mq { font-size: 11.5px; fill: #c2410c; }
+      .line { stroke: #475569; stroke-width: 1.8; fill: none; }
+      .line-mq { stroke: #c2410c; stroke-width: 1.8; fill: none; stroke-dasharray: 6 4; }
+    </style>
+  </defs>
+
+  <rect width="1540" height="800" fill="#ffffff"/>
+
+  <text x="30" y="44" class="title">ReliefLink architecture</text>
+  <text x="30" y="68" class="subtitle">Stateless services scale horizontally; the storage tier is sharded and replicated behind a single Coordinator</text>
+
+  <!-- Kubernetes cluster boundary -->
+  <rect x="205" y="92" width="1315" height="680" rx="16" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="8 6"/>
+  <text x="225" y="118" class="s" font-weight="600">KUBERNETES CLUSTER · namespace relieflink</text>
+
+  <!-- Users -->
+  <rect x="30" y="250" width="150" height="220" rx="12" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <text x="105" y="278" text-anchor="middle" class="h">Users</text>
+  <text x="105" y="296" text-anchor="middle" class="s">web browser</text>
+  <rect x="45" y="312" width="120" height="38" rx="8" fill="#f1f5f9"/>
+  <text x="105" y="336" text-anchor="middle" class="t">Person in need</text>
+  <rect x="45" y="358" width="120" height="38" rx="8" fill="#f1f5f9"/>
+  <text x="105" y="382" text-anchor="middle" class="t">Volunteer</text>
+  <rect x="45" y="404" width="120" height="38" rx="8" fill="#f1f5f9"/>
+  <text x="105" y="428" text-anchor="middle" class="t">Organisation</text>
+
+  <!-- Ingress -->
+  <rect x="225" y="315" width="130" height="90" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="290" y="347" text-anchor="middle" class="h">Ingress</text>
+  <text x="290" y="367" text-anchor="middle" class="t">NGINX</text>
+  <text x="290" y="386" text-anchor="middle" class="s">relieflink.local</text>
+
+  <!-- Client -->
+  <rect x="395" y="290" width="155" height="140" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="472" y="320" text-anchor="middle" class="h">Client</text>
+  <text x="472" y="342" text-anchor="middle" class="t">React app</text>
+  <text x="472" y="360" text-anchor="middle" class="t">+ nginx reverse</text>
+  <text x="472" y="377" text-anchor="middle" class="t">proxy for the API</text>
+  <text x="472" y="408" text-anchor="middle" class="s">×2 · :8080</text>
+
+  <!-- Users -> Ingress -> Client -->
+  <path d="M180,360 L223,360" class="line" marker-end="url(#arrow)"/>
+  <text x="201" y="350" text-anchor="middle" class="lbl">HTTP</text>
+  <path d="M355,360 L393,360" class="line" marker-end="url(#arrow)"/>
+
+  <!-- Client -> services bus -->
+  <path d="M550,360 L580,360" class="line"/>
+  <path d="M580,165 L580,555" class="line"/>
+  <path d="M580,165 L608,165" class="line" marker-end="url(#arrow)"/>
+  <path d="M580,295 L608,295" class="line" marker-end="url(#arrow)"/>
+  <path d="M580,555 L608,555" class="line" marker-end="url(#arrow)"/>
+
+  <!-- Resource Service -->
+  <rect x="610" y="120" width="195" height="90" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="707" y="146" text-anchor="middle" class="h">Resource Service</text>
+  <text x="707" y="166" text-anchor="middle" class="t">accounts · profiles · inventory</text>
+  <text x="707" y="184" text-anchor="middle" class="s">/auth /me /resources /catalogue</text>
+  <text x="707" y="200" text-anchor="middle" class="s">×2–4 · :8082</text>
+
+  <!-- Request Service -->
+  <rect x="610" y="250" width="195" height="90" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="707" y="276" text-anchor="middle" class="h">Request Service</text>
+  <text x="707" y="296" text-anchor="middle" class="t">requests · tasks · codes</text>
+  <text x="707" y="314" text-anchor="middle" class="s">/requests /tasks /handovers</text>
+  <text x="707" y="330" text-anchor="middle" class="s">×2–4 · :8083</text>
+
+  <!-- RabbitMQ -->
+  <rect x="640" y="390" width="135" height="70" rx="10" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+  <text x="707" y="420" text-anchor="middle" class="h">RabbitMQ</text>
+  <text x="707" y="440" text-anchor="middle" class="s">events · retry queues</text>
+
+  <!-- Notification Service -->
+  <rect x="610" y="510" width="195" height="90" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="707" y="536" text-anchor="middle" class="h">Notification Service</text>
+  <text x="707" y="556" text-anchor="middle" class="t">live events · GPS tracking</text>
+  <text x="707" y="574" text-anchor="middle" class="s">/events (SSE) /tracking (WebSocket)</text>
+  <text x="707" y="590" text-anchor="middle" class="s">×2–4 · :8085</text>
+
+  <!-- Request -> RabbitMQ -> Notification -->
+  <path d="M707,340 L707,388" class="line-mq" marker-end="url(#arrow-mq)"/>
+  <text x="715" y="370" class="lbl-mq">request.created</text>
+  <path d="M707,460 L707,508" class="line-mq" marker-end="url(#arrow-mq)"/>
+  <text x="715" y="490" class="lbl-mq">notify.*</text>
+
+  <!-- Matching Service -->
+  <rect x="855" y="380" width="175" height="90" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="942" y="406" text-anchor="middle" class="h">Matching Service</text>
+  <text x="942" y="426" text-anchor="middle" class="t">async worker:</text>
+  <text x="942" y="443" text-anchor="middle" class="t">stock + volunteer</text>
+  <text x="942" y="460" text-anchor="middle" class="s">×2–4 · :8084</text>
+
+  <!-- RabbitMQ <-> Matching -->
+  <path d="M775,412 L853,412" class="line-mq" marker-end="url(#arrow-mq)"/>
+  <text x="814" y="404" text-anchor="middle" class="lbl-mq">consume</text>
+  <path d="M855,440 L777,440" class="line-mq" marker-end="url(#arrow-mq)"/>
+  <text x="814" y="456" text-anchor="middle" class="lbl-mq">retry · notify</text>
+
+  <!-- Coordinator -->
+  <rect x="1085" y="120" width="150" height="480" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="1160" y="310" text-anchor="middle" class="h">Coordinator</text>
+  <text x="1160" y="334" text-anchor="middle" class="t">shard routing</text>
+  <text x="1160" y="352" text-anchor="middle" class="t">replicated writes</text>
+  <text x="1160" y="370" text-anchor="middle" class="t">elections · failover</text>
+  <text x="1160" y="388" text-anchor="middle" class="t">recovery sync</text>
+  <text x="1160" y="414" text-anchor="middle" class="s">×1 (by design) · :8080</text>
+
+  <!-- Services -> Coordinator -->
+  <path d="M805,165 L1083,165" class="line" marker-end="url(#arrow)"/>
+  <path d="M805,295 L1083,295" class="line" marker-end="url(#arrow)"/>
+  <path d="M1030,425 L1083,425" class="line" marker-end="url(#arrow)"/>
+  <path d="M805,555 L1083,555" class="line" marker-end="url(#arrow)"/>
+  <text x="945" y="157" text-anchor="middle" class="lbl">all reads and writes (internal token)</text>
+
+  <!-- Storage tier -->
+  <rect x="1290" y="120" width="210" height="480" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="1395" y="146" text-anchor="middle" class="h">Storage nodes</text>
+  <text x="1395" y="164" text-anchor="middle" class="s">crc32(key) mod 3 → shard</text>
+
+  <rect x="1305" y="180" width="180" height="120" rx="10" fill="#ede9fe"/>
+  <text x="1395" y="204" text-anchor="middle" class="h">Shard 0</text>
+  <rect x="1317" y="218" width="156" height="32" rx="6" fill="#ffffff" stroke="#7c3aed"/>
+  <text x="1395" y="239" text-anchor="middle" class="t">primary</text>
+  <rect x="1317" y="256" width="156" height="32" rx="6" fill="#ffffff" stroke="#7c3aed" stroke-dasharray="4 3"/>
+  <text x="1395" y="277" text-anchor="middle" class="t">replica</text>
+
+  <rect x="1305" y="315" width="180" height="120" rx="10" fill="#ede9fe"/>
+  <text x="1395" y="339" text-anchor="middle" class="h">Shard 1</text>
+  <rect x="1317" y="353" width="156" height="32" rx="6" fill="#ffffff" stroke="#7c3aed"/>
+  <text x="1395" y="374" text-anchor="middle" class="t">primary</text>
+  <rect x="1317" y="391" width="156" height="32" rx="6" fill="#ffffff" stroke="#7c3aed" stroke-dasharray="4 3"/>
+  <text x="1395" y="412" text-anchor="middle" class="t">replica</text>
+
+  <rect x="1305" y="450" width="180" height="120" rx="10" fill="#ede9fe"/>
+  <text x="1395" y="474" text-anchor="middle" class="h">Shard 2</text>
+  <rect x="1317" y="488" width="156" height="32" rx="6" fill="#ffffff" stroke="#7c3aed"/>
+  <text x="1395" y="509" text-anchor="middle" class="t">primary</text>
+  <rect x="1317" y="526" width="156" height="32" rx="6" fill="#ffffff" stroke="#7c3aed" stroke-dasharray="4 3"/>
+  <text x="1395" y="547" text-anchor="middle" class="t">replica</text>
+  <text x="1395" y="590" text-anchor="middle" class="s">2 per shard · :8081</text>
+
+  <!-- Coordinator -> shards -->
+  <path d="M1235,240 L1303,240" class="line" marker-end="url(#arrow)"/>
+  <path d="M1235,375 L1303,375" class="line" marker-end="url(#arrow)"/>
+  <path d="M1235,510 L1303,510" class="line" marker-end="url(#arrow)"/>
+  <text x="1269" y="232" text-anchor="middle" class="lbl">route</text>
+
+  <!-- MongoDB -->
+  <rect x="1290" y="660" width="210" height="80" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="1395" y="692" text-anchor="middle" class="h">MongoDB</text>
+  <text x="1395" y="712" text-anchor="middle" class="s">one database per storage node</text>
+  <path d="M1395,600 L1395,658" class="line" marker-end="url(#arrow)"/>
+
+  <!-- Legend -->
+  <g transform="translate(225,660)">
+    <rect x="0" y="0" width="360" height="92" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+    <path d="M18,28 L70,28" class="line" marker-end="url(#arrow)"/>
+    <text x="82" y="32" class="t">HTTP (synchronous)</text>
+    <path d="M18,58 L70,58" class="line-mq" marker-end="url(#arrow-mq)"/>
+    <text x="82" y="62" class="t">messages via RabbitMQ (asynchronous)</text>
+    <text x="18" y="83" class="s">×2–4 = autoscaled replicas (HPA)</text>
+  </g>
+</svg>

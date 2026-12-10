@@ -2,7 +2,7 @@
 
 How ReliefLink runs on Kubernetes (single-node minikube): what objects exist, how they connect,
 how they scale and how you reach them. Ansible creates everything (`deploy/ansible/`); the rendered
-YAML of every object is in [`deploy/k8s/`](../deploy/k8s/README.md), for reading.
+YAML of every object is in [`deploy/k8s/`](../../deploy/k8s/README.md), for reading.
 For running on one machine without Kubernetes, see [LOCAL_DEPLOYMENT.md](LOCAL_DEPLOYMENT.md).
 
 ## Architecture

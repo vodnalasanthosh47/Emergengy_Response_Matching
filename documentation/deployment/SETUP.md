@@ -190,7 +190,7 @@ node --experimental-websocket local-setup/e2e.mjs    # end-to-end, against the l
 tests/run-cluster-tests.sh                           # end-to-end + k6, against Kubernetes
 ```
 
-More in [TESTS.md](TESTS.md). Security checks: [SECOPS.md](SECOPS.md). Monitoring:
+More in [TESTS.md](../tests/TESTS.md). Security checks: [SECOPS.md](../ci-cd/SECOPS.md). Monitoring:
 [MONITORING.md](MONITORING.md).
 
 ## Troubleshooting

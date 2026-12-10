@@ -84,29 +84,7 @@ through a message queue, and every stateless service scales horizontally.
 
 ## 2. Architecture
 
-```mermaid
-flowchart LR
-  browser([Browser]) -->|relieflink.local| ingress[NGINX Ingress]
-  ingress --> client["Client<br/>React app + nginx reverse proxy"]
-
-  client --> res["Resource Service<br/>accounts, profiles, inventory"]
-  client --> req["Request Service<br/>requests, tasks, codes"]
-  client <-->|SSE / WebSocket| notif["Notification Service<br/>live events, GPS"]
-
-  req -->|request.created, notify.*| mq[[RabbitMQ]]
-  mq --> match["Matching Service<br/>async worker"]
-  match -->|retries, notify.*| mq
-  mq -->|notify.*| notif
-
-  res & req & match & notif -->|all data| coord["Coordinator<br/>routing, replication, failover"]
-  coord --> s0["Shard 0<br/>primary + replica"]
-  coord --> s1["Shard 1<br/>primary + replica"]
-  coord --> s2["Shard 2<br/>primary + replica"]
-  s0 & s1 & s2 --> mongo[(MongoDB)]
-
-  prom[Prometheus] -.->|scrapes| res & req & match & notif & coord
-  graf[Grafana] --> prom
-```
+![ReliefLink architecture](documentation/architecture/architecture.svg)
 
 | Layer | Components | Tech |
 |---|---|---|
@@ -121,24 +99,42 @@ Patterns: a **mediator** for storage (services never know where data lives),
 **publish-subscribe** for matching and notifications, **compare-and-set** writes for
 reservations, and **idempotent** message handling (at-least-once delivery).
 
-The full architecture with the diagram: [ARCHITECTURE.md](documentation/ARCHITECTURE.md).
+The full architecture with the diagram: [ARCHITECTURE.md](documentation/architecture/ARCHITECTURE.md).
 
 ## 3. Documentation
 
-All in [`documentation/`](documentation/):
+In [`documentation/`](documentation/), in four folders. New here? Start with [SETUP.md](documentation/deployment/SETUP.md).
+
+### [Architecture](documentation/architecture/): what the system is and how it works
 
 | Document | What's in it |
 |---|---|
-| [SETUP.md](documentation/SETUP.md) | **Start here.** Tools to install, running locally or on minikube, creating your own secrets vault, setting up SonarQube, and troubleshooting. |
-| [ARCHITECTURE.md](documentation/ARCHITECTURE.md) | The system design: layers, services and their responsibilities, the messaging topology (exchanges, retry and dead-letter queues), and the storage tier's sharding, replication and failover. |
-| [FUNCTIONAL_REQUIREMENTS.md](documentation/FUNCTIONAL_REQUIREMENTS.md) | Requirements FR01–FR19, each with its inputs, outputs and steps: from registration and matching to live tracking, storage elections and forgot password. Also the cross-cutting rules (auth, stream tickets, code verification). |
-| [SCHEMA.md](documentation/SCHEMA.md) | Data model: storage keys and geo cells, the record wrapper and index fields, request types and fulfilment modes, the request lifecycle, and each collection's schema. |
-| [IMPLEMENTATION_PLAN.md](documentation/IMPLEMENTATION_PLAN.md) | Step-by-step logic for every operation, per service (common library, Resource, Request, Matching, Notification, Coordinator, storage nodes), mapped to the requirements. |
-| [LOCAL_DEPLOYMENT.md](documentation/LOCAL_DEPLOYMENT.md) | Running on one machine: Docker Compose for RabbitMQ, MongoDB and Mailpit, our services as host processes, a deployment diagram, and how it differs from Kubernetes. |
-| [KUBERNETES_DEPLOYMENT.md](documentation/KUBERNETES_DEPLOYMENT.md) | The Kubernetes setup: namespaces, Deployments vs StatefulSets, replicas and HPAs, Services and ports, ingress and URLs, probes, resources and pod security, with a deployment diagram. |
-| [TESTS.md](documentation/TESTS.md) | All tests: unit and component tests per module, Spring Boot integration tests, the end-to-end suite (92 checks) and k6 functional tests, plus load, stress, spike, soak and resilience tests. |
-| [MONITORING.md](documentation/MONITORING.md) | Prometheus, Grafana, Loki, Alloy and Alertmanager: what each component exposes, the 5 dashboards, the 13 alert rules, and log search. |
-| [SECOPS.md](documentation/SECOPS.md) | The security gates (SonarQube, gosec, govulncheck, npm audit, Trivy, OWASP ZAP), what they caught, accepted risks, and the protections built into the code, images, pods and network. |
+| [ARCHITECTURE.md](documentation/architecture/ARCHITECTURE.md) | The system design: layers, services and their responsibilities, the messaging topology (exchanges, retry and dead-letter queues), and the storage tier's sharding, replication and failover. |
+| [FUNCTIONAL_REQUIREMENTS.md](documentation/architecture/FUNCTIONAL_REQUIREMENTS.md) | Requirements FR01–FR19, each with its inputs, outputs and steps: from registration and matching to live tracking, storage elections and forgot password. Also the cross-cutting rules (auth, stream tickets, code verification). |
+| [SCHEMA.md](documentation/architecture/SCHEMA.md) | Data model: storage keys and geo cells, the record wrapper and index fields, request types and fulfilment modes, the request lifecycle, and each collection's schema. |
+| [IMPLEMENTATION_PLAN.md](documentation/architecture/IMPLEMENTATION_PLAN.md) | Step-by-step logic for every operation, per service (common library, Resource, Request, Matching, Notification, Coordinator, storage nodes), mapped to the requirements. |
+
+### [Deployment](documentation/deployment/): setting it up, running it, watching it
+
+| Document | What's in it |
+|---|---|
+| [SETUP.md](documentation/deployment/SETUP.md) | **Start here.** Tools to install, running locally or on minikube, creating your own secrets vault, setting up SonarQube, and troubleshooting. |
+| [LOCAL_DEPLOYMENT.md](documentation/deployment/LOCAL_DEPLOYMENT.md) | Running on one machine: Docker Compose for RabbitMQ, MongoDB and Mailpit, our services as host processes, a deployment diagram, and how it differs from Kubernetes. |
+| [KUBERNETES_DEPLOYMENT.md](documentation/deployment/KUBERNETES_DEPLOYMENT.md) | The Kubernetes setup: namespaces, Deployments vs StatefulSets, replicas and HPAs, Services and ports, ingress and URLs, probes, resources and pod security, with a deployment diagram. |
+| [MONITORING.md](documentation/deployment/MONITORING.md) | Prometheus, Grafana, Loki, Alloy and Alertmanager: what each component exposes, the 5 dashboards, the 13 alert rules, and log search. |
+
+### [CI/CD](documentation/ci-cd/): building, checking and shipping it
+
+| Document | What's in it |
+|---|---|
+| [PIPELINE.md](documentation/ci-cd/PIPELINE.md) | The Jenkins CI/CD pipeline: the 10 stages from checkout to tests, security scans, image builds, Trivy, push, Ansible deploy and checks on the live deployment, plus parameters, credentials and how to set up the job. |
+| [SECOPS.md](documentation/ci-cd/SECOPS.md) | The security gates (SonarQube, gosec, govulncheck, npm audit, Trivy, OWASP ZAP), what they caught, accepted risks, and the protections built into the code, images, pods and network. |
+
+### [Tests](documentation/tests/): how it is tested
+
+| Document | What's in it |
+|---|---|
+| [TESTS.md](documentation/tests/TESTS.md) | All tests: unit and component tests per module, Spring Boot integration tests, the end-to-end suite (92 checks) and k6 functional tests, plus load, stress, spike, soak and resilience tests. |
 
 ## Repository layout
 
@@ -155,5 +151,5 @@ local-setup/                   local run: Docker Compose, start/stop scripts, en
 tests/                         test runners and k6 tests
 secops/                        security scan script and accepted-risk lists
 Jenkinsfile                    the CI/CD pipeline
-documentation/                 the documents above
+documentation/                 the documents above: architecture/, deployment/, ci-cd/, tests/
 ```
