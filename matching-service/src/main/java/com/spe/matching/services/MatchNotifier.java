@@ -2,7 +2,6 @@ package com.spe.matching.services;
 
 import com.spe.matching.models.Location;
 import com.spe.matching.models.records.Resource;
-import com.spe.matching.models.records.Volunteer;
 import com.spe.matching.models.requests.Allocation;
 import com.spe.matching.models.requests.EmergencyRequest;
 import com.spe.matching.repository.StorageRepository;
@@ -16,9 +15,10 @@ import org.springframework.stereotype.Service;
  * Tells everyone involved about a new match (M9), with what each needs to act:
  * <ul>
  *   <li>DELIVERY: the volunteer gets the pickups, drop-off and pickup OTP (TASK_ASSIGNED); each
- *       organisation its own pickups and who is coming, never the OTP (PICKUP_SCHEDULED); the user
- *       who is coming (MATCHED).</li>
- *   <li>SERVICE: the volunteer gets where to collect the user and where to go; the user who is coming.</li>
+ *       organisation its own pickups, never the OTP (PICKUP_SCHEDULED); the user that help was found
+ *       (MATCHED). Neither is told who until the volunteer accepts.</li>
+ *   <li>SERVICE: the volunteer gets where to collect the user and where to go; the user that a driver
+ *       was found (who, once they accept).</li>
  *   <li>DIRECT: the shelter's organisation gets the booking (BOOKING_HELD); the user where to go.</li>
  * </ul>
  */
@@ -46,7 +46,6 @@ public class MatchNotifier {
     }
 
     private void delivery(EmergencyRequest req, Map<String, Resource> resources) {
-        Volunteer vol = volunteer(req);
         List<Map<String, Object>> pickups = new ArrayList<>();
         Map<String, List<Map<String, Object>>> byOrg = new LinkedHashMap<>();
         for (Allocation a : req.getAllocations()) {
@@ -59,9 +58,10 @@ public class MatchNotifier {
         events.notify(EventService.VOLUNTEER, req.getAssignedVolunteerId(), "TASK_ASSIGNED", payload(
                 "request_id", req.getRequestId(), "mode", req.getType().mode(), "dropoff", req.getLocation(),
                 "load", req.getVolunteerLoad(), "pickup_otp", req.getPickupOtp(), "pickups", pickups));
+        // Not who: the volunteer has not accepted yet. The user and the organisations see them
+        // (request view, handovers) once they do.
         byOrg.forEach((org, allocations) -> events.notify(EventService.ORGANISATION, org, "PICKUP_SCHEDULED", payload(
-                "request_id", req.getRequestId(), "allocations", allocations, "volunteer", contactOf(vol))));
-        // Not who: the volunteer has not accepted yet. The user sees them after ACCEPTED.
+                "request_id", req.getRequestId(), "allocations", allocations)));
         events.notify(EventService.USER, req.getUserId(), "MATCHED", payload("request_id", req.getRequestId()));
     }
 
@@ -80,13 +80,7 @@ public class MatchNotifier {
                 "request_id", req.getRequestId(), "shelter", payload("location", where)));
     }
 
-    private Volunteer volunteer(EmergencyRequest req) {
-        return storage.get(req.getAssignedVolunteerId(), Volunteer.class).value();
-    }
 
-    private static Map<String, Object> contactOf(Volunteer v) {
-        return payload("name", v.getName(), "contact", v.getContact());
-    }
 
     /** A JSON object from key/value pairs, in order; null values are allowed (unlike Map.of). */
     private static Map<String, Object> payload(Object... pairs) {

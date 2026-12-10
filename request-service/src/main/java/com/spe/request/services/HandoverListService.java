@@ -152,8 +152,9 @@ public class HandoverListService {
         }
     }
 
+    /** Who collects: named only once the volunteer has accepted (until then it is just an offer). */
     private Handover.Contact volunteerOf(EmergencyRequest r) {
-        if (r.getAssignedVolunteerId() == null) {
+        if (r.getAssignedVolunteerId() == null || r.getAcceptedAt() == null) {
             return null;
         }
         try {

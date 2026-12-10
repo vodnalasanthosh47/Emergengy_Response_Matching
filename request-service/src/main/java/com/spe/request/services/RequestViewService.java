@@ -23,8 +23,9 @@ import tools.jackson.databind.json.JsonMapper;
  * Role-filtered request views (Q10). OTPs are never in a generic view: the user sees the
  * delivery_otp (to show at drop-off), the assigned volunteer the pickup_otp (to show at pickup),
  * an organisation involved in the request neither. Anyone else gets 403. Views also name the
- * volunteer, but the requester's only once the volunteer has accepted: until then it is an offer
- * they may still turn down. The volunteer's view adds where to collect from (RequestEnricher).
+ * volunteer, but to the requester and the organisations only once the volunteer has accepted: until
+ * then it is an offer they may still turn down. The volunteer's view adds where to collect from
+ * (RequestEnricher).
  */
 @Service
 public class RequestViewService {
@@ -113,8 +114,7 @@ public class RequestViewService {
         } else if (!(AuthUser.ORGANISATION.equals(caller.role()) && ownsAnyResource(caller, r))) {
             throw ApiException.forbidden("not your request");
         }
-        boolean requester = caller.id().equals(r.getUserId());
-        if (!requester || r.getAcceptedAt() != null) {
+        if (r.assignedTo(caller.id()) || r.getAcceptedAt() != null) {
             view.put("volunteer", enricher.volunteer(r));
         }
         return view;

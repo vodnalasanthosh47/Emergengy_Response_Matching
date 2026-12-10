@@ -260,6 +260,7 @@ async function deliveryFlow(people, streams, ws, res) {
   let hand = await call(REQUEST, 'GET', '/handovers', { token: org.token });
   const pending = hand.data?.handovers?.find((h) => h.request_id === id);
   check('handover listed, waiting for acceptance', pending?.kind === 'PICKUP' && pending.ready === false);
+  check('organisation is not told who until the volunteer accepts', pending != null && pending.volunteer == null);
 
   const tasks = await call(REQUEST, 'GET', '/tasks', { token: vol.token });
   const task = tasks.data?.find((t) => t.request_id === id);
@@ -272,6 +273,8 @@ async function deliveryFlow(people, streams, ws, res) {
   check('user sees the volunteer once accepted', seen.data?.volunteer?.name === 'Ravi Kumar');
   hand = await call(REQUEST, 'GET', '/handovers', { token: org.token });
   check('handover now ready', hand.data?.handovers?.find((h) => h.request_id === id)?.ready === true);
+  check('organisation sees the volunteer once accepted',
+    hand.data?.handovers?.find((h) => h.request_id === id)?.volunteer?.name === 'Ravi Kumar');
 
   // live tracking: the user follows, the volunteer's frame reaches them
   const tt = await ticket(user.token, `tracking:${id}`);

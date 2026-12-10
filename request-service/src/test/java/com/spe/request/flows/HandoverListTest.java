@@ -34,7 +34,7 @@ class HandoverListTest extends EndToEndTest {
                 .andExpect(jsonPath("$.handovers[?(@.kind == 'PICKUP')].resource_id").value(tank))
                 .andExpect(jsonPath("$.handovers[?(@.kind == 'PICKUP')].quantity").value(15.0))
                 .andExpect(jsonPath("$.handovers[?(@.kind == 'PICKUP')].ready").value(false)) // not accepted yet
-                .andExpect(jsonPath("$.handovers[?(@.kind == 'PICKUP')].volunteer.name").value("Ravi"))
+                .andExpect(jsonPath("$.handovers[?(@.kind == 'PICKUP' && @.volunteer != null)]").isEmpty()) // not who, yet
                 .andExpect(jsonPath("$.handovers[?(@.kind == 'CHECKIN')].request_id").value(booking))
                 .andExpect(jsonPath("$.handovers[?(@.kind == 'CHECKIN')].ready").value(true))
                 .andExpect(jsonPath("$.handovers[?(@.kind == 'CHECKIN')].expiresAt").exists())
@@ -51,7 +51,8 @@ class HandoverListTest extends EndToEndTest {
         String id = createRequest(user, water(10));
         fx.match(id, volunteer, 10, Map.of(tank, 10.0));
         postAs(volunteer, "/requests/" + id + "/respond", "{\"action\":\"ACCEPT\"}");
-        getAs(org, "/handovers").andExpect(jsonPath("$.handovers[0].ready").value(true));
+        getAs(org, "/handovers").andExpect(jsonPath("$.handovers[0].ready").value(true))
+                .andExpect(jsonPath("$.handovers[0].volunteer.name").value("Ravi")); // accepted: now named
 
         postAs(org, "/requests/" + id + "/pickup", "{\"resource_id\":\"%s\",\"pickup_otp\":\"%s\"}"
                 .formatted(tank, Fixtures.PICKUP_OTP)).andExpect(status().isOk());

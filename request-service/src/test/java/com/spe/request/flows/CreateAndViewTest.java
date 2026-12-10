@@ -105,7 +105,8 @@ class CreateAndViewTest extends EndToEndTest {
         getAs(volunteer, "/requests/" + id).andExpect(jsonPath("$.pickup_otp").value("246810"))
                 .andExpect(jsonPath("$.delivery_otp").doesNotExist());
         getAs(org, "/requests/" + id).andExpect(status().isOk())
-                .andExpect(jsonPath("$.pickup_otp").doesNotExist()).andExpect(jsonPath("$.delivery_otp").doesNotExist());
+                .andExpect(jsonPath("$.pickup_otp").doesNotExist()).andExpect(jsonPath("$.delivery_otp").doesNotExist())
+                .andExpect(jsonPath("$.volunteer").doesNotExist()); // not accepted yet
 
         getAs(fx.user(), "/requests/" + id).andExpect(status().isForbidden());
         getAs(fx.organisation(), "/requests/" + id).andExpect(status().isForbidden());
