@@ -1,108 +1,159 @@
-# Emergengy_Response_Matching
+# ReliefLink: Emergency Resource Matching
 
-A distributed emergency resource matching system that connects people requiring emergency
-assistance (water, food, medicine, transport, shelter) with available resources offered
-by volunteers, NGOs, government depots or individuals.
+A distributed, event-driven system that connects people who need emergency help (water, food,
+medicine, shelter, transport) with the organisations that hold those resources and the
+volunteers who deliver them. It matches them automatically and in real time, and runs on
+Kubernetes.
 
+## 1. Problem statement
+
+In a disaster, help exists but doesn't reach the people who need it. Relief organisations hold
+stock in depots, volunteers are willing to carry it, and people in need don't know whom to ask.
+Coordination by phone and spreadsheets is slow, double-books stock and loses track of who is
+where.
+
+ReliefLink fixes the coordination:
+- A person in need **raises a request** from their phone.
+- The system **finds the nearest organisation** with enough stock and the **nearest free
+  volunteer**, then reserves both.
+- Everyone involved sees **live updates**, and **one-time codes** confirm each handover.
+
+The system has to keep working under load and through failures. So the data is **sharded and
+replicated** across storage nodes with automatic failover, matching runs **asynchronously**
+through a message queue, and every stateless service scales horizontally.
+
+### Roles
+
+| Role | Who | What they do |
+|---|---|---|
+| **User** | a person in need | raises requests, tracks the volunteer live, confirms delivery with a code |
+| **Volunteer** | an individual with capacity (kg) and optionally a vehicle (seats) | goes on duty, receives tasks, picks up stock and delivers it, drives people |
+| **Organisation** | an NGO, government depot or shelter | lists its inventory (supplies, shelter beds), hands stock over to volunteers, checks guests in |
+
+### Features
+
+**Accounts and profiles**
+- Register as a user, volunteer or organisation; log in with JWT; address search on a map.
+- Edit your profile and address. Volunteers set their carrying capacity, vehicle seats and an
+  on/off duty switch.
+- Change your password, which signs out every other session. Forgot password works with a
+  6-digit code sent by email.
+
+**Requests (users)**
+- Request **water, food or medicine** (delivered), a **shelter** bed (you go there) or
+  **transport** (a volunteer drives you). Medicine is picked from a catalogue.
+- Shelter with a ride: book beds and get a linked ride to the shelter.
+- See every request and its status; cancel a request, or retry one that found no help.
+
+**Automatic matching (system)**
+- Each new request goes on a queue. The Matching Service takes the **nearest stock**, from up to
+  3 pickups, and the **nearest free volunteer** whose capacity fits, then reserves both atomically
+  so nothing is double-booked.
+- No match yet: it retries with backoff (30 s, 2 min, 5 min). When an organisation adds matching
+  stock, waiting requests are matched within seconds. After the match window a request becomes
+  *unfulfilled* and can be retried.
+- A volunteer who rejects or abandons a task is never offered it again; the request is matched
+  to someone else.
+
+**Delivery flow (volunteers and organisations)**
+- Volunteers get tasks in real time and accept or reject them. Who the volunteer is stays hidden
+  from the user and the organisation until the volunteer accepts.
+- Pickup: the volunteer reads out a **pickup code**, the organisation confirms it, and the stock
+  is deducted. Delivery: the user reads out a **delivery code**, the volunteer confirms it, and
+  the request is complete.
+- Transport: the passenger's code starts the trip; arrival completes it.
+- Shelters: guests check in with their code and check out, and the beds come back.
+- Organisations manage their inventory (add, deactivate, remove unused stock; mobile resources
+  move) and see upcoming and past handovers and current guests.
+- Volunteers see their past tasks and runs.
+
+**Real time**
+- Live notifications over Server-Sent Events, for every step of a request, to everyone involved.
+- **Live GPS tracking**: the volunteer's app streams its position over a WebSocket, and the user
+  watches it on a map.
+- Short-lived, single-purpose stream tickets protect the streams.
+
+**Platform**
+- 3 shards × 2 storage nodes (primary + replica) behind one Coordinator: shard routing,
+  replicated writes, heartbeats, elections with terms, automatic failover, and sync of a node
+  that comes back.
+- Prometheus metrics, 5 Grafana dashboards, 13 alert rules, and structured JSON logs with a
+  request ID for following one request across services.
+- A CI/CD pipeline with security gates: SonarQube, gosec, govulncheck, npm audit, Trivy and
+  OWASP ZAP.
+
+## 2. Architecture
+
+```mermaid
+flowchart LR
+  browser([Browser]) -->|relieflink.local| ingress[NGINX Ingress]
+  ingress --> client["Client<br/>React app + nginx reverse proxy"]
+
+  client --> res["Resource Service<br/>accounts, profiles, inventory"]
+  client --> req["Request Service<br/>requests, tasks, codes"]
+  client <-->|SSE / WebSocket| notif["Notification Service<br/>live events, GPS"]
+
+  req -->|request.created, notify.*| mq[[RabbitMQ]]
+  mq --> match["Matching Service<br/>async worker"]
+  match -->|retries, notify.*| mq
+  mq -->|notify.*| notif
+
+  res & req & match & notif -->|all data| coord["Coordinator<br/>routing, replication, failover"]
+  coord --> s0["Shard 0<br/>primary + replica"]
+  coord --> s1["Shard 1<br/>primary + replica"]
+  coord --> s2["Shard 2<br/>primary + replica"]
+  s0 & s1 & s2 --> mongo[(MongoDB)]
+
+  prom[Prometheus] -.->|scrapes| res & req & match & notif & coord
+  graf[Grafana] --> prom
 ```
-Client → Gateway → Request Service → RabbitMQ → Matching Service → Coordinator → Storage → Resource assigned
-```
 
-## Status: Cloud Computing scope done (Compose and Kubernetes)
+| Layer | Components | Tech |
+|---|---|---|
+| Client | single-page app; its nginx is the only way in and proxies the API | React, TypeScript, Vite, Leaflet, nginx |
+| Services | Resource, Request, Matching, Notification: stateless, 2–4 replicas each, autoscaled | Java 21, Spring Boot 4 |
+| Messaging | request events, retries with backoff, dead-letter queue, per-recipient notifications | RabbitMQ |
+| Data mediation | the Coordinator: the only door to storage; hides sharding, replication and failover | Go |
+| Storage | 3 shards × (primary + replica), partitioned by `crc32(token) mod 3` (geohash for places, ID hash otherwise) | Go storage nodes on MongoDB |
+| Operations | Kubernetes (minikube), Ansible, Jenkins, Docker Hub, Prometheus, Grafana | |
 
-| Part | State |
+Patterns: a **mediator** for storage (services never know where data lives),
+**publish-subscribe** for matching and notifications, **compare-and-set** writes for
+reservations, and **idempotent** message handling (at-least-once delivery).
+
+The full architecture with the diagram: [ARCHITECTURE.md](documentation/ARCHITECTURE.md).
+
+## 3. Documentation
+
+All in [`documentation/`](documentation/):
+
+| Document | What's in it |
 |---|---|
-| Contracts: coordinator + storage-node APIs (`contracts/openapi/`) | done |
-| Storage tier: coordinator + **3 shards × (primary + replica)** on MongoDB (`storage/`) | done |
-| Geohash sharding, replicated writes, heartbeats, failover, recovery sync | done |
-| Storage tier on Kubernetes (`deploy/k8s/storage/`) | done, tested on Minikube |
-| `common` Java module (storage client, geohash, shared types), RabbitMQ, nginx gateway | done |
-| Request Service (`services/request_service`) | done |
-| Resource Service (`services/resource_service`) | done |
-| Matching Service (`services/matching_service`) | done |
-| Whole system on Kubernetes (Minikube): services ×2 pods, RabbitMQ, Gateway API (`deploy/k8s/`) | done |
-| Kubernetes demos: pod recovery, scaling, storage failover by deleting pods (`make k8s-e2e`) | done |
-
-### Storage tier against the problem statement
-
-| PDF requirement | Where |
-|---|---|
-| §2/§4: 1 coordinator, 3 shards, ≥1 replica per shard | Compose: `storage-{0,1,2}-{a,b}`. Kubernetes: one StatefulSet per shard, 2 pods each |
-| §4: the coordinator picks the shard by hash; the client doesn't know the location | Requests `crc32(requestId) mod 3`, resources `crc32(geoCell) mod 3` (`storage/coordinator/internal/routing`, ADR 0006) |
-| §6: register, heartbeat and data internal APIs | `contracts/openapi/` |
-| §8: detect failed nodes, stop routing to them | 3 missed heartbeats → DOWN (`internal/registry`) |
-| §8: use a replica / keep processing | Reads fall back to a replica; the replica is promoted to primary |
-| §8: sync a recovered node | `internal/replication` (copy pass, then repair pass) |
-| §10/§11: distribution, shard selection, failure, recovery demo and tests | `make storage-failover` (Compose); `MODE=k8s` (pod deletion) |
-| §11: simultaneous requests (no double-booking), restarts | `make storage-resilience` |
-
-## Prerequisites
-
-- **Go 1.26+** (storage tier). If you installed Go under `~/sdk`, put it on your `PATH`:
-  `export PATH="$HOME/sdk/go1.27.4/bin:$HOME/go/bin:$PATH"` (add it to `~/.bashrc`).
-- **Docker** with Compose v2.20+ (for `up --wait`). The Go integration tests also use
-  Docker, via testcontainers.
-- **JDK 21 + Maven 3.9** (Java services; Spring Boot 4.1). If `mvn -v` shows another
-  Java, point `JAVA_HOME` at a JDK 21 (macOS: `export JAVA_HOME=$(/usr/libexec/java_home -v 21)`).
-  The Java integration tests start RabbitMQ in Docker (Testcontainers).
-- For the end-to-end scripts: bash 4+ (macOS: `brew install bash`), `curl`, `jq`, `python3`.
-- Laptop: about 3.5 GB free RAM for the whole stack (6 MongoDB instances at 384 MB each,
-  RabbitMQ and each Java service at 512 MB). For Kubernetes: `minikube` and `kubectl`, and
-  Docker Desktop with at least ~7 GB of memory (Minikube gets 6.8 GB).
-- Optional: copy `deploy/compose/.env.example` to `deploy/compose/.env` to set your own
-  RabbitMQ credentials (local defaults are used otherwise).
-- MongoDB **7.0** is used everywhere: MongoDB 8 refuses to start on Linux kernels
-  6.19.0–7.0.13 (SERVER-121912).
-
-## Quickstart
-
-```bash
-make test              # Go (vet + race, throwaway MongoDB) and Java (mvn verify, throwaway RabbitMQ)
-make images            # build images tagged <git-sha> and local
-make up-dev            # gateway on :8080, request service, RabbitMQ (UI on 127.0.0.1:15672),
-                       # coordinator (127.0.0.1:9090) + 3 shards × 2 nodes
-make request-smoke     # Request Service end to end through the gateway
-make resource-smoke    # Resource Service end to end through the gateway (incl. shard placement)
-make matching-smoke    # request → RabbitMQ → matching → MATCHED; no double booking; redelivery
-make smoke             # all three service smoke tests (spec §7.1-H)
-make topology          # shards, primaries, node states, record counts
-make storage-smoke     # data API checks through the coordinator
-make storage-failover  # distribution, then stop a primary, keep working, restart it, verify sync
-make storage-resilience # concurrent claims, MongoDB failure, coordinator + full restarts
-                       # (make storage-e2e runs all three)
-make down              # stop (data kept);  make clean  also deletes the data volumes
-```
-
-Kubernetes (Minikube; details, design choices and the demo in [`deploy/k8s/README.md`](deploy/k8s/README.md)):
-
-```bash
-make k8s-start k8s-gateway-install   # once: Minikube (6 CPUs, 6.8 GB) and the Gateway API controller
-make k8s-images k8s-up               # load the images, deploy everything, wait until ready
-make k8s-forward                     # own terminal: gateway :8080, coordinator :9090, RabbitMQ UI :15672
-make k8s-e2e                         # smoke tests, storage failover, pod recovery, scaling
-make demo                            # the final demonstration (PDF §10), step by step
-```
-
-Run `make help` for all targets.
+| [SETUP.md](documentation/SETUP.md) | **Start here.** Tools to install, running locally or on minikube, creating your own secrets vault, setting up SonarQube, and troubleshooting. |
+| [ARCHITECTURE.md](documentation/ARCHITECTURE.md) | The system design: layers, services and their responsibilities, the messaging topology (exchanges, retry and dead-letter queues), and the storage tier's sharding, replication and failover. |
+| [FUNCTIONAL_REQUIREMENTS.md](documentation/FUNCTIONAL_REQUIREMENTS.md) | Requirements FR01–FR19, each with its inputs, outputs and steps: from registration and matching to live tracking, storage elections and forgot password. Also the cross-cutting rules (auth, stream tickets, code verification). |
+| [SCHEMA.md](documentation/SCHEMA.md) | Data model: storage keys and geo cells, the record wrapper and index fields, request types and fulfilment modes, the request lifecycle, and each collection's schema. |
+| [IMPLEMENTATION_PLAN.md](documentation/IMPLEMENTATION_PLAN.md) | Step-by-step logic for every operation, per service (common library, Resource, Request, Matching, Notification, Coordinator, storage nodes), mapped to the requirements. |
+| [LOCAL_DEPLOYMENT.md](documentation/LOCAL_DEPLOYMENT.md) | Running on one machine: Docker Compose for RabbitMQ, MongoDB and Mailpit, our services as host processes, a deployment diagram, and how it differs from Kubernetes. |
+| [KUBERNETES_DEPLOYMENT.md](documentation/KUBERNETES_DEPLOYMENT.md) | The Kubernetes setup: namespaces, Deployments vs StatefulSets, replicas and HPAs, Services and ports, ingress and URLs, probes, resources and pod security, with a deployment diagram. |
+| [TESTS.md](documentation/TESTS.md) | All tests: unit and component tests per module, Spring Boot integration tests, the end-to-end suite (92 checks) and k6 functional tests, plus load, stress, spike, soak and resilience tests. |
+| [MONITORING.md](documentation/MONITORING.md) | Prometheus, Grafana, Loki, Alloy and Alertmanager: what each component exposes, the 5 dashboards, the 13 alert rules, and log search. |
+| [SECOPS.md](documentation/SECOPS.md) | The security gates (SonarQube, gosec, govulncheck, npm audit, Trivy, OWASP ZAP), what they caught, accepted risks, and the protections built into the code, images, pods and network. |
 
 ## Repository layout
 
 ```
-contracts/openapi/     language-neutral API contracts (the source of truth between Go and Java)
-storage/coordinator/   Go — the only entry point to storage: sharding, replication, failover, recovery
-storage/storage_node/  Go — one copy of one shard's records in a standalone MongoDB
-common/                Java — code the services share: storage client, geohash, shared types, events
-services/              Java / Spring Boot application services (request_service, resource_service, matching_service)
-                       each has a README with its status and what is left
-deploy/compose/        Docker Compose runtime and the nginx gateway
-deploy/k8s/            Kubernetes: storage/, services/ (RabbitMQ + 3 services), gateway/ (Gateway API)
-scripts/               k8s-port-forward.sh (make k8s-forward), demo.sh (make demo)
-tests/e2e/             end-to-end scripts
-docs/data-format.md    how requests and resources are stored: keys, records, indexes (start here)
-docs/service-interfaces.md  what each service relies on from the others, and a change log
-docs/adr/              architecture decision records
+client/                        React app (and its nginx config for production)
+resource-service/              Spring Boot: accounts, profiles, inventory, forgot password
+request-service/               Spring Boot: requests, tasks, codes, handovers, maintenance loop
+matching-service/              Spring Boot: asynchronous matching worker
+notification-service/          Spring Boot: SSE events, GPS WebSocket, live tracking
+storage-coordinator-service/   Go: the Coordinator
+storage-node/                  Go: one storage node of one shard
+deploy/                        Ansible roles, rendered Kubernetes YAML, image script, monitoring, RabbitMQ definitions
+local-setup/                   local run: Docker Compose, start/stop scripts, end-to-end check
+tests/                         test runners and k6 tests
+secops/                        security scan script and accepted-risk lists
+Jenkinsfile                    the CI/CD pipeline
+documentation/                 the documents above
 ```
-
-Folder names use underscores (`storage_node`, `request_service`). The names used at
-runtime (Compose services, images, and later Kubernetes objects) use hyphens
-(`storage-node`), because Kubernetes names and hostnames cannot contain underscores.
