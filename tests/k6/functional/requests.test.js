@@ -43,7 +43,8 @@ export default function () {
       'status becomes MATCHED': (r) => r.status === 'MATCHED',
       'allocated from the nearby organisation': (r) => ((r.allocations || [])[0] || {}).resource_id === water.resource_id,
       'a volunteer is assigned': (r) => r.assigned_volunteer_id === vol.id,
-      'the person sees the volunteer': (r) => Boolean(r.volunteer && r.volunteer.name),
+      // who the volunteer is stays hidden until they accept
+      'the person is not told who yet': (r) => r.volunteer === undefined || r.volunteer === null,
     });
     check(body(getResource(org.token, water.resource_id)), {
       'the stock is reserved (100 → 80 L)': (r) => r.quantityAvailable === 80,
