@@ -32,6 +32,9 @@ class StorageRepositoryTest {
     record Thing(String name, int count, Loc location) {}
 
     static final String KEY = "user:ab12cd34:u1";
+    // Generous: the fake answers in milliseconds, but a CI machine running several builds at
+    // once can stall a call for seconds, which would look like an unreachable Coordinator.
+    static final Duration COORDINATOR_TIMEOUT = Duration.ofSeconds(10);
 
     FakeCoordinator coord;
     StorageRepository repo;
@@ -50,7 +53,7 @@ class StorageRepositoryTest {
 
     static StorageRepository repoFor(String url) {
         AppProperties props = new AppProperties(
-                new AppProperties.Coordinator(url, "secret-token", Duration.ofSeconds(2)),
+                new AppProperties.Coordinator(url, "secret-token", COORDINATOR_TIMEOUT),
                 new AppProperties.Jwt("x".repeat(32), Duration.ofHours(24), Duration.ofSeconds(60)),
                 new AppProperties.Storage(5, Duration.ofMillis(1), 200),
                 new AppProperties.Auth(Duration.ofMinutes(5)),

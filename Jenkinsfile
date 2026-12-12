@@ -52,25 +52,16 @@ pipeline {
                         sh 'tests/run-tests.sh go'
                     }
                 }
-                // One branch per Spring service: four Maven builds side by side
-                stage('Resource Service') {
+                // The Spring services in two lanes of two: four Maven builds at once, next to the
+                // running cluster and SonarQube, push a 16 GB machine into swap.
+                stage('Resource + Request Service') {
                     steps {
-                        sh 'tests/run-tests.sh java resource-service'
+                        sh 'tests/run-tests.sh java resource-service request-service'
                     }
                 }
-                stage('Request Service') {
+                stage('Matching + Notification Service') {
                     steps {
-                        sh 'tests/run-tests.sh java request-service'
-                    }
-                }
-                stage('Matching Service') {
-                    steps {
-                        sh 'tests/run-tests.sh java matching-service'
-                    }
-                }
-                stage('Notification Service') {
-                    steps {
-                        sh 'tests/run-tests.sh java notification-service'
+                        sh 'tests/run-tests.sh java matching-service notification-service'
                     }
                 }
                 stage('Client') {
@@ -108,16 +99,29 @@ pipeline {
             }
         }
 
-        // One parallel branch per image (the list comes from deploy/images.sh)
+        // Four lanes, each building its images one after another. The Spring images compile
+        // with Maven inside Docker, so they go two per lane, as in the Test stage.
         stage('Build images') {
-            steps {
-                script {
-                    def branches = [:]
-                    for (name in sh(script: 'deploy/images.sh names', returnStdout: true).trim().split('\n')) {
-                        def image = name
-                        branches[image] = { sh "deploy/images.sh build \"\$IMAGE_TAG\" ${image}" }
+            parallel {
+                stage('Images: Coordinator, Storage node') {
+                    steps {
+                        sh 'deploy/images.sh build "$IMAGE_TAG" coordinator storage-node'
                     }
-                    parallel branches
+                }
+                stage('Images: Resource, Request') {
+                    steps {
+                        sh 'deploy/images.sh build "$IMAGE_TAG" resource-service request-service'
+                    }
+                }
+                stage('Images: Matching, Notification') {
+                    steps {
+                        sh 'deploy/images.sh build "$IMAGE_TAG" matching-service notification-service'
+                    }
+                }
+                stage('Images: Client') {
+                    steps {
+                        sh 'deploy/images.sh build "$IMAGE_TAG" client'
+                    }
                 }
             }
         }

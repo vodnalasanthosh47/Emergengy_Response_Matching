@@ -19,7 +19,7 @@ flowchart LR
 
   subgraph B["Test (parallel)"]
     direction TB
-    b1[Go] ~~~ b2[Resource] ~~~ b3[Request] ~~~ b4[Matching] ~~~ b5[Notification] ~~~ b6[Client]
+    b1[Go] ~~~ b2[Resource + Request] ~~~ b3[Matching + Notification] ~~~ b4[Client]
   end
 
   B --> C
@@ -30,7 +30,7 @@ flowchart LR
   end
 
   C --> D[SonarQube<br/>quality gates]
-  D --> E["Build images<br/>(7 in parallel)"]
+  D --> E["Build images<br/>(4 parallel lanes)"]
   E --> F[Trivy<br/>image scan]
   F --> G[Push to<br/>Docker Hub]
   G --> H[Deploy to Kubernetes<br/>Ansible]
@@ -43,10 +43,10 @@ flowchart LR
 | # | Stage | What it does | Fails when |
 |---|---|---|---|
 | 1 | **Checkout** | Clones the `main` branch from GitHub and logs the commit being built. | the repository can't be reached |
-| 2 | **Test** | Six parallel branches: both Go modules, each of the 4 Spring services (unit + Spring Boot integration tests), and the client (`npm ci` + vitest). All run with coverage. | any test fails |
+| 2 | **Test** | Four parallel branches: both Go modules; the Spring services in two lanes of two (unit + Spring Boot integration tests); and the client (`npm ci` + vitest). All run with coverage. | any test fails |
 | 3 | **Security scans** | In parallel: **gosec** and **govulncheck** on the Go code, **npm audit** on the client's packages. | a medium+ gosec finding, a reachable Go vulnerability, or a high/critical npm one |
 | 4 | **SonarQube quality gates** | Sends all 7 projects with their coverage to SonarQube and waits for each quality gate. | a project fails its gate (new bugs or vulnerabilities, unreviewed hotspots, < 80% coverage on new code) |
-| 5 | **Build images** | Builds the 7 images in parallel (`coordinator`, `storage-node`, the 4 services, `client`). Each is tagged with the **build number** and `latest`. | a build fails |
+| 5 | **Build images** | Builds the 7 images in 4 parallel lanes: Coordinator + storage node, two lanes of two Spring services, and the client. Each image is tagged with the **build number** and `latest`. | a build fails |
 | 6 | **Scan images (Trivy)** | Scans every image's OS packages and libraries. | a HIGH or CRITICAL vulnerability with a fix (minus the reviewed exceptions in `secops/trivyignore.yaml`) |
 | 7 | **Push images** | Logs in to Docker Hub with the token (via stdin, never on the command line), pushes both tags to `humanoid2005/relieflink-*`, and always logs out afterwards. | the push is refused |
 | 8 | **Deploy to Kubernetes (Ansible)** | Runs `ansible-playbook deploy.yml` with this build's tag. Ansible applies every object in order and waits for each step, so the stage only passes once the new version is running. Steps: secrets from the vault, then MongoDB/RabbitMQ, then the storage tier with a primary per shard, then the services and client, then monitoring. | a rollout doesn't become ready |
@@ -62,8 +62,9 @@ flowchart LR
 
 - **Fast feedback first.** Tests and cheap scans run before anything slow; images are built only
   from code that passed.
-- **Parallel where independent.** The 6 test branches, the 2 scan branches and the 7 image
-  builds each run side by side.
+- **Parallel where independent, within the machine's memory.** Tests, scans and image builds
+  run in parallel lanes. The Spring services go two per lane: four Maven builds at once, next
+  to the running cluster and SonarQube, push a 16 GB machine into swap.
 - **Scan before push.** Trivy runs before the push, so a vulnerable image never reaches
   Docker Hub.
 - **One tag per build.** The build number identifies exactly what is deployed. A new tag makes

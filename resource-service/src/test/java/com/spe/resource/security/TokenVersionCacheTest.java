@@ -42,7 +42,7 @@ class TokenVersionCacheTest {
     void setUp() throws Exception {
         coord = new FakeCoordinator();
         AppProperties props = new AppProperties(
-                new AppProperties.Coordinator(coord.url(), "t", Duration.ofSeconds(2)),
+                new AppProperties.Coordinator(coord.url(), "t", Duration.ofSeconds(10)),
                 new AppProperties.Jwt("x".repeat(32), Duration.ofHours(24), Duration.ofSeconds(60)),
                 new AppProperties.Storage(5, Duration.ofMillis(1), 200),
                 new AppProperties.Auth(Duration.ofMinutes(5)),
