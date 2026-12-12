@@ -21,7 +21,7 @@ jobs:
   type: passiveScan-wait
 - parameters:
     format: Long
-    summaryFile: /home/zap/zap_out.json
+    summaryFile: /tmp/zap_out.json
   rules:
   - action: IGNORE
     customMessage: ''

@@ -77,10 +77,12 @@ scan_zap() {
   step "OWASP ZAP baseline scan of $target"
   # Passive scan only: it browses the app and reports what it sees (headers, cookies, leaks);
   # it does not attack. Rules listed in zap-rules.tsv are ignored or downgraded, with reasons.
+  # It runs as our uid so it can write the reports. The image's home belongs to its own user
+  # (uid 1000), and any other uid (Jenkins') has no home inside it, so ZAP's goes in /tmp.
   # shellcheck disable=SC2086 # ZAP_DOCKER_ARGS is a list of options
-  docker run --rm --add-host host.docker.internal:host-gateway ${ZAP_DOCKER_ARGS:-} -v "$ROOT/secops:/zap/wrk:rw" -u "$(id -u)" \
+  docker run --rm --add-host host.docker.internal:host-gateway ${ZAP_DOCKER_ARGS:-} -v "$ROOT/secops:/zap/wrk:rw" -u "$(id -u)" -e HOME=/tmp \
     "$ZAP_IMAGE" zap-baseline.py -t "$target" -c zap-rules.tsv -r reports/zap-report.html -J reports/zap-report.json -I \
-    || fail "zap baseline"
+    -z "-dir /tmp/.ZAP" || fail "zap baseline"
   echo "   report: $REPORTS/zap-report.html"
 }
 
